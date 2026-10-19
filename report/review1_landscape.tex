@@ -1,0 +1,130 @@
+%=======================================================================
+%  BCSE316L Design of Smart Cities -- REVIEW 1
+%  LANDSCAPE PRESENTATION RENDERING
+%
+%  Identical content to review1.tex: both \input the same review1_body.tex.
+%  This wrapper changes only the LAYOUT -- landscape pages, colour, and a
+%  page break before every main point.
+%
+%  Compile: pdflatex review1_landscape -> bibtex review1_landscape
+%           -> pdflatex review1_landscape x2
+%=======================================================================
+\documentclass[12pt,a4paper,landscape]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[landscape,top=1.9cm,bottom=2.0cm,left=3.4cm,right=3.4cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[numbers]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+%----------------------------------------------------------- palette
+\definecolor{navy}{RGB}{29,53,87}
+\definecolor{ocean}{RGB}{59,110,165}
+\definecolor{coral}{RGB}{193,85,59}
+\definecolor{amber}{RGB}{201,138,45}
+\definecolor{leaf}{RGB}{79,145,83}
+\definecolor{plum}{RGB}{124,79,135}
+\definecolor{slate}{RGB}{62,66,74}
+\definecolor{rule}{RGB}{205,212,222}
+
+\color{slate}
+
+%----------------------------------------------------------- headings
+% Every main point (a \section) starts a new page. titlesec provides
+% \sectionbreak for exactly this; redefining \section itself fights with
+% hyperref and titlesec's internals.
+\newcommand{\sectionbreak}{\clearpage}
+
+% Section: heavy navy rule, large navy title, thin ocean rule beneath.
+% The [display] shape lets us emit the decoration in the "before" code without
+% needing #1, which is what broke an earlier attempt.
+% \titleline emits a full-width line inside a title without a \par, which is
+% illegal in a \titleformat argument (the arguments are not \long).
+\titleformat{\section}[display]
+  {\normalfont}{}{0pt}
+  {\titleline{\color{navy}\rule{\textwidth}{2.6pt}}%
+   \vspace{0.4em}%
+   \Large\bfseries\color{navy}\thesection.\hspace{0.45em}}
+  [\vspace{0.25em}\titleline{\color{ocean}\rule{\textwidth}{0.9pt}}]
+
+\titleformat{\subsection}[block]
+  {\normalfont\large\bfseries\color{ocean}}
+  {\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}[block]
+  {\normalfont\normalsize\bfseries\color{coral}}
+  {\thesubsubsection}{0.6em}{}
+
+\titlespacing*{\section}{0pt}{0pt}{1.2em}
+\titlespacing*{\subsection}{0pt}{1.6em}{0.5em}
+\titlespacing*{\subsubsection}{0pt}{1.2em}{0.4em}
+
+%----------------------------------------------------------- page furniture
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\renewcommand{\footrule}{\color{rule}\hrule height 0.4pt \vspace{2pt}}
+\fancyfoot[L]{\footnotesize\color{slate}Review 1 --- Problem Formulation and Design}
+\fancyfoot[C]{\footnotesize\color{slate}Madhur Yadav}
+\fancyfoot[R]{\footnotesize\color{ocean}\textbf{\thepage}}
+
+\captionsetup{font=small,labelfont={bf,color=ocean}}
+\setlist{nosep,leftmargin=*}
+\renewcommand{\arraystretch}{1.25}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\setlength{\parskip}{0.55em}
+\setlength{\parindent}{0pt}
+\linespread{1.06}
+
+% Coloured bullets.
+\setlist[itemize,1]{label=\textcolor{ocean}{$\blacktriangleright$}}
+\setlist[itemize,2]{label=\textcolor{coral}{\textbullet}}
+\setlist[enumerate,1]{label=\textcolor{coral}{\bfseries\arabic*.}}
+
+% The boxed problem statement in the body uses \fbox. We deliberately do NOT
+% redefine \fbox -- hyperref and several packages call it internally, and
+% overriding it globally is a good way to break a document silently. The frame
+% renders as a plain rule, which is fine.
+\setlength{\fboxsep}{9pt}
+
+\title{\vspace{-1.0cm}\textbf{\color{navy}Multi-Class Urban Sound Event Classification for
+Noise Monitoring Using CNN--Transformer Hybrids}\\[0.45em]
+\Large\color{ocean}Review 1 --- Problem Formulation and Design}
+
+\author{%
+  \color{slate}Madhur Yadav\\[0.35em]
+  \normalsize BCSE316L --- Design of Smart Cities \quad\textbullet\quad Slot G2+TG2\\
+  \normalsize School of Computer Science and Engineering, VIT Vellore\\
+  \normalsize Academic Year 2026--27\\[0.7em]
+  \normalsize\color{leaf}\textbf{SDG 11} Sustainable Cities \quad\textbullet\quad
+  \color{plum}\textbf{SDG 3} Good Health \& Well-being
+}
+\date{}
+
+\begin{document}
+\maketitle
+\thispagestyle{fancy}
+\vspace{-0.6cm}
+
+\input{review1_body}
+
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

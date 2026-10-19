@@ -1,0 +1,59 @@
+%=======================================================================
+%  BCSE316L Design of Smart Cities -- PROJECT REVIEW 1 (40 marks)
+%  Multi-Class Urban Sound Event Classification for Noise Monitoring
+%  Using CNN-Transformer Hybrids
+%
+%  Compile:  pdflatex review1 -> bibtex review1 -> pdflatex review1 x2
+%  Or upload the report/ folder to Overleaf and press Recompile.
+%
+%  Deliberately conservative LaTeX: no pdflscape/landscape, no
+%  sort&compress natbib option, no TikZ externalisation, no exotic
+%  packages. longtable is used in portrait for the survey table.
+%  Every package here ships with a base TeX Live / MiKTeX install.
+%=======================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{amssymb}   % \mathbb, used in the algorithmic steps
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit}
+\usepackage[numbers]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\captionsetup{font=small,labelfont=bf}
+\setlist{nosep,leftmargin=*}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\title{\vspace{-1.3cm}\textbf{Multi-Class Urban Sound Event Classification for\\
+Noise Monitoring Using CNN--Transformer Hybrids}\\[0.3em]
+\large Review 1 --- Problem Formulation and Design}
+
+\author{%
+  Madhur Yadav\\[0.3em]
+  \normalsize BCSE316L --- Design of Smart Cities \quad Slot G2+TG2\\
+  \normalsize School of Computer Science and Engineering, VIT Vellore\\
+  \normalsize Academic Year 2026--27
+}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.1cm}
+
+\input{review1_body}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,16 @@
+# Tuned for a 6 GB laptop GPU (RTX 3050). Batch 64 at 4 s / 128 mels fits with
+# AMP enabled; raise workers only if the CPU is not the bottleneck.
+inherit: base.yaml
+tag: us8k
+model: cnn
+data:
+  name: us8k
+  root: data/UrbanSound8K
+  test_fold: 1
+train:
+  epochs: 60
+  batch_size: 64
+  lr: 0.001
+  num_workers: 2
+  amp: true
+  patience: 15

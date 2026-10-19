@@ -1,0 +1,326 @@
+[
+  {
+    "key": "salamon2014dataset",
+    "status": "OK",
+    "similarity": 1.0,
+    "bib_doi": "10.1145/2647868.2655045",
+    "crossref_doi": "10.1145/2647868.2655045",
+    "title": "A Dataset and Taxonomy for Urban Sound Research",
+    "note": ""
+  },
+  {
+    "key": "piczak2015esc",
+    "status": "NO MATCH",
+    "similarity": 0.794,
+    "bib_doi": "10.1145/2733373.2806390",
+    "crossref_doi": "10.1016/j.apacoust.2021.108437",
+    "title": "ESC: Dataset for Environmental Sound Classification",
+    "note": "best Crossref hit: Adv-ESC: Adversarial attack datasets for an environmental sound classi | year: bib 2015 vs Crossref 2022 | first author: bib Piczak vs Crossref Tripathi"
+  },
+  {
+    "key": "gemmeke2017audioset",
+    "status": "OK",
+    "similarity": 1.0,
+    "bib_doi": "10.1109/ICASSP.2017.7952261",
+    "crossref_doi": "10.1109/icassp.2017.7952261",
+    "title": "Audio Set: An Ontology and Human-Labeled Dataset for Audio Events",
+    "note": ""
+  },
+  {
+    "key": "bello2019sonyc",
+    "status": "NO MATCH",
+    "similarity": 0.61,
+    "bib_doi": "10.1145/3224204",
+    "crossref_doi": "10.58445/rars.3974",
+    "title": "SONYC: A System for Monitoring, Analyzing, and Mitigating Urban Noise Pollution",
+    "note": "best Crossref hit: Computer-Aided Engineering Approach to Analyzing and Mitigating Water  | year: bib 2019 vs Crossref 2026 | first author: bib Bello vs Crossref Kou"
+  },
+  {
+    "key": "cartwright2019sonycust",
+    "status": "DOI FOUND",
+    "similarity": 1.0,
+    "bib_doi": "",
+    "crossref_doi": "10.33682/j5zw-2t88",
+    "title": "SONYC Urban Sound Tagging (SONYC-UST): A Multilabel Dataset from an Urban Acoustic Sensor Network",
+    "note": "propose 10.33682/j5zw-2t88"
+  },
+  {
+    "key": "cartwright2020sonycustv2",
+    "status": "NO MATCH",
+    "similarity": 0.787,
+    "bib_doi": "",
+    "crossref_doi": "10.1109/tcds.2022.3160168",
+    "title": "SONYC-UST-V2: An Urban Sound Tagging Dataset with Spatiotemporal Context",
+    "note": "best Crossref hit: Multimodal Urban Sound Tagging With Spatiotemporal Context | year: bib 2020 vs Crossref 2023 | first author: bib Cartwright vs Crossref Bai"
+  },
+  {
+    "key": "fonseca2022fsd50k",
+    "status": "OK",
+    "similarity": 1.0,
+    "bib_doi": "10.1109/TASLP.2021.3133208",
+    "crossref_doi": "10.1109/taslp.2021.3133208",
+    "title": "FSD50K: An Open Dataset of Human-Labeled Sound Events",
+    "note": ""
+  },
+  {
+    "key": "turian2022hear",
+    "status": "NO MATCH",
+    "similarity": 0.356,
+    "bib_doi": "",
+    "crossref_doi": "10.1109/icdmw58026.2022.00120",
+    "title": "HEAR: Holistic Evaluation of Audio Representations",
+    "note": "best Crossref hit: What Do Audio Transformers Hear? Probing Their Representations For Lan | first author: bib Turian vs Crossref Singla"
+  },
+  {
+    "key": "basner2014auditory",
+    "status": "NO MATCH",
+    "similarity": 0.766,
+    "bib_doi": "10.1016/S0140-6736(13)61613-X",
+    "crossref_doi": "10.21236/ad0204651",
+    "title": "Auditory and Non-Auditory Effects of Noise on Health",
+    "note": "best Crossref hit: AUDITORY AND NON-AUDITORY EFFECTS OF HIGH INTENSITY NOISE | year: bib 2014 vs Crossref 1958 | first author: bib Basner vs Crossref Davis"
+  },
+  {
+    "key": "munzel2021transportation",
+    "status": "OK",
+    "similarity": 1.0,
+    "bib_doi": "10.1038/s41569-021-00532-5",
+    "crossref_doi": "10.1038/s41569-021-00532-5",
+    "title": "Transportation Noise Pollution and Cardiovascular Disease",
+    "note": " | first author: bib M\"unzel vs Crossref M\u00fcnzel"
+  },
+  {
+    "key": "salamon2017deep",
+    "status": "OK",
+    "similarity": 1.0,
+    "bib_doi": "10.1109/LSP.2017.2657381",
+    "crossref_doi": "10.1109/lsp.2017.2657381",
+    "title": "Deep Convolutional Neural Networks and Data Augmentation for Environmental Sound Classification",
+    "note": ""
+  },
+  {
+    "key": "hershey2017cnn",
+    "status": "OK",
+    "similarity": 1.0,
+    "bib_doi": "10.1109/ICASSP.2017.7952132",
+    "crossref_doi": "10.1109/icassp.2017.7952132",
+    "title": "CNN Architectures for Large-Scale Audio Classification",
+    "note": ""
+  },
+  {
+    "key": "kong2020panns",
+    "status": "OK",
+    "similarity": 1.0,
+    "bib_doi": "10.1109/TASLP.2020.3030497",
+    "crossref_doi": "10.1109/taslp.2020.3030497",
+    "title": "PANNs: Large-Scale Pretrained Audio Neural Networks for Audio Pattern Recognition",
+    "note": ""
+  },
+  {
+    "key": "mcfee2018adaptive",
+    "status": "OK",
+    "similarity": 1.0,
+    "bib_doi": "10.1109/TASLP.2018.2858559",
+    "crossref_doi": "10.1109/taslp.2018.2858559",
+    "title": "Adaptive Pooling Operators for Weakly Labeled Sound Event Detection",
+    "note": ""
+  },
+  {
+    "key": "zinemanas2021interpretable",
+    "status": "OK",
+    "similarity": 1.0,
+    "bib_doi": "10.3390/electronics10070850",
+    "crossref_doi": "10.3390/electronics10070850",
+    "title": "An Interpretable Deep Learning Model for Automatic Sound Classification",
+    "note": ""
+  },
+  {
+    "key": "vaswani2017attention",
+    "status": "DOI FOUND",
+    "similarity": 0.88,
+    "bib_doi": "",
+    "crossref_doi": "10.1007/978-3-031-84300-6_13",
+    "title": "Attention Is All You Need",
+    "note": "propose 10.1007/978-3-031-84300-6_13 | year: bib 2017 vs Crossref 2025 | first author: bib Vaswani vs Crossref Mineault"
+  },
+  {
+    "key": "gong2021ast",
+    "status": "OK",
+    "similarity": 1.0,
+    "bib_doi": "10.21437/Interspeech.2021-698",
+    "crossref_doi": "10.21437/interspeech.2021-698",
+    "title": "AST: Audio Spectrogram Transformer",
+    "note": ""
+  },
+  {
+    "key": "gong2021psla",
+    "status": "OK",
+    "similarity": 1.0,
+    "bib_doi": "10.1109/TASLP.2021.3120633",
+    "crossref_doi": "10.1109/taslp.2021.3120633",
+    "title": "PSLA: Improving Audio Tagging with Pretraining, Sampling, Labeling, and Aggregation",
+    "note": ""
+  },
+  {
+    "key": "koutini2022passt",
+    "status": "OK",
+    "similarity": 1.0,
+    "bib_doi": "10.21437/Interspeech.2022-227",
+    "crossref_doi": "10.21437/interspeech.2022-227",
+    "title": "Efficient Training of Audio Transformers with Patchout",
+    "note": ""
+  },
+  {
+    "key": "chen2022htsat",
+    "status": "DOI MISMATCH",
+    "similarity": 1.0,
+    "bib_doi": "10.1109/ICASSP43922.2022.9746312",
+    "crossref_doi": "10.31219/osf.io/d264y",
+    "title": "HTS-AT: A Hierarchical Token-Semantic Audio Transformer for Sound Classification and Detection",
+    "note": "bib has 10.1109/ICASSP43922.2022.9746312, Crossref says 10.31219/osf.io/d264y"
+  },
+  {
+    "key": "gong2022ssast",
+    "status": "OK",
+    "similarity": 1.0,
+    "bib_doi": "10.1609/aaai.v36i10.21315",
+    "crossref_doi": "10.1609/aaai.v36i10.21315",
+    "title": "SSAST: Self-Supervised Audio Spectrogram Transformer",
+    "note": ""
+  },
+  {
+    "key": "huang2022audiomae",
+    "status": "DOI FOUND",
+    "similarity": 1.0,
+    "bib_doi": "",
+    "crossref_doi": "10.52202/068431-2081",
+    "title": "Masked Autoencoders that Listen",
+    "note": "propose 10.52202/068431-2081"
+  },
+  {
+    "key": "chen2023beats",
+    "status": "NO MATCH",
+    "similarity": 0.673,
+    "bib_doi": "",
+    "crossref_doi": "10.24963/ijcai.2024/1110",
+    "title": "BEATs: Audio Pre-Training with Acoustic Tokenizers",
+    "note": "best Crossref hit: ECG2TOK: ECG Pre-Training with Self-Distillation Semantic Tokenizers | year: bib 2023 vs Crossref 2024 | first author: bib Chen vs Crossref Yuan"
+  },
+  {
+    "key": "nam2022fdy",
+    "status": "OK",
+    "similarity": 1.0,
+    "bib_doi": "10.21437/Interspeech.2022-10127",
+    "crossref_doi": "10.21437/interspeech.2022-10127",
+    "title": "Frequency Dynamic Convolution: Frequency-Adaptive Pattern Recognition for Sound Event Detection",
+    "note": ""
+  },
+  {
+    "key": "nogueira2022transformers",
+    "status": "OK",
+    "similarity": 1.0,
+    "bib_doi": "10.3390/s22228874",
+    "crossref_doi": "10.3390/s22228874",
+    "title": "Transformers for Urban Sound Classification---A Comprehensive Performance Evaluation",
+    "note": ""
+  },
+  {
+    "key": "nogueira2022slr",
+    "status": "OK",
+    "similarity": 1.0,
+    "bib_doi": "10.3390/s22228608",
+    "crossref_doi": "10.3390/s22228608",
+    "title": "Sound Classification and Processing of Urban Environments: A Systematic Literature Review",
+    "note": ""
+  },
+  {
+    "key": "gong2023whisperat",
+    "status": "OK",
+    "similarity": 1.0,
+    "bib_doi": "10.21437/Interspeech.2023-2193",
+    "crossref_doi": "10.21437/interspeech.2023-2193",
+    "title": "Whisper-AT: Noise-Robust Automatic Speech Recognizers are Also Strong General Audio Event Taggers",
+    "note": ""
+  },
+  {
+    "key": "schmid2023efficientat",
+    "status": "OK",
+    "similarity": 1.0,
+    "bib_doi": "10.1109/ICASSP49357.2023.10096110",
+    "crossref_doi": "10.1109/icassp49357.2023.10096110",
+    "title": "Efficient Large-Scale Audio Tagging via Transformer-to-CNN Knowledge Distillation",
+    "note": ""
+  },
+  {
+    "key": "schmid2024dymn",
+    "status": "OK",
+    "similarity": 1.0,
+    "bib_doi": "10.1109/TASLP.2024.3376984",
+    "crossref_doi": "10.1109/taslp.2024.3376984",
+    "title": "Dynamic Convolutional Neural Networks as Efficient Pre-Trained Audio Models",
+    "note": ""
+  },
+  {
+    "key": "niizumi2023byola",
+    "status": "OK",
+    "similarity": 1.0,
+    "bib_doi": "10.1109/TASLP.2022.3221007",
+    "crossref_doi": "10.1109/taslp.2022.3221007",
+    "title": "BYOL for Audio: Exploring Pre-Trained General-Purpose Audio Representations",
+    "note": ""
+  },
+  {
+    "key": "park2019specaugment",
+    "status": "OK",
+    "similarity": 1.0,
+    "bib_doi": "10.21437/Interspeech.2019-2680",
+    "crossref_doi": "10.21437/interspeech.2019-2680",
+    "title": "SpecAugment: A Simple Data Augmentation Method for Automatic Speech Recognition",
+    "note": ""
+  },
+  {
+    "key": "zhang2018mixup",
+    "status": "NO MATCH",
+    "similarity": 0.806,
+    "bib_doi": "",
+    "crossref_doi": "10.1007/springerreference_178963",
+    "title": "mixup: Beyond Empirical Risk Minimization",
+    "note": "best Crossref hit: Empirical Risk Minimization"
+  },
+  {
+    "key": "baevski2020wav2vec2",
+    "status": "NO MATCH",
+    "similarity": 0.759,
+    "bib_doi": "",
+    "crossref_doi": "10.1109/slt54892.2023.10022552",
+    "title": "wav2vec 2.0: A Framework for Self-Supervised Learning of Speech Representations",
+    "note": "best Crossref hit: CCC-WAV2VEC 2.0: Clustering AIDED Cross Contrastive Self-Supervised Le | year: bib 2020 vs Crossref 2023 | first author: bib Baevski vs Crossref Lodagala"
+  },
+  {
+    "key": "mesaros2021sed",
+    "status": "OK",
+    "similarity": 1.0,
+    "bib_doi": "10.1109/MSP.2021.3090678",
+    "crossref_doi": "10.1109/msp.2021.3090678",
+    "title": "Sound Event Detection: A Tutorial",
+    "note": ""
+  },
+  {
+    "key": "elizalde2023clap",
+    "status": "OK",
+    "similarity": 1.0,
+    "bib_doi": "10.1109/ICASSP49357.2023.10095889",
+    "crossref_doi": "10.1109/icassp49357.2023.10095889",
+    "title": "CLAP: Learning Audio Concepts from Natural Language Supervision",
+    "note": ""
+  },
+  {
+    "key": "wu2023laionclap",
+    "status": "OK",
+    "similarity": 1.0,
+    "bib_doi": "10.1109/ICASSP49357.2023.10095969",
+    "crossref_doi": "10.1109/icassp49357.2023.10095969",
+    "title": "Large-Scale Contrastive Language-Audio Pretraining with Feature Fusion and Keyword-to-Caption Augmentation",
+    "note": ""
+  }
+]

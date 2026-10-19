@@ -1,0 +1,14 @@
+inherit: base.yaml
+tag: sonyc
+model: hybrid
+features:
+  clip_seconds: 10.0
+data:
+  name: sonyc
+  root: data/sonyc-ust
+  taxonomy: coarse
+  pos_weight: true
+train:
+  epochs: 60
+  batch_size: 24
+  label_smoothing: 0.0

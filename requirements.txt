@@ -1,0 +1,15 @@
+# Core
+torch>=2.2
+torchaudio>=2.2
+numpy>=1.24
+scipy>=1.11
+scikit-learn>=1.3
+pandas>=2.0
+pyyaml>=6.0
+tqdm>=4.66
+matplotlib>=3.7
+soundfile>=0.12
+# Optional (only needed for the AST / wav2vec2 transfer-learning arm)
+# transformers>=4.40
+# Optional (exact MAC counts; a fallback estimator is built in)
+# thop>=0.1.1

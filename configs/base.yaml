@@ -1,0 +1,33 @@
+# Shared defaults. Every experiment config inherits from this file so that the
+# baseline and the hybrid are trained with an identical recipe.
+out_dir: results
+
+features:
+  sample_rate: 22050
+  n_fft: 1024
+  hop_length: 256
+  win_length: 1024
+  n_mels: 128
+  f_min: 20.0
+  clip_seconds: 4.0
+  top_db: 80.0
+
+train:
+  seed: 42
+  epochs: 80
+  batch_size: 32
+  lr: 0.001
+  weight_decay: 0.01
+  warmup_pct: 0.1
+  label_smoothing: 0.1
+  mixup_alpha: 0.3
+  patience: 20
+  # Windows spawns a full Python process per worker, each importing torch
+  # (~2-3 GB of commit). With a 24.7 GB commit limit, 6 workers exhausts the
+  # paging file and the run dies with WinError 1455. 2 is enough: loading is
+  # ~14 ms/clip, so 2 workers keep ahead of ~45 s/epoch of GPU compute.
+  num_workers: 2
+  amp: true
+
+eval:
+  latency_runs: 30

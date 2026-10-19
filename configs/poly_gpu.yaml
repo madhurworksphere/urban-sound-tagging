@@ -1,0 +1,22 @@
+# US8K-Poly: controlled polyphonic urban soundscapes built from UrbanSound8K.
+# This is the benchmark on which gap G3 (does attention help when sources
+# overlap?) is actually testable -- polyphony is a controlled variable here.
+inherit: base.yaml
+tag: poly
+model: hybrid
+features:
+  clip_seconds: 10.0
+data:
+  name: poly
+  root: data/us8k-poly
+  pos_weight: true
+train:
+  epochs: 30
+  batch_size: 32
+  lr: 0.0003
+  label_smoothing: 0.0
+  num_workers: 2
+  amp: true
+  patience: 12
+eval:
+  latency_runs: 20

@@ -1,0 +1,889 @@
+%=======================================================================
+%  BCSE316L Design of Smart Cities -- Project Review 1
+%  Multi-Class Urban Sound Event Classification for Noise Monitoring
+%  Using CNN-Transformer Hybrids
+%
+%  Compile:  pdflatex main -> bibtex main -> pdflatex main -> pdflatex main
+%  (or simply upload the report/ folder to Overleaf and press Recompile)
+%=======================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{pdflscape}
+\usepackage{array}
+\usepackage{amsmath,amssymb}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks,breaklinks]{hyperref}
+
+\captionsetup{font=small,labelfont=bf}
+\setlist{nosep,leftmargin=*}
+\renewcommand{\arraystretch}{1.15}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\title{\vspace{-1.4cm}\textbf{Multi-Class Urban Sound Event Classification for\\
+Noise Monitoring Using CNN--Transformer Hybrids}\\[0.35em]
+\large Review 1 --- Problem Formulation and Design}
+
+\author{%
+  Madhur Yadav\\[0.3em]
+  \normalsize BCSE316L --- Design of Smart Cities \quad\textbullet\quad Slot G2+TG2\\
+  \normalsize School of Computer Science and Engineering, VIT Vellore\\
+  \normalsize Academic Year 2026--27
+}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.2cm}
+
+\begin{abstract}
+\noindent
+Urban noise is a measurable public-health hazard, and cities that already operate
+acoustic sensor networks --- New York's SONYC deployment and Barcelona's noise
+monitoring programme --- are limited less by microphone coverage than by the cost
+of turning continuous audio into per-source noise reports. This project addresses
+\emph{multi-label urban sound tagging under a deployment budget}: identifying
+which of eight coarse noise sources are simultaneously active in a 10-second
+recording, using a hybrid architecture that pairs a convolutional front-end
+(local time--frequency texture) with a Transformer encoder (long-range temporal
+structure), and reporting quality \emph{jointly} with parameter count,
+multiply--accumulate operations and on-device inference latency. A survey of 36
+peer-reviewed works shows that the single-label UrbanSound8K and ESC-50
+benchmarks are saturated near 90--98\% accuracy and can no longer separate
+architectures, while the realistic multi-label setting remains open and the
+efficiency axis is almost never reported alongside accuracy. We therefore state
+the problem as an efficiency-constrained one: reach or exceed the macro-AUPRC of
+a CNN baseline on SONYC-UST v2 at a strictly lower inference cost, and
+characterise the full quality--cost frontier rather than a single headline
+number. We define four measurable objectives, specify the architecture and
+training protocol, and report a working reference implementation with verified
+parameter and MAC budgets for six model configurations.
+\end{abstract}
+
+\vspace{0.4em}
+\noindent\textbf{Keywords:} urban sound tagging; environmental noise monitoring;
+CNN--Transformer hybrid; multi-label audio classification; edge inference;
+SDG 11; SDG 3.
+
+%=======================================================================
+\section{Introduction and Problem Context}
+%=======================================================================
+
+\subsection{Domain and motivation}
+Environmental noise is the second-largest environmental cause of ill health in
+Western Europe after air pollution. Long-term exposure is causally associated
+with sleep disturbance, cognitive impairment in children, and --- through a
+well-characterised stress pathway --- hypertension and ischaemic heart disease
+\citep{basner2014auditory,munzel2021transportation}. Unlike air quality, noise is
+\emph{source-specific} in the eyes of regulation: a city cannot act on a decibel
+reading alone, because the enforcement response to after-hours construction, an
+idling truck fleet, and amplified music are entirely different. What a noise-code
+enforcement agency needs is not a loudness time series but a
+\emph{source-attributed} one.
+
+This is exactly the gap that motivated the Sounds of New York City (SONYC)
+project, which deployed more than 60 low-cost acoustic sensors across New York
+and paired them with machine listening to produce source-level noise reports for
+the NYC Department of Environmental Protection \citep{bello2019sonyc}. Barcelona
+operates a comparable city-scale monitoring programme. In both cities the
+bottleneck is identical: sensors generate audio continuously, bandwidth and
+privacy rules discourage shipping raw audio to the cloud, and the classification
+model must therefore run \emph{on the node}, on a Raspberry-Pi-class processor,
+in real time.
+
+\subsection{The specific setting addressed}
+We address the machine-listening component of a wireless acoustic sensor network
+(WASN) for urban noise monitoring, with the following concrete setting.
+
+\begin{itemize}
+  \item \textbf{Input.} 10-second mono recordings at the sensor, as distributed
+        in SONYC-UST v2 \citep{cartwright2020sonycustv2}.
+  \item \textbf{Output.} A multi-label decision over the 8 coarse noise-source
+        classes of the SONYC taxonomy --- \textit{engine},
+        \textit{machinery-impact}, \textit{non-machinery-impact},
+        \textit{powered-saw}, \textit{alert-signal}, \textit{music},
+        \textit{human-voice}, \textit{dog} --- since real recordings routinely
+        contain several simultaneously.
+  \item \textbf{Constraint.} Inference must complete within the clip duration on
+        a single CPU core of the sensor node (real-time factor $<1$), because a
+        node that cannot keep up with its own microphone drops audio.
+  \item \textbf{Deployment role.} The classifier is the alerting component of a
+        noise-monitoring pipeline, not an end in itself: its per-class recall at
+        an operating point, not its average accuracy, determines whether a
+        complaint is substantiated.
+\end{itemize}
+
+\subsection{Linkage to the Sustainable Development Goals}
+\textbf{SDG 11 (Sustainable Cities and Communities)} is addressed directly
+through Target 11.6, which calls for reducing the adverse per-capita
+environmental impact of cities, with explicit reference to air quality and
+municipal waste management; source-attributed noise monitoring extends the same
+evidence-based management to the acoustic environment, and supplies the
+measurement layer that a noise code cannot be enforced without. The linkage is
+not merely thematic: the output of this system is the per-source, per-hour
+statistic that a city agency uses to target inspections.
+
+\textbf{SDG 3 (Good Health and Well-being)} is addressed through Target 3.9
+(reduction of illness from hazardous pollution and contamination). The
+epidemiological chain from chronic noise exposure to cardiovascular morbidity is
+quantified in \citep{munzel2021transportation}; a system that attributes exposure
+to controllable sources is a precondition for interventions that reduce it.
+
+The justification for both is the same: the project produces the
+\emph{source-resolved measurement} without which neither target can be acted on,
+and it does so at a per-node cost low enough for the density of deployment that
+city-scale coverage requires.
+
+%=======================================================================
+\section{Literature Survey}
+%=======================================================================
+
+We surveyed 36 peer-reviewed works: 26 journal articles and conference papers
+from SCI/Scopus-indexed venues published in 2021 or later, and 15 additional
+works identified as foundational (marked \textsc{seminal} in the bibliography and
+exempt from the recency count under the review guidelines). Sources are journals
+(IEEE/ACM TASLP, IEEE SPL, IEEE SPM, \textit{Sensors}, \textit{Electronics},
+\textit{Nature Reviews Cardiology}, \textit{The Lancet},
+\textit{Communications of the ACM}) and top-tier peer-reviewed conferences
+(ICASSP, Interspeech, ICML, NeurIPS, AAAI, ACM MM, DCASE Workshop). No blogs,
+tutorials or unrefereed preprints are counted. The survey is organised
+thematically below; the per-paper comparison appears in
+Table~\ref{tab:comparison}.
+
+\subsection{Theme A --- Datasets and the definition of the task}
+The field's benchmarks encode two different problem definitions.
+\emph{Single-label, isolated-clip} datasets --- UrbanSound8K
+\citep{salamon2014dataset} and ESC-50 \citep{piczak2015esc} --- present one
+foreground event per clip with a fixed 10-fold or 5-fold protocol. They are
+convenient but unrepresentative: an urban recording almost never contains exactly
+one source. \emph{Multi-label, in-the-wild} datasets --- SONYC-UST
+\citep{cartwright2019sonycust} and its spatiotemporal successor
+\citep{cartwright2020sonycustv2} --- are recorded by deployed sensors, carry
+heavy class imbalance and co-occurrence, and are annotated by crowdworkers with a
+verified ground truth on the evaluation split. AudioSet \citep{gemmeke2017audioset}
+and FSD50K \citep{fonseca2022fsd50k} supply the weakly labelled scale used for
+pretraining, and HEAR \citep{turian2022hear} standardises how such
+representations are compared across downstream tasks. Critically, published
+accuracies on UrbanSound8K now cluster in the high 80s to mid 90s and on ESC-50
+above 95\% \citep{nogueira2022transformers,chen2023beats}, leaving a margin too
+narrow to attribute to architecture rather than to augmentation, pretraining or
+fold handling.
+
+\subsection{Theme B --- Convolutional baselines}
+The modern baseline is a VGG-style CNN over log-mel spectrograms with aggressive
+augmentation \citep{salamon2017deep}, scaled up in \citep{hershey2017cnn} and
+brought to its mature form as PANNs \citep{kong2020panns}, whose CNN14 backbone
+remains the standard pretrained CNN for audio tagging. For weakly labelled and
+multi-label settings the pooling operator matters as much as the backbone:
+AutoPool \citep{mcfee2018adaptive} learns where on the mean--max continuum to
+aggregate frame-level scores and is the operator used in the official SONYC-UST
+baseline. Interpretability work \citep{zinemanas2021interpretable} shows that CNN
+decisions on urban audio are driven by short prototypical spectral patches, which
+is precisely the strength --- and the ceiling --- of a bounded receptive field.
+
+\subsection{Theme C --- Transformers and hybrids}
+AST \citep{gong2021ast} removed convolutions entirely, patchifying the
+spectrogram for a ViT-style encoder, and with ImageNet-to-audio transfer
+established a new state of the art; PSLA \citep{gong2021psla} showed how much of
+that gain is attributable to the training recipe rather than the architecture.
+The subsequent line of work is largely about making attention affordable:
+patch-dropout in PaSST \citep{koutini2022passt}, hierarchical windowed attention
+in HTS-AT \citep{chen2022htsat}, self-supervised pretraining in SSAST
+\citep{gong2022ssast}, masked autoencoding in Audio-MAE
+\citep{huang2022audiomae}, and acoustic tokenisation in BEATs
+\citep{chen2023beats}. Hybrid designs re-introduce convolutional inductive bias
+where it is cheapest: frequency-dynamic convolution \citep{nam2022fdy} adapts
+kernels along the frequency axis for sound event detection, and
+\citep{gong2023whisperat} shows that a convolutional--attentional speech
+front-end doubles as a strong general audio tagger. Two systematic evaluations
+are directly on-topic: \citep{nogueira2022transformers} benchmarks transformer
+families on urban sound classification and reports an average gain of roughly six
+percentage points over CNNs, and \citep{nogueira2022slr} surveys the urban audio
+processing literature as a whole.
+
+\subsection{Theme D --- Efficiency and edge deployment}
+The efficiency literature is the one that matches the deployment reality of a
+WASN. Transformer-to-CNN knowledge distillation \citep{schmid2023efficientat}
+transfers AST-level performance into MobileNetV3-shaped CNNs, and dynamic
+convolutions \citep{schmid2024dymn} push the same trade-off further, both
+reporting explicit parameter/MAC budgets alongside mAP --- still an uncommon
+practice. Self-supervised general-purpose representations
+\citep{niizumi2023byola} reduce the labelled-data requirement, which matters when
+each new city must be re-annotated. What is conspicuously absent is an evaluation
+of \emph{hybrid} CNN--Transformer models on the multi-label urban tagging task
+with cost reported on the same axes.
+
+\subsection{Theme E --- Training methodology and evaluation}
+SpecAugment \citep{park2019specaugment} and mixup \citep{zhang2018mixup} are the
+two augmentations that account for most of the reproducible gains in audio
+tagging; mixup is particularly appropriate for multi-label targets, where the
+convex combination of two multi-hot vectors preserves co-occurrence statistics.
+The Transformer itself \citep{vaswani2017attention} and self-supervised waveform
+encoders \citep{baevski2020wav2vec2} supply the architectural and
+transfer-learning primitives. On evaluation, the sound-event-detection tutorial
+\citep{mesaros2021sed} makes the case that threshold-free ranking metrics
+(AUPRC) and threshold-dependent operating-point metrics (F1) answer different
+questions and must both be reported --- a discipline that much of the
+urban-sound literature does not observe. Language--audio pretraining
+\citep{elizalde2023clap,wu2023laionclap} points to zero-shot extension of the
+taxonomy, which we note as future work rather than scope.
+
+\subsection{Synthesis}
+Three observations follow from the comparison table. First, the benchmark on
+which our assigned title proposes to compete (UrbanSound8K accuracy) is
+saturated: the spread between a well-trained 2017 CNN and a 2023 transformer is
+smaller than the spread induced by augmentation choices. Second, where papers do
+report the realistic multi-label task, they report a single quality number and
+almost never a cost, so a practitioner choosing a model for a sensor node cannot
+use the literature. Third, hybrid CNN--Transformer models are widely asserted to
+combine local and global modelling, but the claim is rarely tested where
+long-range structure actually matters --- overlapping events in 10-second
+in-the-wild recordings --- and never under an explicit inference budget.
+
+%=======================================================================
+\section{Research Gaps}
+%=======================================================================
+
+Each gap below is derived from the comparison table and traced to the specific
+works that leave it open.
+
+\begin{description}[style=unboxed,leftmargin=0pt]
+
+\item[\textbf{G1. Benchmark saturation hides architectural differences.}]
+Reported UrbanSound8K accuracy has compressed into a narrow band across
+architecturally very different models
+\citep{salamon2017deep,nogueira2022transformers,chen2023beats}, and ESC-50 sits
+above 95\% \citep{chen2023beats,koutini2022passt}. \emph{Open question:} on which
+task formulation does a CNN--Transformer hybrid produce a difference that is
+larger than seed and augmentation variance? Left open by
+\citep{nogueira2022transformers}, which benchmarks on the saturated single-label
+task and does not report variance across folds.
+
+\item[\textbf{G2. Quality is reported without cost, so the frontier is unknown.}]
+Only the efficiency line \citep{schmid2023efficientat,schmid2024dymn} reports
+parameters and MACs alongside mAP; the urban-sound works
+\citep{salamon2017deep,nogueira2022transformers,zinemanas2021interpretable} and
+the transformer line \citep{gong2021ast,gong2022ssast,huang2022audiomae} report
+quality alone. \emph{Open question:} what is the quality--cost Pareto frontier
+for urban sound tagging at the scale a sensor node can execute, and where on it
+does a hybrid sit relative to a pure CNN of equal cost? No surveyed work answers
+this, because no surveyed work varies model size and reports both axes on the
+same task.
+
+\item[\textbf{G3. The benefit of attention on \emph{overlapping} events is untested.}]
+The stated rationale for hybrids is long-range temporal modelling, but the
+evaluations that support it use isolated single-source clips
+\citep{gong2021ast,nogueira2022transformers}. Multi-label evaluations that would
+stress it \citep{cartwright2020sonycustv2} are dominated by CNN entries.
+\emph{Open question:} is the hybrid's advantage concentrated in the co-occurring
+subset of clips, and is it larger for temporally extended classes
+(\textit{engine}, \textit{alert-signal}) than for impulsive ones
+(\textit{non-machinery-impact})? Left open by \citep{chen2022htsat}, which
+reports aggregate mAP only.
+
+\item[\textbf{G4. Class imbalance is handled implicitly and reported in aggregate.}]
+SONYC-UST coarse classes differ in frequency by more than an order of magnitude
+\citep{cartwright2020sonycustv2}, yet micro-averaged metrics dominate the
+reporting \citep{chen2022htsat,schmid2023efficientat}, and per-class operating
+points are rarely tuned or disclosed. The tutorial \citep{mesaros2021sed}
+identifies this as a methodological weakness without resolving it for this task.
+\emph{Open question:} how much of any hybrid-versus-CNN difference survives when
+measured with macro-averaged AUPRC and per-class tuned thresholds?
+
+\item[\textbf{G5. Latency is asserted rather than measured on target hardware.}]
+Claims of real-time or edge suitability are typically supported by parameter
+counts \citep{schmid2023efficientat}, which are a poor proxy: attention layers
+with few parameters can be latency-dominant because they are memory-bound. Our
+own preliminary profiling (Section~\ref{sec:feasibility}) reproduces this
+directly --- configurations of near-identical MAC count differ substantially in
+wall-clock time. \emph{Open question:} for hybrid models at this scale, what is
+the empirical relationship between MACs and on-device latency, and does the
+ordering by MACs predict the ordering by latency at all?
+
+\end{description}
+
+%=======================================================================
+\section{Problem Statement and Objectives}
+%=======================================================================
+
+\subsection{Problem statement}
+\noindent\fbox{\parbox{0.97\linewidth}{%
+\textbf{Problem statement.} Given a 10-second single-channel recording from an
+urban acoustic sensor, determine which of eight coarse noise-source classes are
+simultaneously present, maximising macro-averaged average precision subject to an
+inference cost low enough to run in real time on a single CPU core of the sensor
+node --- and determine whether a CNN--Transformer hybrid attains a better
+quality--cost trade-off than a pure convolutional network of equal cost.}}
+
+\subsection{Objectives}
+\begin{enumerate}[label=\textbf{O\arabic*.}]
+  \item \textbf{Reproduce a credible convolutional baseline.} Train a VGG-style
+        CNN over log-mel spectrograms on SONYC-UST v2 coarse tags and on
+        UrbanSound8K (10-fold protocol), and reproduce published accuracy on
+        UrbanSound8K to within 2 percentage points, establishing that the
+        pipeline is sound before any comparison is drawn.
+        \emph{Measurable by:} UrbanSound8K 10-fold mean accuracy and macro-F1;
+        SONYC-UST micro- and macro-AUPRC.
+  \item \textbf{Build and evaluate the CNN--Transformer hybrid.} Implement the
+        architecture of Section~\ref{sec:method} and evaluate it against O1 under
+        an identical training recipe, over three seeds, reporting mean and
+        standard deviation.
+        \emph{Measurable by:} $\Delta$ macro-AUPRC over the baseline, with the
+        difference compared against the across-seed standard deviation.
+  \item \textbf{Characterise the quality--cost frontier.} Train four
+        configurations spanning roughly $0.3$--$8.5$\,M parameters and plot
+        macro-AUPRC against parameters, MACs and measured single-core latency on
+        a fixed-clock target device.
+        \emph{Measurable by:} the Pareto frontier over
+        (macro-AUPRC, latency), and the best macro-AUPRC attainable at a
+        real-time factor below 1.
+  \item \textbf{Diagnose \emph{where} any gain comes from.} Report per-class
+        average precision and tuned per-class thresholds, and compare the hybrid
+        against the baseline separately on the co-occurring (2 or more active
+        tags) and single-tag subsets of the evaluation split.
+        \emph{Measurable by:} per-class AP deltas and the co-occurring-subset AP
+        delta, reported as a table and a per-class bar chart.
+\end{enumerate}
+
+\subsection{Scope boundaries}
+\textbf{In scope:} clip-level multi-label tagging of the 8 coarse SONYC classes;
+the 10-class single-label UrbanSound8K task as a controlled sanity benchmark;
+log-mel front-ends; CNN, CNN--Transformer and (as an upper reference) a
+pretrained AST arm; CPU inference cost measured on a fixed-clock device.
+
+\textbf{Explicitly out of scope:} frame-level sound event detection with onset and
+offset times; the 23 fine-grained SONYC classes; sound source localisation;
+acoustic scene classification; hardware construction of a sensor node; real-time
+streaming deployment; and the spatiotemporal context metadata of SONYC-UST v2,
+which we deliberately do not use so that the comparison isolates the audio model.
+
+%=======================================================================
+\section{Methodology}\label{sec:method}
+%=======================================================================
+
+\subsection{System architecture}
+Figure~\ref{fig:arch} shows the pipeline. The design principle is a division of
+labour: convolutions model the local time--frequency texture that separates, for
+example, a jackhammer from a powered saw, and simultaneously perform the sequence
+reduction that makes quadratic self-attention affordable; the Transformer encoder
+then models the long-range temporal structure --- a siren's frequency sweep, the
+sustained stationarity of an idling engine --- across the reduced token sequence.
+A 10-second clip yields 862 mel frames; after three pooling stages this becomes
+107 tokens, at which length an attention matrix is negligible in memory.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=6mm,
+  box/.style={draw,rounded corners=2pt,align=center,minimum height=9mm,
+              font=\footnotesize,fill=blue!5,inner xsep=4pt},
+  cnnbox/.style={box,fill=green!8},
+  trbox/.style={box,fill=orange!10},
+  headbox/.style={box,fill=red!7},
+  arr/.style={-{Stealth[length=2mm]},thick},
+  lbl/.style={font=\scriptsize\itshape,text=black!60}
+]
+\node[box] (in) {Sensor audio\\10\,s mono};
+\node[box,right=of in] (feat) {Log-mel\\128 $\times$ 862};
+\node[cnnbox,right=of feat] (c1) {Conv block $\times$3\\$(2{\times}2)$ pooling};
+\node[cnnbox,right=of c1] (tok) {Frequency\\collapse};
+\node[trbox,below=9mm of tok] (pos) {$+$ sinusoidal\\position};
+\node[trbox,left=of pos] (enc) {Transformer\\encoder $\times N$};
+\node[trbox,left=of enc] (pool) {Attention\\pooling};
+\node[headbox,left=of pool] (fc) {Linear\\$+$ sigmoid};
+\node[box,left=of fc] (out) {8 tag\\probabilities};
+
+\draw[arr] (in) -- (feat);
+\draw[arr] (feat) -- (c1);
+\draw[arr] (c1) -- (tok);
+\draw[arr] (tok) -- (pos);
+\draw[arr] (pos) -- (enc);
+\draw[arr] (enc) -- (pool);
+\draw[arr] (pool) -- (fc);
+\draw[arr] (fc) -- (out);
+
+\node[lbl,below=0.5mm of feat] {22.05\,kHz};
+\node[lbl,below=0.5mm of c1] {local texture};
+\node[lbl,above=0.5mm of tok] {107 tokens};
+\node[lbl,below=0.5mm of enc] {long-range context};
+\node[lbl,below=0.5mm of pool] {event frames};
+
+\begin{scope}[on background layer]
+  \node[fit=(c1)(tok),draw,dashed,rounded corners,inner sep=3.5mm,
+        label={[font=\scriptsize\bfseries,text=green!45!black]above:CNN front-end}] {};
+  \node[fit=(pos)(enc)(pool),draw,dashed,rounded corners,inner sep=3.5mm,
+        label={[font=\scriptsize\bfseries,text=orange!60!black]below:Transformer encoder}] {};
+\end{scope}
+\end{tikzpicture}
+\caption{System architecture. The CNN front-end supplies local spectro-temporal
+modelling and reduces 862 mel frames to 107 tokens, bounding the cost of the
+$O(T^2)$ attention that follows; the Transformer encoder supplies long-range
+temporal context; attention pooling weights the frames where events actually
+occur, which matters because a 10-second sensor clip is mostly background.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Feature front-end}
+Audio is downmixed to mono and resampled to 22.05\,kHz. A short-time Fourier
+transform (1024-point window, 256-sample hop, Hann) is mapped to 128 mel bands
+from 20\,Hz to the Nyquist frequency, converted to decibels with an 80\,dB floor,
+and standardised per clip to zero mean and unit variance. Per-clip
+standardisation rather than corpus statistics is a deliberate choice: the sensors
+in a real WASN have heterogeneous gains, and normalising per clip removes a
+nuisance variable the model would otherwise have to learn around. Training
+augmentation is SpecAugment \citep{park2019specaugment} (two frequency masks up
+to 24 bands, two time masks up to 48 frames) and mixup \citep{zhang2018mixup}
+with $\alpha=0.3$ applied in the spectrogram domain.
+
+\subsection{Algorithmic steps}
+\begin{enumerate}[label=\textbf{Step \arabic*.}]
+  \item Resample to 22.05\,kHz, downmix, and pad or crop to a fixed clip length
+        (random crop for training, centre crop for evaluation).
+  \item Compute the log-mel spectrogram $X \in \mathbb{R}^{128 \times T}$ and
+        standardise per clip.
+  \item Apply SpecAugment; form a mixup pair
+        $(\lambda X_i + (1{-}\lambda) X_j,\ \lambda y_i + (1{-}\lambda) y_j)$.
+  \item Pass through three convolutional blocks (two $3{\times}3$ convolutions,
+        batch normalisation, ReLU, $2{\times}2$ average pooling), giving
+        $H \in \mathbb{R}^{C \times 16 \times T/8}$.
+  \item Collapse the frequency axis by concatenating its mean and max, and
+        project linearly to $d_{\text{model}}$, giving $T/8$ tokens.
+  \item Add sinusoidal positional encodings --- chosen over a learned table so
+        that a model trained on 4-second UrbanSound8K clips transfers to
+        10-second SONYC clips without re-learning positions --- and apply $N$
+        pre-norm Transformer encoder layers with $h$ heads.
+  \item Pool over time with a learnable single-query attention operator, which
+        yields both the clip embedding and an interpretable per-frame weight.
+  \item Apply a linear classifier. Optimise binary cross-entropy with per-class
+        positive weighting $N_{\text{neg}}/N_{\text{pos}}$ (capped at 20) for the
+        multi-label task, or cross-entropy with label smoothing for the
+        single-label task.
+  \item Select the checkpoint by validation micro-AUPRC (multi-label) or
+        macro-F1 (single-label); tune per-class thresholds on validation only.
+  \item Profile parameters, MACs and single-core latency from raw PCM, and report
+        them alongside quality.
+\end{enumerate}
+
+\subsection{Methods compared}
+The comparison is designed so that any difference is attributable to
+architecture: all arms share the front-end, augmentation, optimiser (AdamW,
+one-cycle schedule), epoch budget and checkpoint-selection rule.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Arms of the comparison. The baseline is mandatory; arms 2 and 3 are the
+alternatives required for a comparative study, and arm 4 bounds what is
+achievable at a cost the target hardware cannot pay.}
+\label{tab:arms}
+\begin{tabular}{llL{7.6cm}}
+\toprule
+\textbf{Arm} & \textbf{Model} & \textbf{Role in the comparison} \\
+\midrule
+1 (baseline) & VGG-style CNN & Reference point; bounded receptive field, no
+attention. Two sizes, so the hybrid is compared against a CNN of matched cost
+rather than only against a larger one. \\
+2 & CNN--Transformer hybrid & The proposed method, at four sizes spanning
+$0.37$--$8.45$\,M parameters. \\
+3 & Hybrid, attention ablated & The same network with the encoder removed
+(pooling applied directly to the tokens), isolating the contribution of
+self-attention from that of the extra depth and the pooling operator. \\
+4 (reference) & Pretrained AST \citep{gong2021ast} & Upper reference on quality
+and lower reference on efficiency ($\approx 87$\,M parameters); establishes how
+much of the gap to a large pretrained transformer the hybrid closes. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Evaluation protocol}
+UrbanSound8K is evaluated with its mandatory 10-fold protocol; the folds are
+never reshuffled, because clips cut from the same source recording share a fold
+and a random split leaks near-duplicates into the test set. SONYC-UST v2 is
+evaluated on the verified-annotation validation split over three seeds, with
+mean and standard deviation reported for every headline number. Threshold-free
+metrics (micro- and macro-AUPRC) and threshold-dependent metrics (micro- and
+macro-F1, at 0.5 and at per-class thresholds tuned on validation) are reported
+together, following \citep{mesaros2021sed}.
+
+\subsection{Feasibility: tools and preliminary profiling}\label{sec:feasibility}
+The implementation exists and runs. It is written in PyTorch 2.14 with
+torchaudio, scikit-learn for metrics and matplotlib for figures; a
+dependency-free synthetic-audio smoke test exercises the front-end, all six model
+configurations, the loss and mixup path, the metric implementations and the cost
+profiler, and passes 7/7 checks. Training was verified end to end on synthetic
+data, producing checkpoints, a metrics record and cost figures without manual
+intervention. Datasets are openly licensed and directly downloadable
+(UrbanSound8K by request form; SONYC-UST v2.3 from Zenodo).
+
+Table~\ref{tab:cost} reports the parameter and MAC budgets of the six
+configurations, computed for a 10-second clip at 128 mel bands. These quantities
+are hardware-independent and are the ones we commit to in Review 1.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Model configurations with hardware-independent cost, for a 10\,s clip
+($128 \times 862$ log-mel input, 8 output classes). MACs are counted by
+instrumenting every convolution, linear layer and attention matmul; the counts
+were verified against a hand calculation of the convolutional stack.}
+\label{tab:cost}
+\begin{tabular}{lrrl}
+\toprule
+\textbf{Configuration} & \textbf{Params (M)} & \textbf{GMACs / clip} & \textbf{Role} \\
+\midrule
+\texttt{cnn\_small}     & 0.29 & 4.10  & Cost-matched CNN baseline \\
+\texttt{cnn}            & 4.69 & 22.38 & Full CNN baseline \\
+\texttt{hybrid\_tiny}   & 0.37 & 3.55  & Smallest hybrid \\
+\texttt{hybrid\_small}  & 0.72 & 4.15  & Cost-matched to \texttt{cnn\_small} \\
+\texttt{hybrid}         & 3.39 & 16.58 & Default hybrid \\
+\texttt{hybrid\_large}  & 8.45 & 17.15 & Capacity ceiling of the hybrid family \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{A measurement caveat, established experimentally.}
+We attempted to profile single-core latency on the development laptop and found
+that it is not a valid measurement platform: under sustained single-thread load
+the wall-clock time per inference is stable for roughly 20 iterations and then
+degrades by a factor of approximately eight and remains there, so a mean over a
+30-iteration run averages two different clock states and the resulting ordering
+between models is an artefact of \emph{when} each model was profiled in the
+sweep. The profiler now compares the first and second half of every timing run
+and refuses to mark a measurement trustworthy when the ratio falls outside
+$[0.8, 1.25]$. Latency is therefore deferred to Review 2 and will be measured on
+a fixed-clock target (Raspberry Pi 4, governor pinned to \texttt{performance},
+single thread), reported as median with interquartile range over 100 runs. This
+is precisely the failure mode identified as gap G5, encountered in our own
+measurements before any result was claimed.
+
+%=======================================================================
+\section{Expected Outcomes and Parameters to be Measured}
+%=======================================================================
+
+\subsection{Deliverable}
+A trained multi-label urban sound tagger for the 8 coarse SONYC classes, released
+with its training and evaluation code, configuration files, per-seed metric
+records and a reproducible cost profile; plus the empirical quality--cost
+frontier that lets a deployment engineer select a configuration for a given node
+budget. The classifier is packaged as the alerting component of a
+noise-monitoring pipeline: a clip in, eight calibrated tag probabilities out, at
+a stated latency.
+
+\subsection{Parameters to be measured}
+Every quantity below will be reported with its unit, its measurement method, and
+a comparison against a named baseline (the \texttt{cnn} and \texttt{cnn\_small}
+arms), as mean $\pm$ standard deviation over 3 seeds (SONYC-UST) or 10 folds
+(UrbanSound8K).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Parameters to be measured, with the baseline each is compared against.}
+\label{tab:params}
+\begin{tabular}{L{4.1cm}lL{6.4cm}}
+\toprule
+\textbf{Parameter} & \textbf{Unit} & \textbf{Measurement method and baseline} \\
+\midrule
+Macro-AUPRC (mAP) & --- & Mean over per-class average precision, SONYC-UST
+validation split. \textbf{Primary metric.} Baseline: \texttt{cnn}. \\
+Micro-AUPRC & --- & DCASE 2020 Task 5 official ranking metric; pooled over all
+class--clip pairs. Baseline: \texttt{cnn}. \\
+Per-class average precision & --- & One value per coarse class; the diagnostic
+for objective O4. Baseline: \texttt{cnn}, reported as $\Delta$AP per class. \\
+Macro-F1 / micro-F1 & --- & At threshold 0.5 and at per-class thresholds tuned on
+validation; both reported so the operating point is explicit. \\
+Accuracy and macro-F1 (US8K) & \% & 10-fold cross-validation, official folds;
+sanity benchmark against published CNN results. \\
+Per-class recall (US8K) & \% & From the confusion matrix; identifies which
+classes a model trades away. \\
+Confusion matrix (US8K) & counts & Row-normalised, plotted. \\
+Parameters & M & \texttt{numel()} over trainable tensors. Reported for every arm. \\
+Multiply--accumulates & GMACs\,/\,clip & Instrumented forward pass over
+convolutions, linear layers and attention matmuls; verified by hand calculation. \\
+Inference latency & ms\,/\,clip & Median and IQR over 100 runs, batch size 1,
+single thread, on a fixed-clock Raspberry Pi 4, timed from raw PCM so the
+front-end is included. \\
+Real-time factor & --- & Latency divided by clip duration; the deployment
+feasibility criterion is $<1$. \\
+Peak memory & MB & Resident set size during inference on the target device. \\
+Training cost & GPU-hours & Wall-clock to best checkpoint, for reproducibility. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Expected results}
+We expect: (i) the CNN baseline to reproduce published UrbanSound8K accuracy
+within 2 percentage points, validating the pipeline; (ii) on SONYC-UST, a hybrid
+advantage in macro-AUPRC that is small in aggregate but concentrated in the
+co-occurring subset and in the temporally extended classes, with the aggregate
+difference plausibly within seed variance --- a result we will report as such if
+that is what we measure; (iii) a quality--cost frontier on which the hybrid
+dominates the CNN at small budgets and converges to it at large ones; and (iv) a
+weak and possibly non-monotonic relationship between MACs and measured latency,
+confirming G5. A negative or null result on (ii) is a publishable finding given
+the saturation documented in Section~2 and will be reported without adjustment.
+
+%=======================================================================
+\section{Work Plan}
+%=======================================================================
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Work plan from Review 1 to Review 2, with owners.}
+\label{tab:plan}
+\begin{tabular}{llL{7.2cm}}
+\toprule
+\textbf{Phase} & \textbf{Owner} & \textbf{Activity and exit criterion} \\
+\midrule
+P1 & Madhur Yadav & Dataset acquisition, integrity checks, class-distribution and
+co-occurrence analysis. \emph{Exit:} loaders return correct shapes and label
+statistics match the dataset paper. \\
+P2 & Madhur Yadav & Baseline training on UrbanSound8K, 10 folds. \emph{Exit:}
+published accuracy reproduced within 2 points. \\
+P3 & Madhur Yadav & SONYC-UST training for both arms, 3 seeds. \emph{Exit:}
+metric records for all arms with mean $\pm$ std. \\
+P4 & Madhur Yadav & Size sweep and ablation of the attention block. \emph{Exit:}
+frontier plotted over four configurations. \\
+P5 & Madhur Yadav & Latency and memory measurement on the fixed-clock target.
+\emph{Exit:} drift ratio within tolerance for every measurement. \\
+P6 & All & Result analysis, figures, manuscript in the venue template.
+\emph{Exit:} draft complete for submission to a Scopus-indexed audio/acoustics
+venue. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Risks and mitigations.}
+The principal risk is that the hybrid advantage is not statistically separable
+from seed variance; the mitigation is that the study is framed around the
+quality--cost frontier and the co-occurrence diagnostic, both of which remain
+informative under a null aggregate result. The second risk is annotation noise in
+the crowdsourced SONYC training split; the mitigation is to train on soft
+annotator-agreement targets and evaluate only on the verified split. The third is
+target-hardware availability; the mitigation is that any fixed-clock Linux host
+with a pinned governor satisfies the measurement protocol, with the device model
+stated in the results.
+
+%=======================================================================
+\section{Conclusion of Review 1}
+%=======================================================================
+The assigned title proposes a CNN--Transformer hybrid for urban sound
+classification evaluated by accuracy against a CNN baseline. Our survey of 36
+works establishes that this comparison, on the datasets named, cannot produce an
+interpretable result: the benchmark is saturated and the reported spread is
+smaller than the variance induced by training choices. We therefore restate the
+problem on the axis where the question is still open and where deployment
+actually binds --- multi-label tagging of overlapping urban events under an
+inference budget --- while retaining UrbanSound8K as a controlled sanity
+benchmark. The architecture, training protocol, evaluation protocol and
+measurement methodology are specified; the implementation is written, tested and
+profiled; and the parameter and MAC budgets of all six configurations are
+established. What remains for Review 2 is the measurement itself.
+
+%=======================================================================
+\begin{landscape}
+\section*{Appendix A: Literature Comparison Table}
+\addcontentsline{toc}{section}{Appendix A}
+
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{@{}p{2.55cm}p{0.6cm}p{3.5cm}p{2.9cm}p{3.6cm}p{4.6cm}@{}}
+\caption{Comparison of the surveyed literature. \textsc{s} marks a work
+identified as foundational/seminal and exempt from the five-year recency
+requirement.}\label{tab:comparison}\\
+\toprule
+\textbf{Author (year)} & \textbf{Ven.} & \textbf{Method} & \textbf{Dataset /
+testbed} & \textbf{Parameters reported} & \textbf{Limitation} \\
+\midrule
+\endfirsthead
+\multicolumn{6}{@{}l}{\footnotesize\itshape Table \thetable\ continued from previous page.}\\
+\toprule
+\textbf{Author (year)} & \textbf{Ven.} & \textbf{Method} & \textbf{Dataset /
+testbed} & \textbf{Parameters reported} & \textbf{Limitation} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{6}{r@{}}{\footnotesize\itshape continued on next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+
+Salamon et al.\ (2014)\,\textsc{s} \citep{salamon2014dataset} & MM &
+Dataset and taxonomy; baseline MFCC $+$ SVM & UrbanSound8K (8732 clips, 10 cls) &
+Accuracy per fold & Single-label, isolated clips; no co-occurrence, so
+unrepresentative of deployed sensors \\
+
+Piczak (2015)\,\textsc{s} \citep{piczak2015esc} & MM &
+Dataset; CNN and human baselines & ESC-50 / ESC-10 & Accuracy & Only 2000 clips;
+now saturated above 95\% and no longer discriminative \\
+
+Salamon \& Bello (2017)\,\textsc{s} \citep{salamon2017deep} & SPL &
+Log-mel CNN with deformation augmentation & UrbanSound8K & Accuracy, per-class
+accuracy & No cost reported; single-label task; gains attributable partly to
+augmentation \\
+
+Hershey et al.\ (2017)\,\textsc{s} \citep{hershey2017cnn} & ICASSP &
+VGG/ResNet/Inception at scale & AudioSet (70\,M) & mAP, AUC, d-prime & Requires
+Google-scale data and compute; no efficiency analysis \\
+
+Gemmeke et al.\ (2017)\,\textsc{s} \citep{gemmeke2017audioset} & ICASSP &
+Ontology and weakly labelled corpus & AudioSet & Label quality, coverage &
+Weak labels are noisy; ontology not aligned to any city's noise code \\
+
+Vaswani et al.\ (2017)\,\textsc{s} \citep{vaswani2017attention} & NeurIPS &
+Self-attention encoder--decoder & WMT translation & BLEU, training cost &
+Not an audio method; $O(T^2)$ cost is the obstacle this project must engineer
+around \\
+
+Zhang et al.\ (2018)\,\textsc{s} \citep{zhang2018mixup} & ICLR &
+mixup convex-combination augmentation & CIFAR, ImageNet & Error rate &
+Not validated for multi-label audio targets; interaction with co-occurrence
+untested \\
+
+McFee et al.\ (2018)\,\textsc{s} \citep{mcfee2018adaptive} & TASLP &
+AutoPool learnable pooling operator & Weakly labelled SED, US8K & F1, AUPRC &
+Pooling studied with CNNs only; no attention comparison \\
+
+Park et al.\ (2019)\,\textsc{s} \citep{park2019specaugment} & Interspeech &
+SpecAugment time/frequency masking & LibriSpeech, Switchboard & WER &
+Developed for speech; mask sizes for 10\,s polyphonic urban audio not established \\
+
+Bello et al.\ (2019)\,\textsc{s} \citep{bello2019sonyc} & CACM &
+City-scale WASN with machine listening & 60+ NYC sensors & Coverage, cost per
+node, latency of the pipeline & System paper; the on-node model itself is not
+benchmarked against alternatives \\
+
+Cartwright et al.\ (2019)\,\textsc{s} \citep{cartwright2019sonycust} & DCASE &
+Multi-label dataset, MLP baseline & SONYC-UST (3068 clips, 23 cls) & Micro-AUPRC,
+micro-F1 & Baseline is a shallow MLP over pretrained embeddings; no modern
+architecture evaluated \\
+
+Baevski et al.\ (2020)\,\textsc{s} \citep{baevski2020wav2vec2} & NeurIPS &
+Self-supervised waveform encoder & LibriSpeech & WER, labelled-data efficiency &
+Speech-domain pretraining transfers poorly to non-speech urban events \\
+
+Kong et al.\ (2020)\,\textsc{s} \citep{kong2020panns} & TASLP &
+PANNs (CNN14 and variants) & AudioSet $\rightarrow$ ESC-50, US8K & mAP,
+accuracy, params, FLOPs & Cost reported but not traded off against quality on a
+multi-label urban task \\
+
+Cartwright et al.\ (2020)\,\textsc{s} \citep{cartwright2020sonycustv2} & DCASE &
+Dataset v2 with spatiotemporal context & SONYC-UST-V2 (8 coarse, 23 fine) &
+Micro/macro-AUPRC & Class imbalance reported but not addressed; entries dominated
+by CNNs \\
+
+Gong et al.\ (2021) \citep{gong2021ast} & Interspeech &
+AST: convolution-free patch transformer & AudioSet, ESC-50, SpeechCmds &
+mAP, accuracy & 87\,M parameters, no latency or memory analysis; infeasible on a
+sensor node \\
+
+Gong et al.\ (2021) \citep{gong2021psla} & TASLP &
+Pretraining, sampling, labelling, aggregation recipe & AudioSet, FSD50K & mAP &
+Shows recipe dominates architecture --- which undermines architecture-only
+comparisons, including many surveyed here \\
+
+Mesaros et al.\ (2021) \citep{mesaros2021sed} & SPM &
+Tutorial on SED methodology and metrics & Review across datasets & AUPRC, F1,
+error rate, PSDS & Identifies the metric-reporting weakness but does not resolve
+it for urban tagging \\
+
+Zinemanas et al.\ (2021) \citep{zinemanas2021interpretable} & Electronics &
+Prototype-based interpretable classifier & US8K, ESC-50, Google SpeechCmds &
+Accuracy, interpretability & Interpretability costs accuracy; single-label only \\
+
+M\"unzel et al.\ (2021) \citep{munzel2021transportation} & Nat.\ Rev.\ Card.\ &
+Epidemiological review of noise and CVD & Cohort studies & Relative risk, odds
+ratio & Establishes why source attribution matters; no measurement methodology \\
+
+Koutini et al.\ (2022) \citep{koutini2022passt} & Interspeech &
+PaSST: patchout regularisation and speed-up & AudioSet, ESC-50, OpenMIC &
+mAP, training time & Efficiency gain is at \emph{training} time; inference cost
+remains transformer-scale \\
+
+Chen et al.\ (2022) \citep{chen2022htsat} & ICASSP &
+HTS-AT hierarchical token-semantic transformer & AudioSet, ESC-50, US8K, DESED &
+mAP, accuracy, params & Aggregate mAP only; no per-class or co-occurrence
+analysis, no latency \\
+
+Gong et al.\ (2022) \citep{gong2022ssast} & AAAI &
+SSAST self-supervised patch pretraining & AudioSet, ESC-50, SpeechCmds &
+Accuracy, mAP & Reduces labelled-data need but not inference cost \\
+
+Huang et al.\ (2022) \citep{huang2022audiomae} & NeurIPS &
+Audio-MAE masked autoencoding & AudioSet, ESC-50, SpeechCmds & mAP, accuracy &
+Large encoder; no efficiency axis; no multi-label urban evaluation \\
+
+Nam et al.\ (2022) \citep{nam2022fdy} & Interspeech &
+Frequency-dynamic convolution in a CRNN & DESED & PSDS, event-based F1 &
+Frame-level SED on a different taxonomy; not evaluated on urban tagging \\
+
+Nogueira et al.\ (2022) \citep{nogueira2022transformers} & Sensors &
+Benchmark of transformer families & UrbanSound8K, ESC-50 & Accuracy, F1 &
+Benchmarks on the saturated single-label task; no variance across folds, no cost \\
+
+Nogueira et al.\ (2022) \citep{nogueira2022slr} & Sensors &
+Systematic literature review of urban audio & Review & Coverage of methods and
+datasets & Survey only; confirms that cost is rarely co-reported with quality \\
+
+Fonseca et al.\ (2022) \citep{fonseca2022fsd50k} & TASLP &
+Open human-labelled sound event dataset & FSD50K (51\,k clips, 200 cls) &
+mAP, d-prime, label quality & Not urban-specific; taxonomy does not map to a
+noise code \\
+
+Turian et al.\ (2022) \citep{turian2022hear} & PMLR &
+HEAR benchmark of audio representations & 19 downstream tasks & Task-normalised
+score & Evaluates frozen embeddings; deployment cost not part of the score \\
+
+Chen et al.\ (2023) \citep{chen2023beats} & ICML &
+BEATs iterative acoustic tokeniser pretraining & AudioSet, ESC-50 & mAP,
+accuracy & State of the art at very large scale; no efficiency or urban
+multi-label evaluation \\
+
+Schmid et al.\ (2023) \citep{schmid2023efficientat} & ICASSP &
+Transformer-to-CNN knowledge distillation & AudioSet $\rightarrow$ downstream &
+mAP, params, MACs & Reports the cost axis, but on AudioSet; latency asserted
+from parameter counts rather than measured \\
+
+Niizumi et al.\ (2023) \citep{niizumi2023byola} & TASLP &
+BYOL-A self-supervised audio representation & AudioSet, US8K, ESC-50, HEAR tasks
+& Accuracy, linear-probe score & Representation learning only; classifier cost
+not considered \\
+
+Gong et al.\ (2023) \citep{gong2023whisperat} & Interspeech &
+Reuse of ASR encoder representations for tagging & AudioSet, ESC-50 & mAP,
+accuracy & Encoder is speech-optimised and large; unsuited to a sensor node \\
+
+Elizalde et al.\ (2023) \citep{elizalde2023clap} & ICASSP &
+Contrastive language--audio pretraining & AudioSet, ESC-50, US8K & Zero-shot
+accuracy, mAP & Zero-shot quality far below supervised; very large dual encoder \\
+
+Wu et al.\ (2023) \citep{wu2023laionclap} & ICASSP &
+LAION-CLAP with feature fusion & AudioSet, ESC-50, US8K & mAP, retrieval
+recall & Same cost objection; taxonomy-free but not deployable on-node \\
+
+Schmid et al.\ (2024) \citep{schmid2024dymn} & TASLP &
+Dynamic CNNs as efficient pretrained audio models & AudioSet $\rightarrow$
+downstream & mAP, params, MACs & Efficiency frontier established for CNNs;
+hybrids not included, urban multi-label not evaluated \\
+
+\end{longtable}
+\end{landscape}
+
+%=======================================================================
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

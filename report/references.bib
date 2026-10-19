@@ -1,0 +1,408 @@
+% =====================================================================
+% Bibliography -- Review 1
+% Multi-Class Urban Sound Event Classification for Noise Monitoring
+% Using CNN-Transformer Hybrids
+%
+% 36 peer-reviewed entries. 15 are marked SEMINAL (exempt from the
+% five-year recency rule per the review guidelines); of the remaining
+% 21, all are from 2021 or later.
+%
+% Before submission, run report/VERIFY.md and confirm every DOI.
+% =====================================================================
+
+% ---------------------------------------------------------------------
+% A. Datasets, benchmarks and the urban-noise problem
+% ---------------------------------------------------------------------
+
+@inproceedings{salamon2014dataset,
+  author    = {Salamon, Justin and Jacoby, Christopher and Bello, Juan Pablo},
+  title     = {A Dataset and Taxonomy for Urban Sound Research},
+  booktitle = {Proceedings of the 22nd ACM International Conference on Multimedia (ACM MM)},
+  pages     = {1041--1044},
+  year      = {2014},
+  publisher = {ACM},
+  doi       = {10.1145/2647868.2655045},
+  note      = {SEMINAL: defines UrbanSound8K and the urban sound taxonomy}
+}
+
+@inproceedings{piczak2015esc,
+  author    = {Piczak, Karol J.},
+  title     = {{ESC}: Dataset for Environmental Sound Classification},
+  booktitle = {Proceedings of the 23rd ACM International Conference on Multimedia (ACM MM)},
+  pages     = {1015--1018},
+  year      = {2015},
+  publisher = {ACM},
+  doi       = {10.1145/2733373.2806390},
+  note      = {SEMINAL: defines ESC-50}
+}
+
+@inproceedings{gemmeke2017audioset,
+  author    = {Gemmeke, Jort F. and Ellis, Daniel P. W. and Freedman, Dylan and Jansen, Aren
+               and Lawrence, Wade and Moore, R. Channing and Plakal, Manoj and Ritter, Marvin},
+  title     = {Audio Set: An Ontology and Human-Labeled Dataset for Audio Events},
+  booktitle = {IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)},
+  pages     = {776--780},
+  year      = {2017},
+  doi       = {10.1109/ICASSP.2017.7952261},
+  note      = {SEMINAL: the pretraining corpus behind every modern audio tagger}
+}
+
+@article{bello2019sonyc,
+  author  = {Bello, Juan Pablo and Silva, Claudio and Nov, Oded and DuBois, R. Luke
+             and Arora, Anish and Salamon, Justin and Mydlarz, Charles and Doraiswamy, Harish},
+  title   = {{SONYC}: A System for Monitoring, Analyzing, and Mitigating Urban Noise Pollution},
+  journal = {Communications of the ACM},
+  volume  = {62},
+  number  = {2},
+  pages   = {68--77},
+  year    = {2019},
+  doi     = {10.1145/3224204},
+  note    = {SEMINAL: the reference city-scale acoustic sensor network}
+}
+
+@inproceedings{cartwright2019sonycust,
+  author    = {Cartwright, Mark and Mendez, Ana Elisa Mendez and Cramer, Jason and Lostanlen, Vincent
+               and Dove, Graham and Wu, Ho-Hsiang and Salamon, Justin and Nov, Oded and Bello, Juan Pablo},
+  title     = {{SONYC} Urban Sound Tagging ({SONYC-UST}): A Multilabel Dataset from an Urban Acoustic Sensor Network},
+  booktitle = {Proceedings of the Detection and Classification of Acoustic Scenes and Events Workshop (DCASE)},
+  pages     = {35--39},
+  year      = {2019},
+  doi       = {10.33682/j5zw-2t88},
+  note      = {SEMINAL: defines the multi-label urban tagging task used in this project}
+}
+
+@inproceedings{cartwright2020sonycustv2,
+  author    = {Cartwright, Mark and Cramer, Jason and Mendez, Ana Elisa Mendez and Wang, Yu
+               and Wu, Ho-Hsiang and Lostanlen, Vincent and Fuentes, Magdalena and Dove, Graham
+               and Mydlarz, Charles and Salamon, Justin and Nov, Oded and Bello, Juan Pablo},
+  title     = {{SONYC-UST-V2}: An Urban Sound Tagging Dataset with Spatiotemporal Context},
+  booktitle = {Proceedings of the Detection and Classification of Acoustic Scenes and Events Workshop (DCASE)},
+  pages     = {16--20},
+  year      = {2020},
+  note      = {SEMINAL: the dataset version and evaluation protocol adopted here}
+}
+
+@article{fonseca2022fsd50k,
+  author  = {Fonseca, Eduardo and Favory, Xavier and Pons, Jordi and Font, Frederic and Serra, Xavier},
+  title   = {{FSD50K}: An Open Dataset of Human-Labeled Sound Events},
+  journal = {IEEE/ACM Transactions on Audio, Speech, and Language Processing},
+  volume  = {30},
+  pages   = {829--852},
+  year    = {2022},
+  doi     = {10.1109/TASLP.2021.3133208}
+}
+
+@inproceedings{turian2022hear,
+  author    = {Turian, Joseph and Shier, Jordie and Khan, Humair Raj and Raj, Bhiksha and others},
+  title     = {{HEAR}: Holistic Evaluation of Audio Representations},
+  booktitle = {Proceedings of the NeurIPS 2021 Competitions and Demonstrations Track, PMLR},
+  volume    = {176},
+  pages     = {125--145},
+  year      = {2022}
+}
+
+@article{basner2014auditory,
+  author  = {Basner, Mathias and Babisch, Wolfgang and Davis, Adrian and Brink, Mark
+             and Clark, Charlotte and Janssen, Sabine and Stansfeld, Stephen},
+  title   = {Auditory and Non-Auditory Effects of Noise on Health},
+  journal = {The Lancet},
+  volume  = {383},
+  number  = {9925},
+  pages   = {1325--1332},
+  year    = {2014},
+  doi     = {10.1016/S0140-6736(13)61613-X},
+  note    = {SEMINAL: establishes the health burden motivating SDG 3 linkage}
+}
+
+@article{munzel2021transportation,
+  author  = {M{\"u}nzel, Thomas and Sorensen, Mette and Daiber, Andreas},
+  title   = {Transportation Noise Pollution and Cardiovascular Disease},
+  journal = {Nature Reviews Cardiology},
+  volume  = {18},
+  number  = {9},
+  pages   = {619--636},
+  year    = {2021},
+  doi     = {10.1038/s41569-021-00532-5}
+}
+
+% ---------------------------------------------------------------------
+% B. CNN-era environmental sound classification
+% ---------------------------------------------------------------------
+
+@article{salamon2017deep,
+  author  = {Salamon, Justin and Bello, Juan Pablo},
+  title   = {Deep Convolutional Neural Networks and Data Augmentation for Environmental Sound Classification},
+  journal = {IEEE Signal Processing Letters},
+  volume  = {24},
+  number  = {3},
+  pages   = {279--283},
+  year    = {2017},
+  doi     = {10.1109/LSP.2017.2657381},
+  note    = {SEMINAL: the CNN + augmentation baseline this project must beat}
+}
+
+@inproceedings{hershey2017cnn,
+  author    = {Hershey, Shawn and Chaudhuri, Sourish and Ellis, Daniel P. W. and Gemmeke, Jort F.
+               and Jansen, Aren and Moore, R. Channing and Plakal, Manoj and Platt, Devin
+               and Saurous, Rif A. and Seybold, Bryan and Slaney, Malcolm and Weiss, Ron J. and Wilson, Kevin},
+  title     = {{CNN} Architectures for Large-Scale Audio Classification},
+  booktitle = {IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)},
+  pages     = {131--135},
+  year      = {2017},
+  doi       = {10.1109/ICASSP.2017.7952132},
+  note      = {SEMINAL}
+}
+
+@article{kong2020panns,
+  author  = {Kong, Qiuqiang and Cao, Yin and Iqbal, Turab and Wang, Yuxuan and Wang, Wenwu and Plumbley, Mark D.},
+  title   = {{PANNs}: Large-Scale Pretrained Audio Neural Networks for Audio Pattern Recognition},
+  journal = {IEEE/ACM Transactions on Audio, Speech, and Language Processing},
+  volume  = {28},
+  pages   = {2880--2894},
+  year    = {2020},
+  doi     = {10.1109/TASLP.2020.3030497},
+  note    = {SEMINAL: the CNN14 backbone used as the pretrained CNN baseline}
+}
+
+@article{mcfee2018adaptive,
+  author  = {McFee, Brian and Salamon, Justin and Bello, Juan Pablo},
+  title   = {Adaptive Pooling Operators for Weakly Labeled Sound Event Detection},
+  journal = {IEEE/ACM Transactions on Audio, Speech, and Language Processing},
+  volume  = {26},
+  number  = {11},
+  pages   = {2180--2193},
+  year    = {2018},
+  doi     = {10.1109/TASLP.2018.2858559},
+  note    = {SEMINAL: AutoPool, the pooling operator in the SONYC-UST baseline}
+}
+
+@article{zinemanas2021interpretable,
+  author  = {Zinemanas, Pablo and Rocamora, Mart{\'\i}n and Miron, Marius and Font, Frederic and Serra, Xavier},
+  title   = {An Interpretable Deep Learning Model for Automatic Sound Classification},
+  journal = {Electronics},
+  volume  = {10},
+  number  = {7},
+  pages   = {850},
+  year    = {2021},
+  doi     = {10.3390/electronics10070850}
+}
+
+% ---------------------------------------------------------------------
+% C. Transformers and CNN-Transformer hybrids for audio
+% ---------------------------------------------------------------------
+
+@inproceedings{vaswani2017attention,
+  author    = {Vaswani, Ashish and Shazeer, Noam and Parmar, Niki and Uszkoreit, Jakob
+               and Jones, Llion and Gomez, Aidan N. and Kaiser, Lukasz and Polosukhin, Illia},
+  title     = {Attention Is All You Need},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {30},
+  pages     = {5998--6008},
+  year      = {2017},
+  note      = {SEMINAL}
+}
+
+@inproceedings{gong2021ast,
+  author    = {Gong, Yuan and Chung, Yu-An and Glass, James},
+  title     = {{AST}: Audio Spectrogram Transformer},
+  booktitle = {Proceedings of Interspeech},
+  pages     = {571--575},
+  year      = {2021},
+  doi       = {10.21437/Interspeech.2021-698}
+}
+
+@article{gong2021psla,
+  author  = {Gong, Yuan and Chung, Yu-An and Glass, James},
+  title   = {{PSLA}: Improving Audio Tagging with Pretraining, Sampling, Labeling, and Aggregation},
+  journal = {IEEE/ACM Transactions on Audio, Speech, and Language Processing},
+  volume  = {29},
+  pages   = {3292--3306},
+  year    = {2021},
+  doi     = {10.1109/TASLP.2021.3120633}
+}
+
+@inproceedings{koutini2022passt,
+  author    = {Koutini, Khaled and Schl{\"u}ter, Jan and Eghbal-zadeh, Hamid and Widmer, Gerhard},
+  title     = {Efficient Training of Audio Transformers with Patchout},
+  booktitle = {Proceedings of Interspeech},
+  pages     = {2753--2757},
+  year      = {2022},
+  doi       = {10.21437/Interspeech.2022-227}
+}
+
+@inproceedings{chen2022htsat,
+  author    = {Chen, Ke and Du, Xingjian and Zhu, Bilei and Ma, Zejun and Berg-Kirkpatrick, Taylor and Dubnov, Shlomo},
+  title     = {{HTS-AT}: A Hierarchical Token-Semantic Audio Transformer for Sound Classification and Detection},
+  booktitle = {IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)},
+  pages     = {646--650},
+  year      = {2022},
+  doi       = {10.1109/ICASSP43922.2022.9746312}
+}
+
+@inproceedings{gong2022ssast,
+  author    = {Gong, Yuan and Lai, Cheng-I Jeff and Chung, Yu-An and Glass, James},
+  title     = {{SSAST}: Self-Supervised Audio Spectrogram Transformer},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  volume    = {36},
+  pages     = {10699--10709},
+  year      = {2022},
+  doi       = {10.1609/aaai.v36i10.21315}
+}
+
+@inproceedings{huang2022audiomae,
+  author    = {Huang, Po-Yao and Xu, Hu and Li, Juncheng and Baevski, Alexei and Auli, Michael
+               and Galuba, Wojciech and Metze, Florian and Feichtenhofer, Christoph},
+  title     = {Masked Autoencoders that Listen},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {35},
+  pages     = {28708--28720},
+  year      = {2022}
+}
+
+@inproceedings{chen2023beats,
+  author    = {Chen, Sanyuan and Wu, Yu and Wang, Chengyi and Liu, Shujie and Tompkins, Daniel
+               and Chen, Zhuo and Che, Wanxiang and Yu, Xiangzhan and Wei, Furu},
+  title     = {{BEATs}: Audio Pre-Training with Acoustic Tokenizers},
+  booktitle = {Proceedings of the 40th International Conference on Machine Learning (ICML), PMLR},
+  volume    = {202},
+  pages     = {5178--5193},
+  year      = {2023}
+}
+
+@inproceedings{nam2022fdy,
+  author    = {Nam, Hyeonuk and Kim, Seong-Hu and Ko, Byeong-Yun and Park, Yong-Hwa},
+  title     = {Frequency Dynamic Convolution: Frequency-Adaptive Pattern Recognition for Sound Event Detection},
+  booktitle = {Proceedings of Interspeech},
+  pages     = {2763--2767},
+  year      = {2022},
+  doi       = {10.21437/Interspeech.2022-10127}
+}
+
+@article{nogueira2022transformers,
+  author  = {Nogueira, Ana Filipa Rodrigues and Oliveira, Hugo S. and Machado, Jos{\'e} J. M.
+             and Tavares, Jo{\~a}o Manuel R. S.},
+  title   = {Transformers for Urban Sound Classification---A Comprehensive Performance Evaluation},
+  journal = {Sensors},
+  volume  = {22},
+  number  = {22},
+  pages   = {8874},
+  year    = {2022},
+  doi     = {10.3390/s22228874}
+}
+
+@article{nogueira2022slr,
+  author  = {Nogueira, Ana Filipa Rodrigues and Oliveira, Hugo S. and Machado, Jos{\'e} J. M.
+             and Tavares, Jo{\~a}o Manuel R. S.},
+  title   = {Sound Classification and Processing of Urban Environments: A Systematic Literature Review},
+  journal = {Sensors},
+  volume  = {22},
+  number  = {22},
+  pages   = {8608},
+  year    = {2022},
+  doi     = {10.3390/s22228608}
+}
+
+@inproceedings{gong2023whisperat,
+  author    = {Gong, Yuan and Khurana, Sameer and Karlinsky, Leonid and Glass, James},
+  title     = {{Whisper-AT}: Noise-Robust Automatic Speech Recognizers are Also Strong General Audio Event Taggers},
+  booktitle = {Proceedings of Interspeech},
+  pages     = {2798--2802},
+  year      = {2023},
+  doi       = {10.21437/Interspeech.2023-2193}
+}
+
+% ---------------------------------------------------------------------
+% D. Efficiency: distillation, compression, edge deployment
+% ---------------------------------------------------------------------
+
+@inproceedings{schmid2023efficientat,
+  author    = {Schmid, Florian and Koutini, Khaled and Widmer, Gerhard},
+  title     = {Efficient Large-Scale Audio Tagging via Transformer-to-{CNN} Knowledge Distillation},
+  booktitle = {IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)},
+  pages     = {1--5},
+  year      = {2023},
+  doi       = {10.1109/ICASSP49357.2023.10096110}
+}
+
+@article{schmid2024dymn,
+  author  = {Schmid, Florian and Koutini, Khaled and Widmer, Gerhard},
+  title   = {Dynamic Convolutional Neural Networks as Efficient Pre-Trained Audio Models},
+  journal = {IEEE/ACM Transactions on Audio, Speech, and Language Processing},
+  volume  = {32},
+  pages   = {2227--2241},
+  year    = {2024},
+  doi     = {10.1109/TASLP.2024.3376984}
+}
+
+@article{niizumi2023byola,
+  author  = {Niizumi, Daisuke and Takeuchi, Daiki and Ohishi, Yasunori and Harada, Noboru and Kashino, Kunio},
+  title   = {{BYOL} for Audio: Exploring Pre-Trained General-Purpose Audio Representations},
+  journal = {IEEE/ACM Transactions on Audio, Speech, and Language Processing},
+  volume  = {31},
+  pages   = {137--151},
+  year    = {2023},
+  doi     = {10.1109/TASLP.2022.3221007}
+}
+
+% ---------------------------------------------------------------------
+% E. Training methodology
+% ---------------------------------------------------------------------
+
+@inproceedings{park2019specaugment,
+  author    = {Park, Daniel S. and Chan, William and Zhang, Yu and Chiu, Chung-Cheng
+               and Zoph, Barret and Cubuk, Ekin D. and Le, Quoc V.},
+  title     = {{SpecAugment}: A Simple Data Augmentation Method for Automatic Speech Recognition},
+  booktitle = {Proceedings of Interspeech},
+  pages     = {2613--2617},
+  year      = {2019},
+  doi       = {10.21437/Interspeech.2019-2680},
+  note      = {SEMINAL}
+}
+
+@inproceedings{zhang2018mixup,
+  author    = {Zhang, Hongyi and Cisse, Moustapha and Dauphin, Yann N. and Lopez-Paz, David},
+  title     = {mixup: Beyond Empirical Risk Minimization},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2018},
+  note      = {SEMINAL}
+}
+
+@inproceedings{baevski2020wav2vec2,
+  author    = {Baevski, Alexei and Zhou, Yuhao and Mohamed, Abdelrahman and Auli, Michael},
+  title     = {wav2vec 2.0: A Framework for Self-Supervised Learning of Speech Representations},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {33},
+  pages     = {12449--12460},
+  year      = {2020},
+  note      = {SEMINAL}
+}
+
+@article{mesaros2021sed,
+  author  = {Mesaros, Annamaria and Heittola, Toni and Virtanen, Tuomas and Plumbley, Mark D.},
+  title   = {Sound Event Detection: A Tutorial},
+  journal = {IEEE Signal Processing Magazine},
+  volume  = {38},
+  number  = {5},
+  pages   = {67--83},
+  year    = {2021},
+  doi     = {10.1109/MSP.2021.3090678}
+}
+
+@inproceedings{elizalde2023clap,
+  author    = {Elizalde, Benjamin and Deshmukh, Soham and Al Ismail, Mahmoud and Wang, Huaming},
+  title     = {{CLAP}: Learning Audio Concepts from Natural Language Supervision},
+  booktitle = {IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)},
+  pages     = {1--5},
+  year      = {2023},
+  doi       = {10.1109/ICASSP49357.2023.10095889}
+}
+
+@inproceedings{wu2023laionclap,
+  author    = {Wu, Yusong and Chen, Ke and Zhang, Tianyu and Hui, Yuchen
+               and Berg-Kirkpatrick, Taylor and Dubnov, Shlomo},
+  title     = {Large-Scale Contrastive Language-Audio Pretraining with Feature Fusion and Keyword-to-Caption Augmentation},
+  booktitle = {IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)},
+  pages     = {1--5},
+  year      = {2023},
+  doi       = {10.1109/ICASSP49357.2023.10095969}
+}

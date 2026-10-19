@@ -1,0 +1,7 @@
+inherit: base.yaml
+tag: us8k
+model: hybrid
+data:
+  name: us8k
+  root: data/UrbanSound8K
+  test_fold: 1

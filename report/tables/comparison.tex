@@ -1,0 +1,155 @@
+% Literature comparison table -- included by review1.tex and review2.tex.
+% Portrait longtable, small font. \textsc{s} marks a foundational/seminal work,
+% exempt from the five-year recency requirement under the review guidelines.
+{\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{2.15cm}p{2.6cm}p{2.35cm}p{2.6cm}p{4.6cm}@{}}
+\caption{Comparison of the 36 surveyed works: method, dataset/testbed,
+parameters reported, and the limitation that leaves a gap open.}
+\label{tab:comparison}\\
+\toprule
+\textbf{Author (year)} & \textbf{Method} & \textbf{Dataset / testbed} &
+\textbf{Parameters reported} & \textbf{Limitation} \\
+\midrule
+\endfirsthead
+\multicolumn{5}{@{}l}{\scriptsize\itshape Table \thetable\ (continued)}\\
+\toprule
+\textbf{Author (year)} & \textbf{Method} & \textbf{Dataset / testbed} &
+\textbf{Parameters reported} & \textbf{Limitation} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{5}{r@{}}{\scriptsize\itshape continued on next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+
+Salamon et al.\ (2014)\,\textsc{s} & Dataset and taxonomy; MFCC $+$ SVM baseline &
+UrbanSound8K, 8732 clips, 10 classes & Accuracy per fold &
+Single-label isolated clips; no co-occurrence, unrepresentative of deployed sensors \\
+
+Piczak (2015)\,\textsc{s} & Dataset; CNN and human baselines & ESC-50 / ESC-10 &
+Accuracy & Only 2000 clips; now saturated above 95\% and no longer discriminative \\
+
+Salamon \& Bello (2017)\,\textsc{s} & Log-mel CNN with deformation augmentation &
+UrbanSound8K & Accuracy, per-class accuracy &
+No cost reported; gains partly attributable to augmentation rather than architecture \\
+
+Hershey et al.\ (2017)\,\textsc{s} & VGG/ResNet/Inception at scale & AudioSet (70\,M) &
+mAP, AUC, d-prime & Requires Google-scale data and compute; no efficiency analysis \\
+
+Gemmeke et al.\ (2017)\,\textsc{s} & Ontology and weakly labelled corpus & AudioSet &
+Label quality, coverage & Weak labels are noisy; ontology not aligned to any city's noise code \\
+
+Vaswani et al.\ (2017)\,\textsc{s} & Self-attention encoder--decoder & WMT translation &
+BLEU, training cost & Not an audio method; $O(T^2)$ cost is the obstacle to engineer around \\
+
+Zhang et al.\ (2018)\,\textsc{s} & mixup convex-combination augmentation & CIFAR, ImageNet &
+Error rate & Not validated for multi-label audio; interaction with co-occurrence untested \\
+
+McFee et al.\ (2018)\,\textsc{s} & AutoPool learnable pooling & Weakly labelled SED, US8K &
+F1, AUPRC & Studied with CNNs only; no comparison against attention pooling \\
+
+Park et al.\ (2019)\,\textsc{s} & SpecAugment time/frequency masking & LibriSpeech, Switchboard &
+WER & Developed for speech; mask sizes for 10\,s polyphonic urban audio not established \\
+
+Bello et al.\ (2019)\,\textsc{s} & City-scale WASN with machine listening & 60+ NYC sensors &
+Coverage, cost per node, pipeline latency &
+System paper; the on-node model is not benchmarked against alternatives \\
+
+Cartwright et al.\ (2019)\,\textsc{s} & Multi-label dataset, MLP baseline &
+SONYC-UST, 3068 clips, 23 classes & Micro-AUPRC, micro-F1 &
+Baseline is a shallow MLP over pretrained embeddings; no modern architecture evaluated \\
+
+Baevski et al.\ (2020)\,\textsc{s} & Self-supervised waveform encoder & LibriSpeech &
+WER, labelled-data efficiency & Speech pretraining transfers poorly to non-speech urban events \\
+
+Kong et al.\ (2020)\,\textsc{s} & PANNs (CNN14 and variants) &
+AudioSet $\rightarrow$ ESC-50, US8K & mAP, accuracy, params, FLOPs &
+Cost reported but not traded off against quality on a multi-label urban task \\
+
+Cartwright et al.\ (2020)\,\textsc{s} & Dataset v2 with spatiotemporal context &
+SONYC-UST-V2, 8 coarse / 23 fine & Micro-/macro-AUPRC &
+Class imbalance reported but not addressed; entries dominated by CNNs \\
+
+Gong et al.\ (2021) & AST: convolution-free patch transformer &
+AudioSet, ESC-50, SpeechCommands & mAP, accuracy &
+87\,M parameters; no latency or memory analysis; infeasible on a sensor node \\
+
+Gong et al.\ (2021) & PSLA: pretraining, sampling, labelling, aggregation recipe &
+AudioSet, FSD50K & mAP &
+Shows the recipe dominates architecture, undermining architecture-only comparisons \\
+
+Mesaros et al.\ (2021) & Tutorial on SED methodology and metrics & Review across datasets &
+AUPRC, F1, error rate, PSDS & Identifies the metric-reporting weakness but does not resolve it \\
+
+Zinemanas et al.\ (2021) & Prototype-based interpretable classifier &
+US8K, ESC-50, SpeechCommands & Accuracy, interpretability &
+Interpretability costs accuracy; single-label only \\
+
+M\"unzel et al.\ (2021) & Epidemiological review of noise and cardiovascular disease &
+Cohort studies & Relative risk, odds ratio &
+Establishes why source attribution matters; no measurement methodology \\
+
+Koutini et al.\ (2022) & PaSST: patchout regularisation & AudioSet, ESC-50, OpenMIC &
+mAP, training time & Efficiency gain is at training time; inference stays transformer-scale \\
+
+Chen et al.\ (2022) & HTS-AT hierarchical token-semantic transformer &
+AudioSet, ESC-50, US8K, DESED & mAP, accuracy, params &
+Aggregate mAP only; no per-class or co-occurrence analysis, no latency \\
+
+Gong et al.\ (2022) & SSAST self-supervised patch pretraining &
+AudioSet, ESC-50, SpeechCommands & Accuracy, mAP &
+Reduces labelled-data need but not inference cost \\
+
+Huang et al.\ (2022) & Audio-MAE masked autoencoding &
+AudioSet, ESC-50, SpeechCommands & mAP, accuracy &
+Large encoder; no efficiency axis; no multi-label urban evaluation \\
+
+Nam et al.\ (2022) & Frequency-dynamic convolution in a CRNN & DESED &
+PSDS, event-based F1 & Frame-level SED on a different taxonomy; not evaluated on urban tagging \\
+
+Nogueira et al.\ (2022) & Benchmark of transformer families & UrbanSound8K, ESC-50 &
+Accuracy, F1 & Benchmarks the saturated single-label task; no variance across folds, no cost \\
+
+Nogueira et al.\ (2022) & Systematic literature review of urban audio & Review &
+Coverage of methods and datasets & Survey only; confirms cost is rarely co-reported with quality \\
+
+Fonseca et al.\ (2022) & Open human-labelled sound event dataset &
+FSD50K, 51\,k clips, 200 classes & mAP, d-prime, label quality &
+Not urban-specific; taxonomy does not map to a noise code \\
+
+Turian et al.\ (2022) & HEAR benchmark of audio representations & 19 downstream tasks &
+Task-normalised score & Evaluates frozen embeddings; deployment cost not part of the score \\
+
+Chen et al.\ (2023) & BEATs iterative acoustic tokeniser pretraining & AudioSet, ESC-50 &
+mAP, accuracy & State of the art at large scale; no efficiency or urban multi-label evaluation \\
+
+Schmid et al.\ (2023) & Transformer-to-CNN knowledge distillation &
+AudioSet $\rightarrow$ downstream & mAP, params, MACs &
+Reports the cost axis but on AudioSet; latency asserted from parameter counts, not measured \\
+
+Niizumi et al.\ (2023) & BYOL-A self-supervised audio representation &
+AudioSet, US8K, ESC-50, HEAR & Accuracy, linear-probe score &
+Representation learning only; classifier cost not considered \\
+
+Gong et al.\ (2023) & Reuse of ASR encoder representations for tagging &
+AudioSet, ESC-50 & mAP, accuracy & Encoder is speech-optimised and large; unsuited to a sensor node \\
+
+Elizalde et al.\ (2023) & Contrastive language--audio pretraining &
+AudioSet, ESC-50, US8K & Zero-shot accuracy, mAP &
+Zero-shot quality far below supervised; very large dual encoder \\
+
+Wu et al.\ (2023) & LAION-CLAP with feature fusion & AudioSet, ESC-50, US8K &
+mAP, retrieval recall & Same cost objection; taxonomy-free but not deployable on-node \\
+
+Schmid et al.\ (2024) & Dynamic CNNs as efficient pretrained audio models &
+AudioSet $\rightarrow$ downstream & mAP, params, MACs &
+Efficiency frontier established for CNNs; hybrids not included, urban multi-label not evaluated \\
+
+Basner et al.\ (2014)\,\textsc{s} & Review of auditory and non-auditory noise effects &
+Epidemiological cohorts & Relative risk, exposure--response &
+Motivates the SDG 3 linkage; no machine-listening component \\
+
+\end{longtable}
+}

@@ -1,0 +1,755 @@
+%=======================================================================
+%  BCSE316L Design of Smart Cities -- REVIEW 1 PRESENTATION
+%  Landscape 16:9 beamer deck. Every main point starts a new slide.
+%
+%  Compile: pdflatex review1_slides -> bibtex review1_slides
+%           -> pdflatex review1_slides x2
+%=======================================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{caption}[numbered]
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit}
+\usepackage[numbers]{natbib}
+
+%----------------------------------------------------------- palette
+\definecolor{navy}{RGB}{29,53,87}
+\definecolor{ocean}{RGB}{59,110,165}
+\definecolor{sky}{RGB}{154,184,212}
+\definecolor{coral}{RGB}{193,85,59}
+\definecolor{amber}{RGB}{224,159,62}
+\definecolor{leaf}{RGB}{79,145,83}
+\definecolor{plum}{RGB}{124,79,135}
+\definecolor{slate}{RGB}{70,74,82}
+\definecolor{paper}{RGB}{248,248,250}
+\definecolor{mint}{RGB}{232,243,234}
+\definecolor{blush}{RGB}{250,236,232}
+\definecolor{sand}{RGB}{252,245,231}
+\definecolor{mist}{RGB}{234,240,247}
+
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{frametitle}{fg=white,bg=navy}
+\setbeamercolor{title}{fg=navy}
+\setbeamercolor{normal text}{fg=slate}
+\setbeamercolor{itemize item}{fg=ocean}
+\setbeamercolor{itemize subitem}{fg=coral}
+\setbeamercolor{enumerate item}{fg=coral}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamertemplate{itemize item}{\color{ocean}$\blacktriangleright$}
+\setbeamertemplate{itemize subitem}{\color{coral}\textbullet}
+
+% Frame title as a full-width coloured band.
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,ht=3.1ex,dp=1.4ex,leftskip=0.9em]{frametitle}
+    \usebeamerfont{frametitle}\insertframetitle
+  \end{beamercolorbox}
+}
+
+% Footer: section name left, slide number right.
+\setbeamertemplate{footline}{%
+  \hbox{\begin{beamercolorbox}[wd=\paperwidth,ht=2.4ex,dp=1ex,leftskip=0.9em,
+        rightskip=0.9em]{}%
+    \color{slate}\scriptsize\insertsection\hfill
+    \color{ocean}\textbf{\insertframenumber}%
+  \end{beamercolorbox}}
+}
+
+%----------------------------------------------------------- helpers
+\newcommand{\keypoint}[2]{% coloured lead-in
+  {\color{#1}\textbf{#2}}}
+
+\newenvironment{cbox}[2]{% coloured callout box: {bg}{title}
+  \begin{beamerboxesrounded}[upper=#1title,lower=#1body,shadow=false]{#2}}
+  {\end{beamerboxesrounded}}
+
+\setbeamercolor{mintbox}{bg=mint,fg=slate}
+\setbeamercolor{blushbox}{bg=blush,fg=slate}
+\setbeamercolor{sandbox}{bg=sand,fg=slate}
+\setbeamercolor{mistbox}{bg=mist,fg=slate}
+
+% Coloured callout: {colour}{headline}{body}. Ragged-right because these often
+% sit in narrow columns, where justification produces rivers and ugly
+% hyphenation ("hy-pothesis") that undermine a slide read from the back row.
+\newcommand{\shout}[3]{%
+  \begin{center}
+  \begin{minipage}{0.95\textwidth}
+    \setlength{\fboxsep}{8pt}%
+    \colorbox{#1!12}{\begin{minipage}{\dimexpr\textwidth-16pt\relax}
+      \raggedright\hyphenpenalty=10000\exhyphenpenalty=10000
+      {\color{#1}\large\textbf{#2}}\\[0.35em]#3
+    \end{minipage}}
+  \end{minipage}
+  \end{center}}
+
+%----------------------------------------------------------- title
+\title{\textbf{Multi-Class Urban Sound Event Classification\\
+for Noise Monitoring Using CNN--Transformer Hybrids}}
+\subtitle{\color{ocean}Review 1 --- Problem Formulation and Design}
+\author{Madhur Yadav}
+\institute{\small BCSE316L --- Design of Smart Cities \quad\textbullet\quad Slot G2+TG2\\
+School of Computer Science and Engineering, VIT Vellore}
+\date{\small AY 2026--27}
+
+\begin{document}
+
+{\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+  \titlepage
+  \begin{center}
+  \color{leaf}\small\textbf{SDG 11} Sustainable Cities \quad\textbullet\quad
+  \color{plum}\textbf{SDG 3} Good Health \& Well-being
+  \end{center}
+\end{frame}}
+
+\begin{frame}{Outline}
+  \begin{columns}[T]
+  \column{0.5\textwidth}
+    \color{ocean}\textbf{1. \ Problem context}\\[0.25em]
+    \color{leaf}\textbf{2. \ Literature survey}\\[0.25em]
+    \color{coral}\textbf{3. \ Research gaps}\\[0.25em]
+    \color{plum}\textbf{4. \ Problem statement \& objectives}
+  \column{0.5\textwidth}
+    \color{amber}\textbf{5. \ Methodology}\\[0.25em]
+    \color{navy}\textbf{6. \ Preliminary results}\\[0.25em]
+    \color{ocean}\textbf{7. \ Expected outcomes}\\[0.25em]
+    \color{leaf}\textbf{8. \ Feasibility \& work plan}
+  \end{columns}
+  \vfill
+  \shout{navy}{The one-line story}{%
+  The benchmark in our assigned title \emph{cannot} separate the architectures we
+  were asked to compare. We prove it with 15 runs, then move to a benchmark that
+  can.}
+\end{frame}
+
+%=======================================================================
+\section{1. Problem context}
+%=======================================================================
+\begin{frame}{Why urban noise, and why source attribution}
+  \begin{columns}[T]
+  \column{0.55\textwidth}
+    \keypoint{coral}{Noise is a health hazard.}\\
+    Second-largest environmental cause of ill health in Western Europe after air
+    pollution --- sleep disturbance, cognitive impairment in children,
+    hypertension, ischaemic heart disease.
+    \citep{basner2014auditory,munzel2021transportation}
+    \\[0.7em]
+    \keypoint{ocean}{But a decibel reading is not actionable.}\\
+    The enforcement response to after-hours construction, an idling truck fleet
+    and amplified music are entirely different.
+  \column{0.45\textwidth}
+    \shout{leaf}{What a city actually needs}{%
+    Not a loudness time series, but a \textbf{source-attributed} one --- the
+    per-source, per-hour statistic used to target inspections.}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{The deployment setting}
+  \begin{columns}[T]
+  \column{0.52\textwidth}
+    \keypoint{navy}{SONYC, New York.} 60+ low-cost acoustic sensors feeding
+    source-level noise reports to the NYC Department of Environmental
+    Protection \citep{bello2019sonyc}. Barcelona runs a comparable programme.
+    \\[0.6em]
+    \keypoint{coral}{The bottleneck is not microphones.}
+    \begin{itemize}
+      \item Sensors generate audio continuously
+      \item Bandwidth and privacy rules forbid shipping raw audio
+      \item So the model must run \textbf{on the node}
+      \item Raspberry-Pi-class CPU, in real time
+    \end{itemize}
+  \column{0.48\textwidth}
+    \shout{amber}{The constraint that defines the problem}{%
+    Inference must finish within the clip duration on \textbf{one CPU core}.
+    Real-time factor $<1$. A node that cannot keep up with its own microphone
+    drops audio.}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Linkage to the Sustainable Development Goals}
+  \begin{columns}[T]
+  \column{0.48\textwidth}
+    \shout{leaf}{SDG 11 --- Target 11.6}{%
+    Reduce the adverse \textbf{per-capita environmental impact} of cities.
+    Source-attributed noise monitoring extends evidence-based management to the
+    acoustic environment and supplies the measurement layer without which a
+    noise code cannot be enforced.}
+  \column{0.48\textwidth}
+    \shout{plum}{SDG 3 --- Target 3.9}{%
+    Reduce illness from hazardous pollution. The chain from chronic noise
+    exposure to cardiovascular morbidity is quantified
+    \citep{munzel2021transportation}; attributing exposure to
+    \textbf{controllable sources} is a precondition for reducing it.}
+  \end{columns}
+  \vfill
+  \begin{center}\color{slate}\small
+  The linkage is \textbf{operational, not thematic}: the system's output
+  \emph{is} the statistic the agency acts on.
+  \end{center}
+\end{frame}
+
+%=======================================================================
+\section{2. Literature survey}
+%=======================================================================
+\begin{frame}{Literature survey --- 36 peer-reviewed works}
+  \begin{columns}[T]
+  \column{0.46\textwidth}
+    \shout{ocean}{Meeting the mandatory floors}{%
+    \begin{tabular}{@{}ll@{}}
+    Total works        & \textbf{36} \ (floor 25)\\
+    From 2021 or later & \textbf{21 of 21} non-exempt\\
+    Recency            & \textbf{100\%} \ (floor 70\%)\\
+    Marked seminal     & 15 (exempt)\\
+    Comparison table   & \textbf{Appendix A}\\
+    \end{tabular}}
+    \vspace{0.4em}
+    {\scriptsize\color{slate}Journals: IEEE/ACM TASLP, IEEE SPL, IEEE SPM,
+    Sensors, Electronics, Nature Rev.\ Cardiology, The Lancet, CACM.
+    Conferences: ICASSP, Interspeech, ICML, NeurIPS, AAAI, ACM MM, DCASE.
+    No blogs, no unrefereed preprints.}
+  \column{0.5\textwidth}
+    \textbf{Five themes}
+    \begin{itemize}\small
+      \item[\color{ocean}\textbf{A}] Datasets \& task definition --- single-label
+            vs in-the-wild multi-label
+      \item[\color{leaf}\textbf{B}] CNN baselines --- VGG-style, PANNs, pooling
+            operators
+      \item[\color{coral}\textbf{C}] Transformers \& hybrids --- AST, PaSST,
+            HTS-AT, BEATs
+      \item[\color{amber}\textbf{D}] Efficiency \& edge --- distillation,
+            dynamic CNNs
+      \item[\color{plum}\textbf{E}] Training method \& evaluation --- SpecAugment,
+            mixup, metrics
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{What the survey establishes}
+  \begin{enumerate}
+    \item[\color{coral}\textbf{1.}] \keypoint{coral}{The benchmark is saturated.}
+      UrbanSound8K accuracies cluster high-80s to mid-90s, ESC-50 above 95\%
+      \citep{nogueira2022transformers,chen2023beats}. The margin is narrower than
+      the effect of augmentation choices.
+      \\[0.5em]
+    \item[\color{ocean}\textbf{2.}] \keypoint{ocean}{Quality is reported without cost.}
+      Only the efficiency line \citep{schmid2023efficientat,schmid2024dymn}
+      reports parameters and MACs beside mAP. A practitioner choosing a model for
+      a sensor node cannot use the literature.
+      \\[0.5em]
+    \item[\color{leaf}\textbf{3.}] \keypoint{leaf}{The hybrid claim is untested where it matters.}
+      Hybrids are asserted to combine local and global modelling, but are
+      evaluated on \emph{isolated single-source clips} --- never on overlapping
+      events under an inference budget.
+  \end{enumerate}
+\end{frame}
+
+%=======================================================================
+\section{3. Research gaps}
+%=======================================================================
+\begin{frame}{Research gaps --- each traced to the papers that leave it open}
+  \small
+  \begin{tabular}{@{}p{0.055\textwidth}p{0.40\textwidth}p{0.48\textwidth}@{}}
+  \toprule
+  & \textbf{Gap} & \textbf{The unsolved technical question} \\
+  \midrule
+  \color{coral}\textbf{G1} & Benchmark saturation hides architectural differences
+    & On which task formulation does a hybrid produce a difference larger than
+      seed and fold variance? \\[0.3em]
+  \color{ocean}\textbf{G2} & Quality reported without cost
+    & What is the quality--cost Pareto frontier at the scale a sensor node can
+      execute? \\[0.3em]
+  \color{leaf}\textbf{G3} & Benefit on \emph{overlapping} events untested
+    & Is any hybrid advantage concentrated in the co-occurring subset? \\[0.3em]
+  \color{amber}\textbf{G4} & Imbalance handled implicitly, reported in aggregate
+    & How much difference survives macro-averaging with validation-tuned
+      per-class thresholds? \\[0.3em]
+  \color{plum}\textbf{G5} & Latency asserted, not measured
+    & What is the real relationship between MACs and on-device latency? \\
+  \bottomrule
+  \end{tabular}
+  \vfill
+  \begin{center}\color{navy}\small
+  \textbf{G1 and G5 we close empirically in this review} --- see Section 6.
+  \end{center}
+\end{frame}
+
+%=======================================================================
+\section{4. Problem statement \& objectives}
+%=======================================================================
+\begin{frame}{Problem statement}
+  \vfill
+  \shout{navy}{Problem statement}{%
+  Given a 10-second single-channel recording from an urban acoustic sensor,
+  determine \textbf{which noise-source classes are simultaneously present},
+  maximising macro-averaged average precision \textbf{subject to an inference
+  cost low enough to run in real time on a single CPU core} of the sensor node
+  --- and determine whether a CNN--Transformer hybrid attains a better
+  quality--cost trade-off than a pure convolutional network of equal cost.}
+  \vfill
+  \begin{columns}[T]
+  \column{0.48\textwidth}
+    \shout{leaf}{In scope}{\small Clip-level multi-label tagging; UrbanSound8K as
+    sanity benchmark; CNN, hybrid, attention-ablated hybrid, AST reference;
+    CPU cost on fixed-clock hardware.}
+  \column{0.48\textwidth}
+    \shout{coral}{Out of scope}{\small Frame-level onset/offset detection;
+    fine-grained taxonomy; source localisation; scene classification; hardware
+    construction; streaming deployment.}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Four measurable objectives}
+  \small
+  \begin{tabular}{@{}p{0.05\textwidth}p{0.42\textwidth}p{0.46\textwidth}@{}}
+  \toprule
+  & \textbf{Objective} & \textbf{Measured by} \\
+  \midrule
+  \color{ocean}\textbf{O1} & Reproduce a credible convolutional baseline
+    & UrbanSound8K accuracy within 2 points of published
+      \citep{salamon2017deep}. \ \color{leaf}\textbf{Achieved: 0.750 vs 0.73} \\[0.35em]
+  \color{coral}\textbf{O2} & Build and evaluate the hybrid under an identical recipe
+    & $\Delta$macro-F1 with a \textbf{95\% confidence interval} and a paired
+      test --- not a point estimate \\[0.35em]
+  \color{amber}\textbf{O3} & Characterise the quality--cost frontier
+    & Pareto frontier over (quality, latency); best quality at real-time
+      factor $<1$ \\[0.35em]
+  \color{plum}\textbf{O4} & Diagnose \emph{where} any gain comes from
+    & Per-class AP with support counts; co-occurring vs single-tag subsets;
+      \textbf{entropy of the attention} \\
+  \bottomrule
+  \end{tabular}
+  \vfill
+  \begin{center}\color{slate}\small
+  Every objective is stated as an \textbf{outcome with a number attached}, not as
+  an activity.
+  \end{center}
+\end{frame}
+
+%=======================================================================
+\section{5. Methodology}
+%=======================================================================
+\begin{frame}{System architecture}
+  \begin{center}
+  \begin{tikzpicture}[
+    node distance=4.6mm,
+    box/.style={draw=slate,rounded corners=2pt,align=center,minimum height=8mm,
+                font=\scriptsize,fill=mist,inner xsep=3pt},
+    cnnbox/.style={box,fill=mint,draw=leaf},
+    trbox/.style={box,fill=sand,draw=amber},
+    outbox/.style={box,fill=blush,draw=coral},
+    arr/.style={-{Stealth[length=1.7mm]},thick,slate}
+  ]
+  \node[box] (in) {Sensor audio\\10\,s mono};
+  \node[box,right=of in] (feat) {Log-mel\\$128{\times}862$};
+  \node[cnnbox,right=of feat] (c1) {Conv block ${\times}3$\\$(2{\times}2)$ pool};
+  \node[cnnbox,right=of c1] (tok) {Frequency\\collapse};
+  \node[trbox,right=of tok] (pos) {$+$ position};
+  \node[trbox,below=7mm of pos] (enc) {Transformer\\encoder ${\times}N$};
+  \node[trbox,left=of enc] (pool) {Attention\\pooling};
+  \node[outbox,left=of pool] (fc) {Linear\\$+$ sigmoid};
+  \node[outbox,left=of fc] (out) {Active\\sources};
+  \draw[arr] (in) -- (feat); \draw[arr] (feat) -- (c1); \draw[arr] (c1) -- (tok);
+  \draw[arr] (tok) -- (pos); \draw[arr] (pos) -- (enc); \draw[arr] (enc) -- (pool);
+  \draw[arr] (pool) -- (fc); \draw[arr] (fc) -- (out);
+  \node[font=\tiny,color=leaf,below=0.4mm of c1] {local texture};
+  \node[font=\tiny,color=amber,above=0.4mm of tok] {862 $\to$ 107 tokens};
+  \node[font=\tiny,color=amber,below=0.4mm of enc] {long-range context};
+  \end{tikzpicture}
+  \end{center}
+  \begin{columns}[T]
+  \column{0.48\textwidth}
+    \shout{leaf}{Why convolutions first}{\small Local time--frequency texture
+    separates a jackhammer from a powered saw --- \emph{and} the pooling reduces
+    862 frames to 107 tokens, which is what makes $O(T^2)$ attention affordable
+    on a node.}
+  \column{0.48\textwidth}
+    \shout{amber}{Why attention after}{\small Long-range structure: a siren's
+    frequency sweep, the sustained stationarity of an idling engine. Attention
+    pooling then weights the frames where events actually occur.}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{The four arms --- designed so a difference means something}
+  \small
+  \begin{tabular}{@{}p{0.06\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.58\textwidth}@{}}
+  \toprule
+  \textbf{Arm} & \textbf{Model} & \textbf{Role in the comparison} \\
+  \midrule
+  \color{ocean}\textbf{1} & CNN baseline (VGG-style)
+    & Reference point. Two sizes, so the hybrid meets a CNN of \emph{matched
+      cost}, not only a larger one. \\[0.3em]
+  \color{coral}\textbf{2} & CNN--Transformer hybrid
+    & The proposed method, four sizes spanning 0.37--8.45\,M parameters. \\[0.3em]
+  \color{leaf}\textbf{3} & Hybrid, \textbf{attention ablated}
+    & Identical front-end, pooling and head, encoder removed. \textbf{Isolates
+      self-attention} from extra depth and the pooling operator. \\[0.3em]
+  \color{plum}\textbf{4} & Pretrained AST \citep{gong2021ast}
+    & Upper reference on quality, lower reference on efficiency
+      ($\approx$87\,M parameters). \\
+  \bottomrule
+  \end{tabular}
+  \vfill
+  \shout{navy}{The controlled-comparison rule}{%
+  All arms share the front-end, augmentation, optimiser, epoch budget and
+  checkpoint-selection rule. Thresholds are fitted on \textbf{validation only}
+  and applied unchanged to test.}
+\end{frame}
+
+%=======================================================================
+\section{6. Preliminary results}
+%=======================================================================
+\begin{frame}{Finding 1 --- the benchmark cannot resolve the comparison}
+  \begin{columns}[T]
+  \column{0.52\textwidth}
+    \begin{center}
+    \includegraphics[width=\linewidth]{figures/fold_variance.pdf}
+    \end{center}
+  \column{0.46\textwidth}
+    \small
+    \textbf{15 runs}: 3 architectures $\times$ 5 folds, identical recipe.
+    \\[0.5em]
+    \begin{tabular}{@{}lr@{}}
+    \toprule
+    & \textbf{Macro-F1} \\
+    \midrule
+    CNN baseline      & $0.767 \pm 0.063$ \\
+    CNN--Transformer  & $0.780 \pm 0.064$ \\
+    Attention ablated & $0.766 \pm 0.045$ \\
+    \bottomrule
+    \end{tabular}
+    \\[0.6em]
+    \shout{coral}{The problem}{\small Fold difficulty spans \textbf{15.3
+    points}. The architectures differ by \textbf{1.3}. All three curves rise and
+    fall \emph{together} --- they measure the fold, not the model.}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Finding 1 --- no difference is statistically significant}
+  \small
+  \begin{center}
+  \begin{tabular}{@{}lrrrr@{}}
+  \toprule
+  \textbf{Paired comparison} & \textbf{Mean diff} & \textbf{95\% CI} &
+  \textbf{$t$-test $p$} & \textbf{Wilcoxon $p$} \\
+  \midrule
+  Hybrid $-$ CNN      & $+0.0127$ & $[-0.024,\ +0.050]$ & $0.396$ & $0.438$ \\
+  Ablation $-$ CNN    & $-0.0015$ & $[-0.031,\ +0.028]$ & $0.895$ & $1.000$ \\
+  Hybrid $-$ Ablation & $+0.0142$ & $[-0.022,\ +0.050]$ & $0.332$ & $0.312$ \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  \vfill
+  \shout{coral}{Every confidence interval crosses zero}{%
+  A power calculation on the observed effect ($d = 0.42$) says roughly
+  \textbf{44 folds} would be needed for 80\% power.
+  \textbf{UrbanSound8K has 10.} The comparison in our assigned title is not
+  merely hard on this benchmark --- it is \textbf{underpowered in principle}.
+  That is gap G1, measured rather than asserted.}
+\end{frame}
+
+\begin{frame}{Finding 2 --- the training recipe dominates the architecture}
+  \vfill
+  \begin{columns}[T]
+  \column{0.46\textwidth}
+    \shout{amber}{One hyper-parameter, one fold}{%
+    Changing \textbf{only} the learning rate,
+    $10^{-3} \rightarrow 3\times10^{-4}$:
+    \\[0.5em]
+    \begin{tabular}{@{}lr@{}}
+    Hybrid @ $10^{-3}$          & $0.705$ \\
+    Hybrid @ $3\times10^{-4}$   & $\mathbf{0.788}$ \\
+    \midrule
+    \textbf{Difference}         & $\mathbf{+8.3}$ pts \\
+    \end{tabular}}
+  \column{0.5\textwidth}
+    \shout{navy}{Why this matters}{%
+    The learning rate moved the model \textbf{six times further} than the entire
+    architecture effect ($1.3$ pts).
+    \\[0.5em]
+    This reproduces, in our own data, the central claim of PSLA
+    \citep{gong2021psla}: \textbf{the recipe dominates the architecture}.
+    \\[0.5em]
+    Consequence: any architecture comparison run at one shared learning rate is
+    \textbf{confounded}.}
+  \end{columns}
+  \vfill
+\end{frame}
+
+\begin{frame}{Finding 3 --- the attention is not doing the claimed work}
+  \begin{columns}[T]
+  \column{0.5\textwidth}
+    \small
+    We measured the entropy of the pooling attention on the trained hybrid,
+    120 clips, 43 time tokens each. Normalised so that
+    \textbf{1.000 = perfectly uniform = mean pooling}.
+    \\[0.7em]
+    \begin{tabular}{@{}lr@{}}
+    \toprule
+    Mean normalised entropy & $\mathbf{0.9997}$ \\
+    Minimum over clips      & $0.9979$ \\
+    Peak weight vs uniform  & $1.09\times$ \\
+    \bottomrule
+    \end{tabular}
+  \column{0.48\textwidth}
+    \shout{plum}{The operator has collapsed to averaging}{%
+    It is \textbf{not selecting event frames} at all.
+    \\[0.5em]
+    This is a \textbf{mechanistic explanation} for why the hybrid and its
+    attention-ablated twin are statistically indistinguishable --- and it turns
+    objective O4 from a formality into the central question.}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Consequence --- the reframe, justified on evidence}
+  \vfill
+  \shout{leaf}{We build US8K-Poly}{%
+  \textbf{8697 ten-second soundscapes} synthesised from UrbanSound8K sources,
+  1--4 simultaneous events at 0--20\,dB SNR --- the same construction the SONYC
+  authors' own Scaper tool performs. Sources are partitioned \emph{by fold before
+  mixing}, so no recording is heard in two splits.}
+  \vfill
+  \begin{columns}[T]
+  \column{0.31\textwidth}
+    \shout{ocean}{Exact ground truth}{\small Every event's class, onset,
+    duration and SNR is recorded.}
+  \column{0.31\textwidth}
+    \shout{coral}{Polyphony is controlled}{\small The test set slices into 1-,
+    2-, 3- and 4-event subsets. \textbf{G3 becomes a measurement.}}
+  \column{0.31\textwidth}
+    \shout{amber}{Balanced by construction}{\small $\approx$1500 positives per
+    class --- no rare-class artefacts.}
+  \end{columns}
+  \vfill
+  \begin{center}\color{slate}\scriptsize
+  Honest limitation: synthetic mixtures lack the reverberation, sensor-response
+  and background statistics of a real deployment.
+  \end{center}
+\end{frame}
+
+\begin{frame}{Finding 4 --- the hybrid separates, but not where theory predicts}
+  \begin{columns}[T]
+  \column{0.5\textwidth}
+    \small
+    US8K-Poly, macro-AUPRC, \textbf{one run per architecture}:
+    \\[0.5em]
+    \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    \textbf{Subset} & \textbf{CNN} & \textbf{Hybrid} & \textbf{$\Delta$} \\
+    \midrule
+    1 event \ \ \ \ $(n{=}371)$   & $0.869$ & $0.898$ & $\mathbf{+2.9}$ \\
+    $\ge2$ events $(n{=}1129)$    & $0.816$ & $0.840$ & $+2.4$ \\
+    $\ge3$ events $(n{=}754)$     & $0.811$ & $0.834$ & $+2.3$ \\
+    \bottomrule
+    \end{tabular}
+    \\[0.6em]
+    Overall: $0.818 \rightarrow 0.844$, at \textbf{28\% fewer parameters}.
+  \column{0.48\textwidth}
+    \shout{coral}{The delta should widen. It narrows.}{%
+    If self-attention earned its place by resolving overlapping sources, the
+    gain would \emph{grow} with polyphony.
+    \\[0.5em]
+    With Finding 3, the working hypothesis is that the gain comes from
+    \textbf{encoder depth}, not temporal attention.}
+    \vspace{0.3em}
+    {\scriptsize\color{slate} Single runs, no seed repetition --- a hypothesis,
+    not a conclusion. Confirming it is O4's job in Review 2.}
+  \end{columns}
+\end{frame}
+
+%=======================================================================
+\section{7. Expected outcomes}
+%=======================================================================
+\begin{frame}{Parameters to be measured}
+  \scriptsize
+  \begin{tabular}{@{}p{0.26\textwidth}p{0.12\textwidth}p{0.55\textwidth}@{}}
+  \toprule
+  \textbf{Parameter} & \textbf{Unit} & \textbf{Method and baseline} \\
+  \midrule
+  \color{coral}Macro-AUPRC (primary) & --- & Mean per-class AP. Baseline: CNN \\
+  \color{coral}Micro-AUPRC & --- & DCASE 2020 Task 5 official ranking metric \\
+  \color{ocean}Per-class AP & --- & One per class, \textbf{with support counts} \\
+  \color{ocean}Macro-/micro-F1 & --- & At 0.5 and at thresholds fitted on validation, applied to test \\
+  \color{leaf}Accuracy, macro-F1 & \% & UrbanSound8K official folds; sanity benchmark \\
+  \color{leaf}Paired difference & pts & Mean, 95\% CI, paired $t$-test \emph{and} Wilcoxon \\
+  \color{plum}Attention entropy & --- & Normalised; 1.0 = uniform. Tests whether attention functions \\
+  \color{amber}Parameters & M & \texttt{numel()} over trainable tensors \\
+  \color{amber}Multiply--accumulates & GMACs & Instrumented forward pass, hand-verified \\
+  \color{amber}Inference latency & ms & Median + IQR, 100 runs, 1 thread, \textbf{fixed-clock device}, from raw PCM \\
+  \color{amber}Real-time factor & --- & Latency / clip duration. Feasibility criterion $<1$ \\
+  \color{navy}Peak memory & MB & Resident set size during inference \\
+  \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{Deliverable and expected results}
+  \begin{columns}[T]
+  \column{0.48\textwidth}
+    \shout{ocean}{Deliverable}{\small A trained multi-label urban sound tagger,
+    released with code, configs, per-fold metric records, a reproducible cost
+    profile and a \textbf{live demonstration interface} --- plus the empirical
+    quality--cost frontier a deployment engineer can select from.}
+  \column{0.48\textwidth}
+    \shout{amber}{What we expect to find}{\small
+    \begin{itemize}\scriptsize
+      \item Baseline reproduces published accuracy \color{leaf}(achieved)
+      \item Hybrid gain possibly \emph{within} variance --- reported as such if so
+      \item A frontier where the hybrid dominates at small budgets
+      \item MACs a \textbf{poor predictor} of measured latency
+      \item Attention may need fixing before any hybrid advantage appears
+    \end{itemize}}
+  \end{columns}
+  \vfill
+  \shout{navy}{A commitment about negative results}{%
+  The study is designed to remain informative if no architecture wins: the
+  quality--cost frontier, the co-occurrence diagnostic and the attention-entropy
+  measurement all yield results \textbf{regardless of which model is best}.}
+\end{frame}
+
+%=======================================================================
+\section{8. Feasibility \& work plan}
+%=======================================================================
+\begin{frame}{Feasibility --- the implementation already runs}
+  \begin{columns}[T]
+  \column{0.47\textwidth}
+    \shout{leaf}{Verified on this hardware}{\small
+    \begin{itemize}\scriptsize
+      \item \textbf{9/9} automated checks pass, no downloads needed
+      \item \textbf{15} full training runs completed on real audio
+      \item PyTorch 2.14 + CUDA on an RTX 3050 6\,GB
+      \item Datasets acquired; US8K-Poly generated
+      \item Demo verified over HTTP and CLI
+    \end{itemize}}
+  \column{0.5\textwidth}
+    \scriptsize
+    \begin{tabular}{@{}lrr@{}}
+    \toprule
+    \textbf{Configuration} & \textbf{Params (M)} & \textbf{GMACs} \\
+    \midrule
+    \texttt{cnn\_small}     & 0.29 & 4.10 \\
+    \texttt{cnn}            & 4.69 & 22.38 \\
+    \texttt{hybrid\_tiny}   & 0.37 & 3.55 \\
+    \texttt{hybrid\_small}  & 0.72 & 4.15 \\
+    \texttt{hybrid}         & 3.39 & 16.58 \\
+    \texttt{hybrid\_large}  & 8.45 & 17.15 \\
+    \texttt{hybrid\_noattn} & 1.28 & 6.53 \\
+    \bottomrule
+    \end{tabular}
+    \\[0.4em]
+    {\color{slate}MAC counts hand-verified against the convolutional stack.}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Finding 5 --- latency cannot be measured on a laptop (gap G5)}
+  \vfill
+  \shout{coral}{What we found when we tried}{%
+  Under sustained single-thread load this laptop's inference time is stable for
+  $\approx$20 iterations, then \textbf{degrades by a factor of eight} and stays
+  there. Across our 15 runs the \emph{same} CNN measured between
+  \textbf{172\,ms and 1040\,ms}.
+  \\[0.5em]
+  A mean over a 30-iteration sweep averages two clock states, and the ordering
+  between models becomes an artefact of \emph{when} each was profiled.}
+  \vfill
+  \begin{columns}[T]
+  \column{0.48\textwidth}
+    \shout{leaf}{What we did about it}{\small The profiler now compares the first
+    and second half of every timing run and refuses to mark a measurement
+    trustworthy outside $[0.8,\,1.25]$.}
+  \column{0.48\textwidth}
+    \shout{ocean}{What we report}{\small Parameters and MACs are
+    hardware-independent and stand. \textbf{Latency is deferred} to a
+    fixed-clock target (Raspberry Pi 4, governor pinned), median + IQR over 100
+    runs.}
+  \end{columns}
+  \vfill
+\end{frame}
+
+\begin{frame}{Work plan to Review 2}
+  \small
+  \begin{tabular}{@{}p{0.06\textwidth}p{0.16\textwidth}p{0.60\textwidth}p{0.10\textwidth}@{}}
+  \toprule
+  & \textbf{Owner} & \textbf{Activity and exit criterion} & \textbf{Status} \\
+  \midrule
+  \color{ocean}\textbf{P1} & Madhur Yadav & Dataset acquisition and characterisation
+    & \color{leaf}\textbf{Done} \\
+  \color{ocean}\textbf{P2} & Madhur Yadav & UrbanSound8K baseline + fold sweep;
+    published accuracy reproduced & \color{leaf}\textbf{Done} \\
+  \color{coral}\textbf{P3} & Madhur Yadav & US8K-Poly training, all arms, multiple seeds
+    & In progress \\
+  \color{coral}\textbf{P4} & Madhur Yadav & Size sweep and attention ablation;
+    frontier plotted & Pending \\
+  \color{amber}\textbf{P5} & Madhur Yadav & Latency and memory on fixed-clock target
+    & Pending \\
+  \color{plum}\textbf{P6} & All & Demonstration, result analysis, manuscript
+    & Pending \\
+  \bottomrule
+  \end{tabular}
+  \vfill
+  \shout{navy}{Principal risk --- already materialised, and survivable}{%
+  That no architecture difference is separable from variance. It happened on
+  UrbanSound8K. The study remains informative because the frontier, the
+  co-occurrence diagnostic and the attention measurement do not depend on a
+  winner.}
+\end{frame}
+
+%=======================================================================
+\section{Conclusion}
+%=======================================================================
+\begin{frame}{Conclusion}
+  \vfill
+  \shout{navy}{What we were asked, and what we found}{%
+  The assigned title proposes a CNN--Transformer hybrid evaluated by accuracy
+  against a CNN baseline. Our survey of 36 works \emph{and a 15-run pilot of our
+  own} establish that this comparison \textbf{cannot produce an interpretable
+  result} on the named datasets.}
+  \vfill
+  \begin{columns}[T]
+  \column{0.31\textwidth}
+    \shout{coral}{Measured}{\small Fold variance exceeds the architecture effect
+    by an \textbf{order of magnitude}; no pairwise difference is significant;
+    $\approx$44 folds needed where 10 exist.}
+  \column{0.31\textwidth}
+    \shout{leaf}{Reframed}{\small Multi-label tagging of \textbf{overlapping}
+    urban events under an inference budget, on a benchmark where polyphony is
+    controlled.}
+  \column{0.31\textwidth}
+    \shout{amber}{Ready}{\small Architecture, protocols and measurement
+    methodology specified. Implementation \textbf{written, tested, profiled}.}
+  \end{columns}
+  \vfill
+  \begin{center}\color{navy}
+  \textbf{What remains for Review 2 is the measurement itself.}
+  \end{center}
+\end{frame}
+
+{\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+  \vfill
+  \begin{center}
+    {\color{navy}\Large\textbf{Thank you}}\\[0.8em]
+    {\color{slate}Questions}\\[1.4em]
+    {\color{ocean}\small Madhur Yadav}\\[0.3em]
+    {\color{slate}\scriptsize BCSE316L --- Design of Smart Cities}
+  \end{center}
+  \vfill
+\end{frame}}
+
+\begin{frame}[allowframebreaks]{References}
+  \scriptsize
+  \bibliographystyle{plainnat}
+  \bibliography{references}
+\end{frame}
+
+\end{document}

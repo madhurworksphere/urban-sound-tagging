@@ -1,0 +1,56 @@
+from __future__ import annotations
+
+from typing import Any, Dict
+
+from ..features import FeatureConfig
+from .cnn_baseline import CNNBaseline
+from .cnn_transformer import CNNTransformer
+
+_REGISTRY = {
+    "cnn": CNNBaseline,
+    "cnn_transformer": CNNTransformer,
+}
+
+# Model sizes used for the accuracy-vs-cost sweep in the report.
+PRESETS: Dict[str, Dict[str, Any]] = {
+    "cnn_small":  {"name": "cnn", "channels": [32, 64, 128]},
+    "cnn":        {"name": "cnn", "channels": [64, 128, 256, 512]},
+    "hybrid_tiny": {"name": "cnn_transformer", "cnn_channels": [32, 64, 96],
+                    "d_model": 96, "n_heads": 3, "n_layers": 2, "dim_feedforward": 192},
+    "hybrid_small": {"name": "cnn_transformer", "cnn_channels": [32, 64, 128],
+                     "d_model": 128, "n_heads": 4, "n_layers": 3, "dim_feedforward": 256},
+    "hybrid":     {"name": "cnn_transformer", "cnn_channels": [64, 128, 256],
+                   "d_model": 256, "n_heads": 4, "n_layers": 4, "dim_feedforward": 512},
+    "hybrid_large": {"name": "cnn_transformer", "cnn_channels": [64, 128, 256],
+                     "d_model": 384, "n_heads": 6, "n_layers": 6, "dim_feedforward": 768},
+    # Ablation: the default hybrid with the self-attention encoder removed.
+    "hybrid_noattn": {"name": "cnn_transformer", "cnn_channels": [64, 128, 256],
+                      "d_model": 256, "n_heads": 4, "n_layers": 0, "dim_feedforward": 512},
+    "ast":        {"name": "ast"},
+}
+
+
+def build_model(spec: str | Dict[str, Any], feat: FeatureConfig, n_classes: int):
+    """`spec` is either a preset name or a dict with a `name` key plus kwargs."""
+    if isinstance(spec, str):
+        if spec not in PRESETS:
+            raise ValueError(f"unknown preset '{spec}'. Available: {sorted(PRESETS)}")
+        spec = dict(PRESETS[spec])
+    else:
+        spec = dict(spec)
+        preset = spec.pop("preset", None)
+        if preset:
+            base = dict(PRESETS[preset])
+            base.update(spec)
+            spec = base
+
+    name = spec.pop("name")
+    if name == "ast":
+        from .ast_transfer import ASTTransfer
+        return ASTTransfer(feat=feat, n_classes=n_classes, **spec)
+    if name not in _REGISTRY:
+        raise ValueError(f"unknown model '{name}'. Available: {sorted(_REGISTRY) + ['ast']}")
+    for key in ("cnn_channels", "channels"):
+        if key in spec and spec[key] is not None:
+            spec[key] = tuple(spec[key])
+    return _REGISTRY[name](feat=feat, n_classes=n_classes, **spec)

@@ -1,0 +1,541 @@
+%=======================================================================
+%  BCSE316L Design of Smart Cities -- DIGITAL ASSIGNMENT 1 (DA-1)
+%  Class Id VL2026270102475 | Slot G2+TG2 | 20 marks, weightage 10
+%  Due 22-09-2026. Submitted as a PPT-format deck.
+%
+%  Section numbering follows the question paper exactly:
+%    1 Introduction (8 marks)           1.1 .. 1.4
+%    2 Contextual Background (12 marks) 2.1 .. 2.5
+%
+%  Deliberately plain: default beamer look, no colour theme, no custom
+%  boxes. Titles, bullets and booktabs tables only.
+%
+%  Compile: pdflatex da1_slides -> bibtex da1_slides -> pdflatex x2
+%=======================================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usetheme{default}
+\usecolortheme{seahorse}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{frametitle}[default][left]
+\setbeamertemplate{footline}[frame number]
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamertemplate{itemize item}{\textbullet}
+\setbeamertemplate{itemize subitem}{--}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[numbers]{natbib}
+
+% Ragged-right p-column: justified narrow table cells hyphenate badly on
+% slides, which is hard to read from the back of a room.
+\newcolumntype{R}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\title{Multi-Class Urban Sound Event Classification for Noise Monitoring
+Using CNN--Transformer Hybrids}
+\subtitle{Digital Assignment 1 --- Introduction and Contextual Background}
+\author{Madhur Yadav}
+\institute{BCSE316L --- Design of Smart Cities \\
+Slot G2+TG2 \quad Class Id VL2026270102475 \\
+School of Computer Science and Engineering, VIT Vellore}
+\date{22 September 2026}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Contents}
+  \begin{columns}[T]
+  \column{0.5\textwidth}
+    \textbf{1. Introduction} \hfill (8 Marks)
+    \begin{itemize}
+      \item 1.1 Topic and Context
+      \item 1.2 Strengths and weaknesses of the city
+      \item 1.3 Aim and Objectives
+      \item 1.4 Scope and Limitations of the work
+    \end{itemize}
+  \column{0.5\textwidth}
+    \textbf{2. Contextual Background} \hfill (12 Marks)
+    \begin{itemize}
+      \item 2.1 Conceptual Framework / Research Design
+      \item 2.2 Proposed Idea
+      \item 2.3 Literature Survey
+      \item 2.4 Key Features of the Project
+      \begin{itemize}
+        \item 2.4.1 Challenges in the Project
+        \item 2.4.2 Features and Benefits to the city
+      \end{itemize}
+      \item 2.5 Data Collection and Organization
+    \end{itemize}
+  \end{columns}
+  \vfill
+  Case city: \textbf{New York City} (SONYC deployment), with \textbf{Barcelona}
+  as a comparison.
+\end{frame}
+
+%=======================================================================
+\section{1. Introduction}
+%=======================================================================
+\begin{frame}{1.1 \ Topic and Context}
+  \textbf{Topic.} Automatic identification of which urban noise sources are
+  active in a short audio recording, so that a city can monitor noise by
+  \emph{source} rather than only by loudness.
+  \vfill
+  \textbf{Context.}
+  \begin{itemize}
+    \item Environmental noise is the second largest environmental cause of ill
+          health in Western Europe after air pollution --- sleep disturbance,
+          cognitive impairment in children, hypertension and ischaemic heart
+          disease \citep{basner2014auditory,munzel2021transportation}.
+    \item A sound-level meter reports \emph{how loud}, never \emph{what}. The
+          enforcement response to after-hours construction, an idling truck
+          fleet and amplified music are entirely different.
+    \item Cities such as New York already operate acoustic sensor networks;
+          the limitation is the inference layer, not the microphones
+          \citep{bello2019sonyc}.
+  \end{itemize}
+  \vfill
+  \textbf{Smart-city framing.} Sensing $\rightarrow$ inference $\rightarrow$
+  municipal action. This project builds the inference layer.
+\end{frame}
+
+\begin{frame}{1.2 \ Strengths and weaknesses of the city --- New York City}
+  \begin{columns}[T]
+  \column{0.5\textwidth}
+    \textbf{Strengths}
+    \begin{itemize}\small
+      \item SONYC network already deployed: 60+ low-cost acoustic sensors
+            \citep{bello2019sonyc}
+      \item A noise code exists and is enforced by the Department of
+            Environmental Protection
+      \item 311 complaints give a city-wide, time-stamped demand signal; noise
+            is the largest single category
+      \item Open-data culture and a university partnership that produced the
+            SONYC-UST datasets
+      \item Annotated ground truth exists for the taxonomy the city itself
+            uses
+    \end{itemize}
+  \column{0.5\textwidth}
+    \textbf{Weaknesses}
+    \begin{itemize}\small
+      \item Complaints far exceed inspection capacity; an inspector must
+            attend in person with a meter
+      \item 311 data reflects who complains, not where noise is worst
+      \item A complaint gives location and time, never verified source
+            attribution
+      \item Bandwidth and privacy rules discourage streaming raw audio off the
+            sensor
+      \item Sensor coverage is sparse relative to city area; scaling needs
+            cheap nodes
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{1.2 \ Strengths and weaknesses --- Barcelona (comparison)}
+  \begin{columns}[T]
+  \column{0.5\textwidth}
+    \textbf{Strengths}
+    \begin{itemize}
+      \item Large deployed urban sensor platform with published strategic
+            noise maps
+      \item Established open-data and smart-city governance
+      \item Noise zoning already in regulatory force
+    \end{itemize}
+  \column{0.5\textwidth}
+    \textbf{Weaknesses}
+    \begin{itemize}
+      \item Monitoring is largely sound-pressure-level based: strong on
+            \emph{how loud}, weak on \emph{what}
+      \item Little publicly released annotated audio, so supervised source
+            models are hard to train locally
+      \item Source attribution still relies on human inspection
+    \end{itemize}
+  \end{columns}
+  \vfill
+  \textbf{Why two cities.} Both have solved sensing; neither has solved
+  inference at the node. That shared gap is what makes the contribution
+  transferable rather than specific to one deployment.
+\end{frame}
+
+\begin{frame}{1.3 \ Aim and Objectives}
+  \textbf{Aim.} To build and rigorously evaluate a CNN--Transformer hybrid that
+  identifies multiple simultaneously active urban noise sources from a
+  10-second recording, at an inference cost low enough to run on the sensor
+  node --- and to determine honestly whether the hybrid is better than a plain
+  CNN of equal cost.
+  \vfill
+  \small
+  \begin{tabular}{@{}R{0.05\textwidth}R{0.42\textwidth}R{0.48\textwidth}@{}}
+  \toprule
+  & \textbf{Objective} & \textbf{How it is measured} \\
+  \midrule
+  O1 & Reproduce a credible CNN baseline
+     & UrbanSound8K accuracy within 2 points of published. Achieved:
+       0.750 vs 0.73 \\
+  O2 & Build and evaluate the hybrid under an identical training recipe
+     & $\Delta$macro-F1 with a 95\% confidence interval and a paired
+       significance test \\
+  O3 & Characterise the quality--cost frontier
+     & Pareto frontier over quality and latency; best quality at real-time
+       factor below 1 \\
+  O4 & Diagnose where any gain comes from
+     & Per-class AP with support counts, overlap subsets, and the entropy of
+       the attention weights \\
+  \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{1.4 \ Scope and Limitations}
+  \begin{columns}[T]
+  \column{0.5\textwidth}
+    \textbf{In scope}
+    \begin{itemize}\small
+      \item Clip-level multi-label tagging of urban sound sources
+      \item UrbanSound8K as a controlled sanity benchmark
+      \item Four arms: CNN, hybrid, attention-ablated hybrid, pretrained AST
+            reference
+      \item Cost as parameters, MACs and single-core CPU latency
+      \item A live demonstration interface
+    \end{itemize}
+  \column{0.5\textwidth}
+    \textbf{Limitations}
+    \begin{itemize}\small
+      \item No frame-level onset/offset detection; clip-level only
+      \item No source localisation and no scene classification
+      \item We do not build sensor hardware, only the inference layer
+      \item SONYC audio proved unobtainable (host throttled to 0.04\,MB/s), so
+            a synthetic polyphonic benchmark is used instead
+      \item Synthetic mixtures lack real reverberation and sensor response
+      \item Laptop hardware cannot measure latency reliably; a fixed-clock
+            device is required
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+%=======================================================================
+\section{2. Contextual Background}
+%=======================================================================
+\begin{frame}{2.1 \ Conceptual Framework / Research Design}
+  \textbf{Framework.} Sense $\rightarrow$ Represent $\rightarrow$ Infer
+  $\rightarrow$ Evaluate $\rightarrow$ Act.
+  \begin{itemize}\small
+    \item \textbf{Sense:} a WASN node records a 10-second clip.
+    \item \textbf{Represent:} log-mel spectrogram, 128 bands.
+    \item \textbf{Infer:} CNN front-end for local texture, Transformer encoder
+          for long-range structure.
+    \item \textbf{Evaluate:} quality \emph{and} cost, together.
+    \item \textbf{Act:} a source-attributed noise report for the city.
+  \end{itemize}
+  \vfill
+  \textbf{Research design --- a controlled comparison.}
+  \begin{itemize}\small
+    \item All arms share the front-end, augmentation, optimiser, epoch budget
+          and checkpoint-selection rule.
+    \item An ablation arm removes only self-attention, isolating its
+          contribution from extra depth.
+    \item Decision thresholds are fitted on validation only and applied
+          unchanged to test.
+    \item Comparisons are paired across folds and reported with confidence
+          intervals, not single point estimates.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{2.2 \ Proposed Idea}
+  \textbf{Pipeline.} Audio (10\,s) $\rightarrow$ log-mel ($128 \times 862$)
+  $\rightarrow$ 3 convolutional blocks $\rightarrow$ frequency collapse
+  (107 tokens) $\rightarrow$ Transformer encoder $\rightarrow$ attention
+  pooling $\rightarrow$ sigmoid head (one output per class).
+  \vfill
+  \begin{itemize}
+    \item \textbf{Convolutions first.} Local time--frequency texture separates
+          a jackhammer from a powered saw. The pooling also reduces 862 frames
+          to 107 tokens, which is what makes $O(T^2)$ attention affordable on a
+          node.
+    \item \textbf{Attention second.} Long-range structure: a siren's frequency
+          sweep, the sustained stationarity of an idling engine. Attention
+          pooling then weights the frames where events actually occur.
+    \item \textbf{Multi-label output.} An independent sigmoid per class with
+          per-class positive weighting, because real recordings contain several
+          sources at once.
+    \item \textbf{Cost reported alongside quality.} A model that cannot run on
+          the node is not a solution for a city, however accurate.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{2.3 \ Literature Survey --- organisation}
+  \textbf{Scale.} 36 peer-reviewed works surveyed (requirement: 12); 16 listed
+  on the next two slides. 21 of 21 non-exempt entries are from 2021 or later.
+  All 29 DOIs were verified programmatically against the Crossref API and
+  resolve to the correct paper.
+  \vfill
+  \textbf{Themes.}
+  \begin{itemize}\small
+    \item \textbf{A} --- Datasets and how the task is defined
+    \item \textbf{B} --- Convolutional baselines
+    \item \textbf{C} --- Transformers and hybrid architectures
+    \item \textbf{D} --- Efficiency and edge deployment
+    \item \textbf{E} --- Training method and evaluation
+  \end{itemize}
+  \vfill
+  \textbf{What the survey establishes.} The standard benchmark is saturated;
+  quality is almost always reported without cost; and the hybrid claim has not
+  been tested on overlapping events under an inference budget.
+  \vfill
+  {\footnotesize Venues include IEEE/ACM TASLP, IEEE SPL, IEEE SPM,
+  \emph{Sensors}, \emph{Electronics}, \emph{The Lancet}, \emph{CACM}, ICASSP,
+  Interspeech, ICML, NeurIPS, AAAI, ACM MM and DCASE. No blogs or unrefereed
+  preprints are counted.}
+\end{frame}
+
+\begin{frame}{2.3 \ Literature Survey --- articles 1--8}
+  \scriptsize
+  \begin{tabular}{@{}R{0.025\textwidth}R{0.22\textwidth}R{0.30\textwidth}R{0.39\textwidth}@{}}
+  \toprule
+  & \textbf{Author (year), venue} & \textbf{Method / contribution}
+  & \textbf{Limitation for our problem} \\
+  \midrule
+  1 & Salamon et al.\ (2014), ACM MM \citep{salamon2014dataset}
+    & UrbanSound8K dataset and urban sound taxonomy
+    & Single-label isolated clips; no co-occurrence \\
+  2 & Piczak (2015), ACM MM \citep{piczak2015esc}
+    & ESC-50 environmental sound benchmark
+    & Only 2000 clips; now saturated above 95\% \\
+  3 & Bello et al.\ (2019), CACM \citep{bello2019sonyc}
+    & SONYC: city-scale sensor network for noise
+    & System paper; the on-node model is not benchmarked \\
+  4 & Cartwright et al.\ (2019), DCASE \citep{cartwright2019sonycust}
+    & SONYC-UST multi-label urban tagging dataset
+    & Baseline is a shallow MLP over pretrained embeddings \\
+  5 & Salamon \& Bello (2017), IEEE SPL \citep{salamon2017deep}
+    & Log-mel CNN with deformation augmentation
+    & No cost reported; single-label task only \\
+  6 & Kong et al.\ (2020), TASLP \citep{kong2020panns}
+    & PANNs large-scale pretrained audio CNNs
+    & Cost reported but not traded off on urban tagging \\
+  7 & McFee et al.\ (2018), TASLP \citep{mcfee2018adaptive}
+    & AutoPool learnable pooling operator
+    & Studied with CNNs only; no attention comparison \\
+  8 & Zinemanas et al.\ (2021), \emph{Electronics} \citep{zinemanas2021interpretable}
+    & Prototype-based interpretable classifier
+    & Interpretability costs accuracy; single-label \\
+  \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{2.3 \ Literature Survey --- articles 9--16}
+  \scriptsize
+  \begin{tabular}{@{}R{0.025\textwidth}R{0.22\textwidth}R{0.30\textwidth}R{0.39\textwidth}@{}}
+  \toprule
+  & \textbf{Author (year), venue} & \textbf{Method / contribution}
+  & \textbf{Limitation for our problem} \\
+  \midrule
+  9 & Gong et al.\ (2021), Interspeech \citep{gong2021ast}
+    & AST: convolution-free audio spectrogram transformer
+    & 87\,M parameters; no latency or memory analysis \\
+  10 & Gong et al.\ (2021), TASLP \citep{gong2021psla}
+    & PSLA training recipe for audio tagging
+    & Shows the recipe dominates the architecture \\
+  11 & Koutini et al.\ (2022), Interspeech \citep{koutini2022passt}
+    & PaSST patchout for efficient training
+    & Saves training time; inference remains large \\
+  12 & Chen et al.\ (2022), ICASSP \citep{chen2022htsat}
+    & HTS-AT hierarchical token-semantic transformer
+    & Aggregate mAP only; no overlap analysis \\
+  13 & Nogueira et al.\ (2022), \emph{Sensors} \citep{nogueira2022transformers}
+    & Benchmark of transformers on urban sound
+    & Saturated task; no fold variance and no cost \\
+  14 & Schmid et al.\ (2023), ICASSP \citep{schmid2023efficientat}
+    & Transformer-to-CNN knowledge distillation
+    & Latency asserted from parameter counts, not measured \\
+  15 & Schmid et al.\ (2024), TASLP \citep{schmid2024dymn}
+    & Dynamic CNNs as efficient pretrained audio models
+    & Hybrids excluded; urban multi-label not evaluated \\
+  16 & Mesaros et al.\ (2021), IEEE SPM \citep{mesaros2021sed}
+    & Tutorial on sound event detection metrics
+    & Identifies the metric weakness, does not resolve it \\
+  \bottomrule
+  \end{tabular}
+  \vspace{0.4em}
+
+  {\scriptsize Also surveyed: AudioSet, FSD50K, HEAR, SSAST, Audio-MAE, BEATs,
+  BYOL-A, Whisper-AT, CLAP, LAION-CLAP, SpecAugment, mixup, wav2vec 2.0,
+  frequency-dynamic convolution, SONYC-UST-V2 and two epidemiological reviews
+  --- 36 works in total.}
+\end{frame}
+
+\begin{frame}{2.4 \ Key Features of the Project}
+  \begin{itemize}
+    \item \textbf{Multi-label by design.} Independent per-class decisions,
+          because a real recording contains several sources. 75\% of our
+          evaluation clips carry two or more simultaneous events.
+    \item \textbf{Cost is measured, not assumed.} Parameters, MACs and
+          single-core latency are reported beside quality; the MAC counts were
+          hand-verified against the convolutional stack.
+    \item \textbf{Controlled polyphony.} The benchmark can be sliced into 1-,
+          2-, 3- and 4-event subsets, so ``does attention help with overlap?''
+          becomes a measurement rather than an assumption.
+    \item \textbf{Attention is audited.} We measure the entropy of the pooling
+          attention to test whether it does anything at all.
+    \item \textbf{Statistically honest.} Paired tests across folds, 95\%
+          confidence intervals and a power analysis. A null result is reported
+          as a null result.
+    \item \textbf{Reproducible.} Config-driven runs with fixed seeds; metrics
+          written to JSON, and tables and figures generated from those files
+          rather than typed by hand.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{2.4.1 \ Challenges in the Project}
+  \scriptsize
+  \begin{tabular}{@{}R{0.26\textwidth}R{0.34\textwidth}R{0.36\textwidth}@{}}
+  \toprule
+  \textbf{Challenge} & \textbf{Why it is hard} & \textbf{How we addressed it} \\
+  \midrule
+  Benchmark saturation
+    & Published UrbanSound8K scores cluster in a narrow band, so architecture
+      differences vanish into noise
+    & Measured it: fold spread 15.3 points versus 1.3 points between models;
+      no pair significant \\
+  Data unobtainable
+    & The SONYC audio host throttled to 0.04\,MB/s (about 131 hours); only 30\%
+      of each split was retrievable
+    & Built US8K-Poly, 8697 synthetic polyphonic soundscapes with controlled
+      overlap \\
+  Severe class imbalance
+    & SONYC's \emph{dog} class has six positive clips in the entire validation
+      split
+    & Per-class positive weighting; support counts always reported; synthetic
+      set balanced by construction \\
+  Latency not measurable on a laptop
+    & Sustained load collapses the clock by about 8$\times$; the same model
+      measured 172--1040\,ms
+    & Added a clock-drift detector; latency deferred to a fixed-clock device \\
+  Confounded comparisons
+    & Learning rate alone moved one model 8.3 points, more than the entire
+      architecture effect
+    & Per-architecture tuning, selected on validation only \\
+  \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{2.4.2 \ Features and Benefits to the City}
+  \begin{columns}[T]
+  \column{0.5\textwidth}
+    \textbf{Operational benefits}
+    \begin{itemize}\small
+      \item Targets scarce inspectors: source-attributed reports replace
+            complaint-driven dispatch
+      \item Provides evidence for enforcement: what was active, when, and how
+            often
+      \item Objective coverage: measures the noise, not the propensity of
+            residents to complain
+      \item Privacy-preserving: inference on the node means raw audio need not
+            leave it
+      \item Cheap to scale: a smaller model means more nodes for the same
+            budget
+    \end{itemize}
+  \column{0.5\textwidth}
+    \textbf{Strategic and SDG benefits}
+    \begin{itemize}\small
+      \item \textbf{SDG 11.6}: reduces the adverse per-capita environmental
+            impact of the city and supplies the measurement layer a noise code
+            requires
+      \item \textbf{SDG 3.9}: supports reduction of illness from pollution by
+            attributing exposure to controllable sources
+      \item Planning input: per-source noise maps inform zoning and
+            construction permits
+      \item Transferable: the method moves to Barcelona or any city with a
+            sensor network
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{2.5 \ Data Collection and Organization --- databases referred}
+  \scriptsize
+  \begin{tabular}{@{}R{0.17\textwidth}R{0.21\textwidth}R{0.17\textwidth}R{0.40\textwidth}@{}}
+  \toprule
+  \textbf{Database} & \textbf{Source / repository} & \textbf{Size}
+  & \textbf{Role and status} \\
+  \midrule
+  UrbanSound8K & Zenodo record 1203745 & 8732 clips, 10 classes, 5.9\,GB
+    & Acquired and used. Official 10-fold protocol; sanity benchmark \\
+  SONYC-UST v2.3 & Zenodo record 3966543 & 14{,}740 clips, 8 coarse / 23 fine
+    & Annotations acquired and analysed; audio unobtainable (host throttled).
+      Motivates the taxonomy \\
+  US8K-Poly & Generated by us from UrbanSound8K & 8697 clips, 10 classes
+    & Controlled polyphonic benchmark; 1--4 events, 0--20\,dB SNR;
+      fold-disjoint sources \\
+  Crossref API & api.crossref.org & 36 records
+    & Bibliographic verification: all 29 DOIs resolved to the correct paper \\
+  \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{2.5 \ Data Collection --- key findings and scope}
+  \textbf{Key findings from the data (measured by us, not quoted).}
+  \begin{itemize}\small
+    \item SONYC annotations: 64\% of evaluation clips carry two or more
+          simultaneous tags. The task really is polyphonic.
+    \item Class imbalance reaches 47.5$\times$; the \emph{dog} class has only
+          six positive clips in the whole validation split.
+    \item About 3.06 annotators label each clip; aggregating by mean rather
+          than by maximum changes the positive counts by roughly 2$\times$, so
+          the aggregation rule is a reportable design decision.
+    \item US8K-Poly: 75\% of clips are polyphonic, with class imbalance of only
+          1.19$\times$.
+  \end{itemize}
+  \vfill
+  \textbf{Scope of data collection --- stated plainly.}
+  This is a secondary-data study. We conducted no interviews and no surveys, and
+  no human-subject data was collected, so none is reported. The primary evidence
+  we generated ourselves is experimental: 17 training runs on real audio, whose
+  per-fold metrics are the measurements cited throughout this deck.
+\end{frame}
+
+%=======================================================================
+\section{Summary}
+%=======================================================================
+\begin{frame}{Summary}
+  \begin{itemize}
+    \item \textbf{Introduction.} A real municipal need: source-attributed noise
+          monitoring for New York City, where sensing exists but inference at
+          the node does not.
+    \item \textbf{City analysis.} New York has the sensors, the noise code and
+          the annotated data, but lacks inspection capacity and verified source
+          attribution. Barcelona shares the same inference gap.
+    \item \textbf{Contextual background.} 36 articles surveyed with DOIs
+          verified; framework, proposed idea, challenges and city benefits set
+          out.
+    \item \textbf{Data.} Three databases named and one generated by us;
+          findings measured from the data itself; no primary human-subject
+          collection is claimed.
+    \item \textbf{Status.} The inference layer is built, tested and measured.
+          Our own experiments show the standard benchmark cannot separate the
+          architectures, which is why the evaluation was reframed onto a
+          polyphonic benchmark with cost reported beside quality.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{center}
+    \Large Thank you
+    \vfill
+    \normalsize Questions
+    \vfill
+    \small Madhur Yadav \\
+    BCSE316L --- Design of Smart Cities \quad Digital Assignment 1
+  \end{center}
+\end{frame}
+
+\begin{frame}[allowframebreaks]{References}
+  \scriptsize
+  \bibliographystyle{plainnat}
+  \bibliography{references}
+\end{frame}
+
+\end{document}
