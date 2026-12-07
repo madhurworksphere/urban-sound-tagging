@@ -1,0 +1,283 @@
+%=======================================================================
+%  Datasets Used
+%  Multi-Class Urban Sound Event Classification for Noise Monitoring
+%  Using CNN-Transformer Hybrids
+%
+%  Self-contained: only base LaTeX packages, no external figures.
+%  Compile: pdflatex datasets  (twice, for the table of contents)
+%=======================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\captionsetup{font=small,labelfont=bf}
+\setlist{nosep,leftmargin=*}
+\renewcommand{\arraystretch}{1.2}
+\newcolumntype{R}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\title{\vspace{-1.2cm}\textbf{Datasets Used}\\[0.3em]
+\large Multi-Class Urban Sound Event Classification for Noise Monitoring
+Using CNN--Transformer Hybrids}
+\author{Madhur Yadav\\[0.3em]
+\normalsize BCSE316L --- Design of Smart Cities\\
+\normalsize School of Computer Science and Engineering, VIT Vellore}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Overview}
+Three datasets are relevant to this project. Two are public corpora obtained
+from their original repositories; the third was generated for this study
+because the polyphonic condition it supplies could not be obtained any other
+way. Table~\ref{tab:overview} summarises their role and status.
+
+Every statistic in this document was computed from the distributed annotation
+files by \texttt{scripts/dataset\_stats.py} and
+\texttt{scripts/make\_polyphonic.py}, not quoted from the dataset papers.
+
+\begin{table}[htbp]
+\centering\small
+\caption{The three datasets, their sources and their status in this study.}
+\label{tab:overview}
+\begin{tabular}{@{}R{2.6cm}R{3.6cm}R{2.6cm}R{5.2cm}@{}}
+\toprule
+\textbf{Dataset} & \textbf{Source} & \textbf{Size} & \textbf{Role and status} \\
+\midrule
+UrbanSound8K & Zenodo record 1203745 & 8{,}732 clips, 10 classes, 5.9\,GB
+  & \textbf{Acquired and used.} Single-label sanity benchmark under its
+    official 10-fold protocol \\
+SONYC-UST v2.3 & Zenodo record 3966543 & 14{,}740 clips, 8 coarse / 23 fine
+  & \textbf{Annotations acquired and analysed; audio unobtainable.} Motivates
+    the taxonomy and the polyphonic framing \\
+US8K-Poly & Generated for this study from UrbanSound8K & 8{,}697 clips,
+  10 classes & \textbf{Generated and used.} Controlled polyphonic benchmark
+    with exact ground truth \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Links.}
+\begin{itemize}
+  \item UrbanSound8K --- \url{https://doi.org/10.5281/zenodo.1203745}\\
+        Project page: \url{https://urbansounddataset.weebly.com/urbansound8k.html}
+  \item SONYC-UST v2.3 --- \url{https://doi.org/10.5281/zenodo.3966543}\\
+        Task description: \url{https://dcase.community/challenge2020/task-urban-sound-tagging-with-spatiotemporal-context}
+  \item US8K-Poly (generator, configurations and per-fold metrics) ---\\
+        \url{https://github.com/madhurworksphere/urban-sound-tagging}
+\end{itemize}
+
+%=======================================================================
+\section{UrbanSound8K}
+%=======================================================================
+\paragraph{Description.} 8{,}732 labelled excerpts of up to four seconds,
+drawn from field recordings on Freesound and annotated with ten urban sound
+classes: \textit{air\_conditioner}, \textit{car\_horn},
+\textit{children\_playing}, \textit{dog\_bark}, \textit{drilling},
+\textit{engine\_idling}, \textit{gun\_shot}, \textit{jackhammer},
+\textit{siren} and \textit{street\_music}. Each clip carries exactly one
+foreground label, making this a single-label classification task.
+
+\paragraph{Licence.} Creative Commons Attribution-NonCommercial 4.0. Free for
+research use; redistribution of the audio is not permitted, which is why this
+project ships a download script rather than the corpus itself.
+
+\paragraph{Why it is used here.} It is the benchmark named in the project
+catalogue and the one against which published urban-sound results are
+reported, so it allows the training pipeline to be validated against the
+literature before any new claim is made. Measured class imbalance is 2.7:1
+between the most and least frequent class --- mild compared with the
+deployment corpora below.
+
+\paragraph{The fold protocol, and why it must not be changed.} The authors
+supply a fixed partition into ten folds. Excerpts cut from the same source
+recording are placed in the same fold. A randomised train/test split would
+therefore put near-duplicate excerpts of one recording on both sides of the
+split, inflating accuracy by several points. This project preserves the
+published fold assignment throughout: folds 1--5 were each used in turn as the
+test fold, with the following fold as validation and the remaining eight for
+training.
+
+\paragraph{Preprocessing.} Downmixed to mono, resampled to 22.05\,kHz, padded
+or cropped to a fixed four-second length (random crop for training, centre
+crop for evaluation). Features are log-mel spectrograms: 1024-point Hann
+window, 256-sample hop, 128 mel bands from 20\,Hz to the Nyquist frequency,
+converted to decibels with an 80\,dB floor and standardised per clip rather
+than per corpus, since sensors in a deployed network have heterogeneous gains.
+
+%=======================================================================
+\section{SONYC-UST v2.3}
+%=======================================================================
+\paragraph{Description.} Ten-second recordings captured by the Sounds of New
+York City acoustic sensor network, annotated with 8 coarse and 23 fine urban
+sound tags. Unlike UrbanSound8K, a clip may carry several tags simultaneously,
+making this a multi-label task recorded under genuine deployment conditions.
+The eight coarse classes are \textit{engine}, \textit{machinery-impact},
+\textit{non-machinery-impact}, \textit{powered-saw}, \textit{alert-signal},
+\textit{music}, \textit{human-voice} and \textit{dog}.
+
+\paragraph{Licence.} Creative Commons Attribution 4.0.
+
+\paragraph{Status in this project.} The annotations were obtained and fully
+analysed; \textbf{the audio could not be retrieved}. The Zenodo host throttled
+transfer to approximately 0.04\,MB/s, implying about 131 hours for the
+remaining 12.4\,GB, and only around 30\% of each split was recovered --- 196
+of 664 evaluation clips. That is too thin for a multi-label evaluation,
+particularly given the class imbalance documented below. This is the principal
+threat to the external validity of the study and is stated as such in the
+manuscript.
+
+\paragraph{Measured statistics.} Table~\ref{tab:sonyc} reports the annotation
+statistics computed from the released \texttt{annotations.csv}. Counts are of
+clips carrying a verified ground-truth annotation.
+
+\begin{table}[htbp]
+\centering\small
+\caption{SONYC-UST v2.3, coarse taxonomy, measured from the distributed
+annotations.}
+\label{tab:sonyc}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Statistic} & \textbf{Train} & \textbf{Validate} & \textbf{Test} \\
+\midrule
+Clips                       & 13{,}538 & 538  & 664 \\
+Mean tags per clip          & 0.86     & 1.52 & 1.94 \\
+Clips with no tag           & 3{,}876  & 12   & 38 \\
+Clips with one tag          & 7{,}880  & 299  & 199 \\
+Clips with two or more tags & 1{,}782  & 227  & 427 \\
+Class imbalance ratio       & 17.2     & 47.5 & 38.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Two consequences for study design.}
+\begin{enumerate}
+  \item \textbf{The task is genuinely polyphonic.} 64\% of evaluation clips
+        carry two or more simultaneous tags. This is the regime in which a
+        long-range architecture is supposed to help, and it is absent from
+        UrbanSound8K entirely.
+  \item \textbf{Rare classes are too rare to tune on.} The \textit{dog} class
+        has \textbf{six} positive clips in the whole validation split and
+        \textit{powered-saw} has eleven in test. Per-class average precision
+        and per-class decision thresholds for those classes would rest on a
+        handful of examples, so any per-class figure must be reported with its
+        support count.
+\end{enumerate}
+
+\paragraph{Annotator aggregation.} Training clips are labelled by
+approximately 3.06 crowdworkers each. Aggregating their judgements by mean
+(soft targets) rather than by maximum changes the positive count per class by
+roughly a factor of two. The aggregation rule is therefore a reportable design
+decision, not an implementation detail. This project uses soft targets for
+training and the verified annotations for evaluation.
+
+%=======================================================================
+\section{US8K-Poly (generated for this study)}
+%=======================================================================
+\paragraph{Motivation.} The research question is whether self-attention helps
+when sound sources \emph{overlap}. UrbanSound8K cannot answer it, because
+every clip has a single foreground event. SONYC-UST could, but its audio
+proved unobtainable. US8K-Poly supplies the polyphonic condition from source
+material already held, using the same soundscape-synthesis approach adopted
+for sound-event-detection challenges.
+
+\paragraph{Construction.} Each soundscape is ten seconds long and mixes
+between one and four events drawn from UrbanSound8K, each scaled to a
+signal-to-noise ratio sampled uniformly from 0 to 20\,dB against a pink-noise
+background. Pink noise is used rather than white because its $1/f$ spectrum is
+a far better stand-in for urban ambience; white noise would be trivially
+separable from real events. Event onsets are sampled uniformly over the clip,
+so events may overlap partially or completely. Generation is deterministic
+given the random seed.
+
+\paragraph{Fold discipline.} Source clips are partitioned by their
+UrbanSound8K fold \emph{before} mixing: soundscapes for training, validation
+and test draw their sources from folds 1--8, fold 9 and fold 10 respectively.
+No source recording is therefore heard in more than one split. Without this
+precaution the benchmark would leak in exactly the way a random split of
+UrbanSound8K does.
+
+\paragraph{What it provides that SONYC does not.}
+\begin{itemize}
+  \item \textbf{Exact ground truth.} Every event's class, onset, duration and
+        signal-to-noise ratio is recorded, so per-event analysis is possible.
+  \item \textbf{Polyphony as a controlled variable.} The evaluation set can be
+        partitioned by the exact number of simultaneous events without
+        regenerating audio, turning ``does attention help with overlap?'' into
+        a measurement rather than an inference from an uncontrolled natural
+        distribution.
+  \item \textbf{Balance by construction.} Class imbalance is 1.19:1 on the
+        test split, against 38.5:1 for SONYC, removing the rare-class artefacts
+        that would otherwise dominate macro-averaged metrics.
+\end{itemize}
+
+\paragraph{Limitation, stated plainly.} Synthetic mixtures lack the
+reverberation, sensor frequency response and correlated background statistics
+of a real deployment. Results transfer to a live sensor network only as far as
+that gap allows, and the benchmark is a complement to real sensor audio, not a
+replacement for it.
+
+\begin{table}[htbp]
+\centering\small
+\caption{US8K-Poly composition, measured from the generated manifest.
+Polyphony denotes the number of simultaneous acoustic events per soundscape.}
+\label{tab:poly}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Statistic} & \textbf{Train} & \textbf{Validation} & \textbf{Test} \\
+\midrule
+Soundscapes                     & 5{,}997 & 1{,}200 & 1{,}500 \\
+Source UrbanSound8K folds       & 1--8    & 9       & 10 \\
+Clips with one event            & 1{,}517 & 295     & 371 \\
+Clips with two or more events   & 4{,}480 & 905     & 1{,}129 \\
+Clips with three or more events & 2{,}953 & 614     & 754 \\
+Positives per class (range)     & 1443--1540 & 283--328 & 343--407 \\
+Class imbalance ratio           & 1.07 & 1.16 & 1.19 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Generation parameters.} Clip length 10\,s; sample rate 22.05\,kHz;
+1--4 events per clip drawn uniformly; SNR uniform on $[0, 20]$\,dB; pink-noise
+background at amplitude 0.05; output written as 16-bit PCM WAV; random seed
+20260905. Reproducible with:
+
+\begin{quote}\ttfamily
+python scripts/make\_polyphonic.py --out data/us8k-poly
+\end{quote}
+
+%=======================================================================
+\section{Reproducing the data}
+%=======================================================================
+The corpora are not redistributed with the project code, both because of their
+size and because their licences do not permit it. They are fetched from their
+original repositories by:
+
+\begin{quote}\ttfamily
+python scripts/download\_data.py --dataset us8k --yes\\
+python scripts/download\_data.py --dataset sonyc --parts annotations --yes
+\end{quote}
+
+\noindent The downloader resumes interrupted transfers, verifies the size of
+each archive before extraction, and records a completion marker per file so
+that a resumed run does not re-fetch gigabytes already unpacked. US8K-Poly is
+then regenerated locally from UrbanSound8K with the command given above;
+because generation is seeded, the resulting benchmark is bit-identical to the
+one used in this study.
+
+\paragraph{Ethics.} No human or animal subjects were involved, and no ethics
+approval was therefore required. All three corpora consist of environmental
+audio released under open licences. No interviews or surveys were conducted
+for this project; it is a secondary-data study supported by the author's own
+computational experiments.
+
+\end{document}

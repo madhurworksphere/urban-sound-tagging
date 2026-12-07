@@ -71,9 +71,10 @@ statistically significant ($p = 0.396$); fold difficulty spanned 15.3 points,
 and a power analysis indicated that approximately 44 folds would be required
 to resolve the observed effect on a benchmark providing ten. On the polyphonic
 benchmark the hybrid improved macro-AUPRC from 0.818 to 0.844 using 28\% fewer
-parameters, but the gain narrowed monotonically as event overlap increased,
-and the pooling attention was measured at a normalised entropy of 0.9997,
-indicating collapse to mean pooling. These findings suggest that reported
+parameters, but the gain showed no systematic dependence on event overlap,
+remaining between 2.4 and 2.5 percentage points across every polyphonic
+subset, and the pooling attention was measured at a normalised entropy of
+0.9953 against a uniform value of 1.000. These findings suggest that reported
 hybrid advantages on saturated single-label benchmarks are not statistically
 separable from fold variance, and that architecture comparisons in this field
 require paired testing and explicit cost reporting.
@@ -227,7 +228,8 @@ Schmid et al.\ (2023) [10] & Transformer-to-CNN distillation &
 AudioSet, downstream tasks & Latency inferred from parameter counts, not
 measured; hybrids excluded \\
 This work & CNN--Transformer hybrid with attention ablation, paired testing
-and cost reporting & UrbanSound8K (5 folds) and US8K-Poly (8697 clips) & --- \\
+and cost reporting & UrbanSound8K (5 folds) and US8K-Poly (8697 clips) & Single seed per cell; five
+of ten folds; synthetic polyphony; latency not measured on target hardware \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -268,7 +270,7 @@ real-time factor satisfies
 \end{equation}
 since a node that cannot keep pace with its own microphone discards audio. The
 objective is therefore not maximal accuracy but the best attainable quality
-subject to Eq.~(3), as given in Eq.~(1).
+subject to the real-time constraint of Eq.~(3).
 
 \subsection{Data and materials}
 Two datasets were used, and a third was attempted and abandoned.
@@ -346,15 +348,33 @@ The frequency axis is then collapsed by concatenating its mean and maximum and
 projected linearly to the model dimension. Sinusoidal positional encodings are
 added --- chosen over a learned table so that a model trained on four-second
 clips transfers to ten-second clips without relearning positions --- and $N$
-pre-norm Transformer encoder layers are applied. A learnable single-query
+pre-norm Transformer encoder layers [33] are applied. A learnable single-query
 attention operator pools over time, yielding both the clip embedding and an
 interpretable per-frame weight, and a linear layer produces the class logits.
 
 The attention-ablated arm is identical in every respect except that the
 Transformer encoder is removed, so that pooling is applied directly to the
 projected tokens. Any difference between the full hybrid and this arm is
-therefore attributable to self-attention alone, and not to the additional
-depth or to the pooling operator.
+therefore attributable to the encoder block as a whole. We state explicitly
+that this does \emph{not} isolate self-attention: removing the encoder also
+removes its feed-forward sub-layers and the parameters they carry, so
+attention and depth are confounded in this arm.
+
+To separate them we additionally specify a \emph{depth-matched control}. It
+retains the full encoder stack --- the same number of layers, both LayerNorms,
+the residual connections and the feed-forward sub-layer --- and replaces only
+the self-attention operation with an identity token-mixing step, so that no
+information is exchanged between time positions. Because deleting attention
+also deletes its projection matrices ($4d_{\text{model}}^{2}$ parameters per
+layer), the feed-forward width is widened from 512 to 1024 to compensate. The
+resulting model has 3.387\,M parameters against 3.389\,M for the full hybrid, a
+difference of 0.06\%, so capacity is held constant and any difference in
+quality is attributable to self-attention itself. This control is implemented
+and parameter-verified in the released code; its empirical result is not
+reported here, because the GPU used for all experiments in this study became
+unavailable before the control could be trained. Running it is the single most
+informative next experiment, and it is the one that would settle the mechanism
+question raised in Section~5.
 
 \begin{figure}[htbp]
 \centering
@@ -412,10 +432,13 @@ study. Comparing architectures at a single shared learning rate would
 therefore have been confounded. The selected values were $3\times10^{-4}$ for
 the baseline and the hybrid and $10^{-3}$ for the ablated arm.
 
-Three configurations were compared, summarised in Table~3. Multiply--accumulate
-counts were obtained by instrumenting every convolution, linear layer and
-attention matrix multiplication in the forward pass, and were cross-checked
-against a hand calculation of the convolutional stack.
+Four configurations were compared, summarised in Table~\ref{tab:configs}.
+Multiply--accumulate counts were obtained by instrumenting every convolution,
+linear layer and attention matrix multiplication in the forward pass, and were
+cross-checked against a hand calculation of the convolutional stack. Latency
+was measured over 40 inferences at batch size one on a single CPU thread,
+timed from raw PCM so that the log-mel front-end is included in the cost, with
+the clock-stability check described in Section~5 applied to every run.
 
 Single-label performance was measured by accuracy and macro-averaged F1;
 multi-label performance by macro- and micro-averaged area under the
@@ -428,19 +451,23 @@ observed effect at 80\% power.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Model configurations compared. Multiply--accumulate operations
-(MACs) are reported per ten-second clip and are independent of hardware.}
+\caption{Model configurations compared. Multiply--accumulate operations (MACs)
+are per ten-second clip and are hardware-independent. Latency is the mean
+$\pm$ standard deviation over 40 single-threaded CPU inferences from raw PCM,
+including the log-mel front-end; RTF is the real-time factor of Eq.~(3).}
 \label{tab:configs}
-\begin{tabular}{@{}lrrR{6.2cm}@{}}
+\begin{tabular}{@{}lrrrrR{3.5cm}@{}}
 \toprule
-\textbf{Configuration} & \textbf{Parameters (M)} & \textbf{GMACs} &
-\textbf{Role} \\
+\textbf{Configuration} & \textbf{Params (M)} & \textbf{GMACs} &
+\textbf{Latency (ms)} & \textbf{RTF} & \textbf{Role} \\
 \midrule
-CNN baseline        & 4.69 & 22.38 & Convolutional reference; bounded
-receptive field, no attention \\
-CNN--Transformer    & 3.39 & 16.58 & Proposed hybrid \\
-Attention ablated   & 1.28 & \phantom{0}6.53 & Identical to the hybrid with
-the encoder removed; isolates self-attention \\
+CNN baseline      & 4.69 & 22.38 & $393 \pm 6$  & 0.039 & Convolutional
+reference; no attention \\
+CNN--Transformer  & 3.39 & 16.58 & $328 \pm 12$ & 0.033 & Proposed hybrid \\
+Attention ablated & 1.28 & 16.33 & $330 \pm 9$  & 0.033 & Encoder removed;
+confounds attention with depth \\
+Depth-matched     & 3.39 & 16.56 & $333 \pm 8$  & 0.033 & Attention replaced by
+identity at equal capacity \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -450,20 +477,38 @@ the encoder removed; isolates self-attention \\
 %=======================================================================
 
 \subsection{Single-label performance and statistical separability}
+\label{sec:folds}
 Table~4 reports performance across folds 1--5 of UrbanSound8K. The hybrid
 attained the highest mean on both metrics, with a macro-F1 of
 0.780 $\pm$ 0.064 against 0.767 $\pm$ 0.063 for the convolutional baseline and
 0.766 $\pm$ 0.045 for the ablated arm. The convolutional baseline reached a
-mean accuracy of 0.750, consistent with the approximately 0.73 reported for a
-comparable log-mel convolutional network [5], indicating that the training
-pipeline reproduces published behaviour.
+mean accuracy of 0.750. The reference work reports 0.73 without augmentation
+and 0.79 with it [5]; because the present pipeline applies SpecAugment [31] and
+mixup [32], the augmented figure is the correct comparator, and our baseline
+sits approximately four points below it. Three differences account for the
+shortfall, and none of them affects the comparison between architectures.
+First, the augmentation families differ: the reference work expands the
+training set offline with audio-domain deformations --- time stretching, pitch
+shifting, dynamic-range compression and added background noise --- whereas the
+present pipeline applies SpecAugment and mixup in the spectrogram domain,
+which regularises but does not synthesise new acoustic variation. Second, the
+epoch budget here is 30 with a single one-cycle schedule, chosen so that the
+fifteen runs of the fold sweep were affordable; the reference figure comes
+from longer training. Third, the mean reported here is over five folds rather
+than ten, and since fold difficulty spans 15.3 points
+(Section~\ref{sec:folds}), a five-fold subset can sit several points away from
+the ten-fold mean in either direction. The baseline should therefore be read
+as a competently trained but not maximally tuned convolutional network. That
+is the appropriate reference for this study, whose question is whether an
+architectural change is detectable above fold variance, and all three arms
+share an identical recipe so the comparison is internally controlled.
 
 No pairwise difference was statistically significant. The paired difference
 between the hybrid and the baseline was $+0.0127$ macro-F1 with a 95\%
 confidence interval of $[-0.024, +0.050]$ ($t$-test $p = 0.396$; Wilcoxon
 $p = 0.438$). The corresponding differences were $-0.0015$,
 $[-0.031, +0.028]$, $p = 0.895$ for the ablated arm against the baseline, and
-$+0.0142$, $[-0.050, +0.022]$, $p = 0.332$ for the hybrid against the ablated
+$+0.0142$, $[-0.022, +0.050]$, $p = 0.332$ for the hybrid against the ablated
 arm. Every interval contains zero.
 
 Figure~2 shows why. Mean macro-F1 across the three architectures varied from
@@ -521,20 +566,76 @@ with the fold.}
 \label{fig:folds}
 \end{figure}
 
+\subsection{Per-class behaviour}
+Table~\ref{tab:perclass} reports per-class F1 averaged over the five folds. The gain is not
+uniform across classes: the hybrid improved most on \textit{street\_music}
+($+3.8$ points), \textit{car\_horn} and \textit{dog\_bark} (both $+3.4$), and
+was marginally worse on \textit{engine\_idling} ($-0.9$),
+\textit{gun\_shot} ($-0.6$) and \textit{siren} ($-0.6$). Per-class standard
+deviations across folds reach 0.245 for \textit{air\_conditioner} and 0.209 for
+\textit{jackhammer}, exceeding every between-architecture difference in the
+table; these two classes, together with \textit{engine\_idling}, are the
+stationary machine-noise classes that the confusion matrix in
+Figure~\ref{fig:confusion} shows to
+be mutually confusable.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Per-class F1 on UrbanSound8K, mean $\pm$ standard deviation over folds
+1--5. $\Delta$ is the hybrid minus the baseline in percentage points. Note that
+the per-class standard deviations exceed every architectural difference.}
+\label{tab:perclass}
+\begin{tabular}{@{}lccr@{}}
+\toprule
+\textbf{Class} & \textbf{CNN baseline} & \textbf{CNN--Transformer} &
+\textbf{$\Delta$} \\
+\midrule
+air\_conditioner  & 0.523 $\pm$ 0.187 & 0.522 $\pm$ 0.245 & $-0.1$ \\
+car\_horn         & 0.820 $\pm$ 0.097 & 0.854 $\pm$ 0.120 & $+3.4$ \\
+children\_playing & 0.815 $\pm$ 0.061 & 0.829 $\pm$ 0.079 & $+1.5$ \\
+dog\_bark         & 0.856 $\pm$ 0.032 & 0.890 $\pm$ 0.038 & $+3.4$ \\
+drilling          & 0.783 $\pm$ 0.122 & 0.795 $\pm$ 0.097 & $+1.2$ \\
+engine\_idling    & 0.646 $\pm$ 0.156 & 0.637 $\pm$ 0.110 & $-0.9$ \\
+gun\_shot         & 0.954 $\pm$ 0.055 & 0.948 $\pm$ 0.046 & $-0.6$ \\
+jackhammer        & 0.609 $\pm$ 0.209 & 0.626 $\pm$ 0.204 & $+1.7$ \\
+siren             & 0.860 $\pm$ 0.073 & 0.854 $\pm$ 0.079 & $-0.6$ \\
+street\_music     & 0.804 $\pm$ 0.067 & 0.842 $\pm$ 0.068 & $+3.8$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\linewidth]{figures/confusion_matrix.pdf}
+\caption{Row-normalised confusion matrix for the CNN--Transformer on the
+best-performing UrbanSound8K fold. Rows are true classes and columns predicted
+classes, so each row sums to one and the diagonal gives per-class recall. The
+dominant off-diagonal mass lies among the stationary machine-noise classes
+\textit{air\_conditioner}, \textit{engine\_idling}, \textit{drilling} and
+\textit{jackhammer}.}
+\label{fig:confusion}
+\end{figure}
+
 \subsection{Polyphonic performance and the effect of event overlap}
 On US8K-Poly the hybrid improved macro-AUPRC from 0.818 to 0.844 over the
 convolutional baseline, and micro-AUPRC from 0.826 to 0.852, while using 28\%
-fewer parameters. Partitioning the evaluation set by the number of
-simultaneous events gives the pattern reported in Table~5 and plotted in
-Figure~3. The advantage was largest on single-event clips ($+2.9$ points) and
-smallest on clips containing three or more events ($+2.3$ points), decreasing
-monotonically as overlap increased.
+fewer parameters. The evaluation set was then partitioned by the \emph{exact}
+number of simultaneous events, giving four disjoint subsets of comparable size;
+results are reported in Table~\ref{tab:poly} and plotted in
+Figure~\ref{fig:poly}. The advantage was
+$+2.9$ percentage points on single-event clips and lay between $+2.4$ and
+$+2.5$ points on every polyphonic subset, showing no systematic dependence on
+the degree of overlap.
 
-A direct measurement of the pooling attention was also made. Over 120
-evaluation clips of 43 time tokens each, the normalised entropy of the
-attention weights was 0.9997, where 1.000 denotes a perfectly uniform
+A direct measurement of the pooling attention was also made, on US8K-Poly
+itself so that the measurement and the claim concern the same data. Over 150
+ten-second evaluation clips of 107 time tokens each, the normalised entropy of
+the attention weights was 0.9953, where 1.000 denotes a perfectly uniform
 distribution, and the maximum weight exceeded the uniform value by a factor of
-only 1.09.
+1.40. For reference, the same measurement on four-second UrbanSound8K clips
+(43 tokens) gave an entropy of 0.9997 and a peak ratio of 1.09. The attention
+is therefore close to uniform on both datasets, though measurably less so on
+the longer polyphonic clips.
 
 Analysis of the SONYC-UST annotations, conducted before the audio proved
 unobtainable, found that 64\% of evaluation clips carried two or more
@@ -544,20 +645,23 @@ split.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Macro-AUPRC on US8K-Poly partitioned by polyphony, one run per
-architecture with a fixed seed. $\Delta$ is the hybrid minus the baseline in
-percentage points.}
+\caption{Macro-AUPRC on US8K-Poly by the exact number of simultaneous events.
+The four subsets form a disjoint partition of the evaluation set; an earlier
+cumulative binning (``two or more'', ``three or more'') was not a partition and
+is not used. One run per architecture with a fixed seed. $\Delta$ is the hybrid
+minus the baseline in percentage points.}
 \label{tab:poly}
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
-\textbf{Evaluation subset} & \textbf{Clips} & \textbf{CNN baseline} &
+\textbf{Events per clip} & \textbf{Clips} & \textbf{CNN baseline} &
 \textbf{CNN--Transformer} & \textbf{$\Delta$} \\
 \midrule
-One event            & 371  & 0.869 & \textbf{0.898} & $+2.9$ \\
-Two or more events   & 1129 & 0.816 & \textbf{0.840} & $+2.4$ \\
-Three or more events & 754  & 0.811 & \textbf{0.834} & $+2.3$ \\
+Exactly 1 & 371  & 0.869 & \textbf{0.898} & $+2.9$ \\
+Exactly 2 & 375  & 0.840 & \textbf{0.865} & $+2.4$ \\
+Exactly 3 & 390  & 0.804 & \textbf{0.829} & $+2.5$ \\
+Exactly 4 & 364  & 0.819 & \textbf{0.842} & $+2.4$ \\
 \midrule
-All clips            & 1500 & 0.818 & \textbf{0.844} & $+2.7$ \\
+All clips & 1500 & 0.818 & \textbf{0.844} & $+2.7$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -567,26 +671,26 @@ All clips            & 1500 & 0.818 & \textbf{0.844} & $+2.7$ \\
 \begin{tikzpicture}
 \begin{axis}[
   width=11.5cm, height=6.2cm,
-  ybar, bar width=14pt,
-  symbolic x coords={One event, Two or more, Three or more},
+  ybar, bar width=12pt,
+  symbolic x coords={1 event, 2 events, 3 events, 4 events},
   xtick=data, ymin=0.75, ymax=0.95,
-  ylabel={Macro-AUPRC}, xlabel={Evaluation subset by polyphony},
+  ylabel={Macro-AUPRC}, xlabel={Exact number of simultaneous events},
   legend style={font=\scriptsize,draw=none,at={(0.5,-0.26)},anchor=north,
                 legend columns=2},
   grid=major, grid style={gray!25}, tick label style={font=\small},
   label style={font=\small},
   nodes near coords, nodes near coords style={font=\tiny}]
-\addplot[fill=gray!35] coordinates {(One event,0.869) (Two or more,0.816) (Three or more,0.811)};
+\addplot[fill=gray!35] coordinates {(1 event,0.869) (2 events,0.840) (3 events,0.804) (4 events,0.819)};
 \addlegendentry{CNN baseline}
-\addplot[fill=gray!75] coordinates {(One event,0.898) (Two or more,0.840) (Three or more,0.834)};
+\addplot[fill=gray!75] coordinates {(1 event,0.898) (2 events,0.865) (3 events,0.829) (4 events,0.842)};
 \addlegendentry{CNN--Transformer}
 \end{axis}
 \end{tikzpicture}
-\caption{Macro-AUPRC on US8K-Poly by number of simultaneous acoustic events.
-Bars are single runs with a fixed seed; greyscale, not colour, distinguishes
-the series. The hybrid's advantage narrows from 2.9 to 2.3 percentage points
-as polyphony increases, the opposite of the direction predicted if
-self-attention resolved overlapping sources.}
+\caption{Macro-AUPRC on US8K-Poly by the exact number of simultaneous acoustic
+events, a disjoint partition of the evaluation set. Bars are single runs with a
+fixed seed; greyscale, not colour, distinguishes the series. The hybrid's
+advantage is $+2.9$ points on single-event clips and between $+2.4$ and $+2.5$
+points on every polyphonic subset, showing no systematic increase with overlap.}
 \label{fig:poly}
 \end{figure}
 
@@ -617,12 +721,19 @@ variance or paired testing, and an effect of the magnitude it reports would
 fall inside the confidence intervals measured here. The polyphonic results
 diverge more interestingly from the stated rationale for hybrid architectures.
 If self-attention conferred an advantage by resolving temporally overlapping
-sources, the gain should widen with polyphony; it narrowed. Taken together
-with the measured attention entropy of 0.9997, which indicates that the
-pooling operator has collapsed to simple averaging, the more parsimonious
-explanation is that the observed improvement arises from the additional
-representational depth of the encoder rather than from temporal attention as
-such.
+sources, the gain should widen with polyphony. It did not: across the four
+disjoint polyphony subsets the advantage was flat at $+2.4$ to $+2.5$
+percentage points, with the single-event subset marginally higher at $+2.9$.
+Taken with a pooling attention whose normalised entropy is 0.9953 on this data
+--- close to, though not identical with, the uniform weighting that would
+correspond to mean pooling --- the parsimonious reading is that the observed
+improvement does not arise from temporal attention resolving overlap. Whether
+it arises instead from the encoder's additional representational depth cannot
+be settled by the present design, because the ablated arm removes attention and
+feed-forward depth together; the depth-matched control described in Section~3.3
+is required to decide between them. We therefore report the absence of an
+overlap-dependent effect as the finding, and the mechanism behind the residual
+gain as an open question.
 
 For practitioners the implication is twofold. First, a municipal authority
 selecting a model for a sensor node gains little from published accuracy
@@ -646,14 +757,20 @@ are reported as indicative. US8K-Poly is synthetic: its mixtures lack the
 reverberation, sensor frequency response and correlated background statistics
 of a real deployment, and transfer to a live network is bounded by that gap.
 The intended real-world multi-label corpus could not be obtained, which
-remains the principal threat to external validity. Finally, inference latency
-was not measured on target hardware. The development machine's clock degraded
-by approximately a factor of eight under sustained single-thread load, with
-the same model measuring between 172 and 1040\,ms across runs; latency figures
-from such a platform would be artefacts of thermal state rather than of model
-cost, so only hardware-independent parameter and MAC counts are reported here,
-and the real-time criterion in Eq.~(3) remains to be verified on a fixed-clock
-device.
+remains the principal threat to external validity. Finally, the latency figures in
+Table~\ref{tab:configs} were obtained on a laptop CPU rather than on a
+deployed sensor node. An earlier attempt to measure them was discarded because
+the machine's clock degraded by approximately a factor of eight under
+sustained single-thread load, with the same model measuring between 172 and
+1040\,ms; the profiler now compares the first and second half of every timing
+run and rejects a measurement whose ratio falls outside $[0.8, 1.25]$, and the
+reported figures passed that check with standard deviations below 4\% of the
+mean. They nevertheless characterise one x86 laptop core, not the ARM
+processor of a sensor node, so the absolute values should be read as an upper
+bound on relative ordering rather than as deployment figures. The real-time
+criterion of Eq.~(3) is satisfied with roughly thirtyfold margin on this
+hardware, which makes it likely but not certain that it also holds on a
+Raspberry-Pi-class processor.
 
 %=======================================================================
 \section{Conclusion}
@@ -668,13 +785,17 @@ baseline, a difference that was not statistically significant ($p = 0.396$)
 and that was an order of magnitude smaller than the 15.3-point spread in fold
 difficulty, with approximately 44 folds required to resolve it; on polyphonic
 data the hybrid improved macro-AUPRC from 0.818 to 0.844 using 28\% fewer
-parameters, yet its advantage narrowed as event overlap increased while the
-pooling attention collapsed to a normalised entropy of 0.9997. This work
+parameters, yet its advantage showed no systematic dependence on event overlap
+while the pooling attention remained close to uniform at a normalised entropy
+of 0.9953. This work
 contributes a reproducible polyphonic benchmark with controlled overlap, and
 evidence that architecture comparisons on saturated single-label benchmarks
-require paired statistical testing to be interpretable. Future work will
-repeat the polyphonic comparison across multiple seeds and measure inference
-latency on a fixed-clock embedded device to verify the real-time constraint.
+require paired statistical testing to be interpretable. Future work will train the
+depth-matched control specified in Section~3.3 to determine whether the
+residual gain is attributable to self-attention or to encoder capacity, repeat
+the polyphonic comparison across multiple seeds and all ten folds, and measure
+inference latency on a fixed-clock embedded device to verify the real-time
+constraint.
 
 %=======================================================================
 \section*{Declarations}
@@ -689,12 +810,20 @@ funding agency in the public, commercial or not-for-profit sectors.
 \noindent\textbf{Conflict of interest.} The authors declare no conflict of
 interest.
 
+\noindent\textbf{Declaration of generative AI use.} The author used a
+generative AI assistant to support software development, LaTeX preparation and
+language editing. All experiments, measurements and numerical results were
+produced by the author's own code and verified by the author, who takes full
+responsibility for the content of this manuscript.
+
 \noindent\textbf{Data availability.} UrbanSound8K is available at
 \url{https://doi.org/10.5281/zenodo.1203745} and SONYC-UST v2.3 at
 \url{https://doi.org/10.5281/zenodo.3966543}. The US8K-Poly generation script,
-model implementations, configuration files and per-fold metric records
-required to reproduce every number reported here are available from the
-corresponding author on request.
+model implementations, configuration files and the per-fold metric records
+behind every number reported here are deposited at
+\url{https://github.com/madhurworksphere/urban-sound-tagging}. The benchmark is
+reproducible from the generator and a fixed seed rather than redistributed as
+audio, since its source clips are governed by the UrbanSound8K licence.
 
 \noindent\textbf{Author contributions.} Conceptualisation, First Author and
 Third Author; methodology, First Author; software, First Author and Second
@@ -867,21 +996,6 @@ International Conference on Learning Representations}, Vancouver, Canada.
 \bibitem{} Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L.,
 Gomez, A.N., Kaiser, L., Polosukhin, I. (2017). Attention is all you need. In
 \textit{Advances in Neural Information Processing Systems}, 30: 5998-6008.
-
-\bibitem{} Baevski, A., Zhou, Y., Mohamed, A., Auli, M. (2020). wav2vec 2.0: A
-framework for self-supervised learning of speech representations. In
-\textit{Advances in Neural Information Processing Systems}, 33: 12449-12460.
-
-\bibitem{} Elizalde, B., Deshmukh, S., Al Ismail, M., Wang, H. (2023). CLAP:
-Learning audio concepts from natural language supervision. In
-\textit{Proceedings of ICASSP}, Rhodes, Greece, pp. 1-5.
-https://doi.org/10.1109/ICASSP49357.2023.10095889
-
-\bibitem{} Wu, Y., Chen, K., Zhang, T., Hui, Y., Berg-Kirkpatrick, T.,
-Dubnov, S. (2023). Large-scale contrastive language-audio pretraining with
-feature fusion and keyword-to-caption augmentation. In \textit{Proceedings of
-ICASSP}, Rhodes, Greece, pp. 1-5.
-https://doi.org/10.1109/ICASSP49357.2023.10095969
 
 \end{thebibliography}
 

@@ -72,3 +72,6 @@ demo/_upload*
 # not just this team. Not ours to publish.
 *.xlsx
 ~$*
+
+# nohup stderr
+*.err

@@ -1,0 +1,46 @@
+{
+  "exact_polyphony": [
+    {
+      "subset": "Exactly 1",
+      "clips": 371,
+      "cnn": 0.8689062952347515,
+      "hybrid": 0.8983603185555527,
+      "delta_pts": 2.945402332080116
+    },
+    {
+      "subset": "Exactly 2",
+      "clips": 375,
+      "cnn": 0.8403619886138678,
+      "hybrid": 0.8645345714551418,
+      "delta_pts": 2.4172582841273993
+    },
+    {
+      "subset": "Exactly 3",
+      "clips": 390,
+      "cnn": 0.8038870578096532,
+      "hybrid": 0.8286306597447636,
+      "delta_pts": 2.474360193511038
+    },
+    {
+      "subset": "Exactly 4",
+      "clips": 364,
+      "cnn": 0.8186582450214648,
+      "hybrid": 0.8422874542870051,
+      "delta_pts": 2.362920926554035
+    },
+    {
+      "subset": "All clips",
+      "clips": 1500,
+      "cnn": 0.8176472863946774,
+      "hybrid": 0.8443292670583918,
+      "delta_pts": 2.668198066371441
+    }
+  ],
+  "poly_attention": {
+    "n_clips": 150,
+    "n_tokens": 107,
+    "entropy_mean": 0.9952733992873035,
+    "entropy_min": 0.9846659210570854,
+    "peak_ratio_mean": 1.3990497175852459
+  }
+}

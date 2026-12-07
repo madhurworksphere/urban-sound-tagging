@@ -66,6 +66,36 @@ class PositionalEncoding(nn.Module):
         return x + self.pe[:, : x.size(1)]
 
 
+class FFNOnlyLayer(nn.Module):
+    """A pre-norm encoder layer with self-attention removed.
+
+    This is the depth-matched control. The plain ablation (n_layers=0) deletes
+    the encoder entirely, which removes self-attention *and* the feed-forward
+    sub-layers it is stacked with -- so attention and depth are confounded and
+    neither can be credited for a difference. This layer keeps the
+    feed-forward path, the residual connections and both LayerNorms, and
+    deletes only the attention operation. Widening dim_feedforward to roughly
+    4*d_model makes the parameter count match a full encoder layer, so the
+    comparison isolates attention rather than capacity.
+    """
+
+    def __init__(self, d_model: int, dim_feedforward: int, dropout: float = 0.1):
+        super().__init__()
+        self.norm1 = nn.LayerNorm(d_model)
+        self.norm2 = nn.LayerNorm(d_model)
+        self.linear1 = nn.Linear(d_model, dim_feedforward)
+        self.linear2 = nn.Linear(dim_feedforward, d_model)
+        self.dropout = nn.Dropout(dropout)
+        self.act = nn.GELU()
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        # Pre-norm residual around the (now identity) token-mixing step, so the
+        # computational graph matches the full layer everywhere except mixing.
+        x = x + self.dropout(self.norm1(x))
+        h = self.linear2(self.dropout(self.act(self.linear1(self.norm2(x)))))
+        return x + self.dropout(h)
+
+
 class CNNTransformer(AudioClassifier):
     def __init__(
         self,
@@ -79,6 +109,7 @@ class CNNTransformer(AudioClassifier):
         dropout: float = 0.1,
         cnn_dropout: float = 0.1,
         spec_augment: bool = True,
+        attn_mode: str = "full",
     ):
         super().__init__(feat, n_classes, spec_augment)
         blocks, in_ch = [], 1
@@ -96,7 +127,14 @@ class CNNTransformer(AudioClassifier):
         # between this and the full hybrid is attributable to the encoder alone,
         # not to the extra depth or to the pooling operator.
         self.n_layers = n_layers
-        if n_layers > 0:
+        self.attn_mode = attn_mode
+        if attn_mode not in {"full", "ffn"}:
+            raise ValueError("attn_mode must be 'full' or 'ffn', got %r" % attn_mode)
+        if n_layers > 0 and attn_mode == "ffn":
+            self.encoder = nn.Sequential(*[
+                FFNOnlyLayer(d_model, dim_feedforward, dropout) for _ in range(n_layers)
+            ])
+        elif n_layers > 0:
             layer = nn.TransformerEncoderLayer(
                 d_model=d_model,
                 nhead=n_heads,

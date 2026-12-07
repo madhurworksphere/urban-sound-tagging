@@ -24,8 +24,17 @@ PRESETS: Dict[str, Dict[str, Any]] = {
     "hybrid_large": {"name": "cnn_transformer", "cnn_channels": [64, 128, 256],
                      "d_model": 384, "n_heads": 6, "n_layers": 6, "dim_feedforward": 768},
     # Ablation: the default hybrid with the self-attention encoder removed.
+    # NOTE: this removes attention AND the encoder's feed-forward depth, so the
+    # two are confounded. Use hybrid_ffn below to separate them.
     "hybrid_noattn": {"name": "cnn_transformer", "cnn_channels": [64, 128, 256],
                       "d_model": 256, "n_heads": 4, "n_layers": 0, "dim_feedforward": 512},
+    # Depth-matched control: encoder layers kept, self-attention replaced by an
+    # identity token-mixing step, dim_feedforward widened 512 -> 1024 so the
+    # parameter count matches `hybrid`. Any difference from `hybrid` is then
+    # attributable to self-attention and not to capacity.
+    "hybrid_ffn": {"name": "cnn_transformer", "cnn_channels": [64, 128, 256],
+                   "d_model": 256, "n_heads": 4, "n_layers": 4,
+                   "dim_feedforward": 1024, "attn_mode": "ffn"},
     "ast":        {"name": "ast"},
 }
 

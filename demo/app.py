@@ -42,7 +42,21 @@ CLASSIFIER: Classifier | None = None
 
 # --------------------------------------------------------------------- figures
 def render_figure(pred: Prediction) -> str:
-    """Return the three-panel figure as a base64 PNG data URI."""
+    """Return the three-panel figure as a base64 PNG data URI.
+
+    Styled to sit on the page's dark ground with the same serif face, so the
+    figure reads as part of the document rather than a pasted screenshot.
+    """
+    plt.rcParams.update({
+        "font.family": "serif",
+        "font.serif": ["Latin Modern Roman", "CMU Serif", "DejaVu Serif", "Georgia"],
+        "figure.facecolor": "#1e1e1e", "axes.facecolor": "#1e1e1e",
+        "savefig.facecolor": "#1e1e1e",
+        "text.color": "#e8e2d6", "axes.labelcolor": "#e8e2d6",
+        "axes.edgecolor": "#3a3732", "xtick.color": "#a39c90",
+        "ytick.color": "#a39c90", "axes.titlecolor": "#e8e2d6",
+        "grid.color": "#3a3732", "font.size": 9,
+    })
     has_attn = pred.attention is not None
     fig, axes = plt.subplots(
         3 if has_attn else 2, 1, figsize=(8.2, 7.4 if has_attn else 5.4),
@@ -96,23 +110,49 @@ def render_figure(pred: Prediction) -> str:
 PAGE = """<!doctype html>
 <html><head><meta charset="utf-8"><title>Urban Sound Tagger - live demo</title>
 <style>
- body{{font-family:system-ui,Segoe UI,sans-serif;margin:0;background:#f7f7f9;color:#1c1c1e}}
- header{{background:#22303f;color:#fff;padding:14px 22px}}
- header h1{{margin:0;font-size:17px;font-weight:600}}
- header p{{margin:3px 0 0;font-size:12px;opacity:.75}}
- main{{max-width:900px;margin:22px auto;padding:0 18px}}
- .card{{background:#fff;border:1px solid #e2e2e7;border-radius:8px;padding:16px 18px;margin-bottom:16px}}
- .verdict{{font-size:19px;font-weight:600;margin:0 0 4px}}
- .muted{{color:#6b6b70;font-size:12px}}
- input[type=file]{{font-size:13px}}
- button{{background:#22303f;color:#fff;border:0;border-radius:5px;padding:8px 16px;font-size:13px;cursor:pointer}}
- button:hover{{background:#33475e}}
- img{{width:100%;border-radius:5px}}
- table{{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px}}
- th,td{{text-align:left;padding:5px 8px;border-bottom:1px solid #ededf0}}
- th{{font-weight:600;color:#4a4a4f}}
- .fires{{color:#c1553b;font-weight:600}}
- .err{{color:#b3261e;white-space:pre-wrap;font-family:ui-monospace,monospace;font-size:12px}}
+ /* LaTeX-like presentation: Computer Modern if the viewer has it, otherwise a
+    serif fallback, on a dark ground. Matches the typographic style of the
+    accompanying paper rather than a web app. */
+ :root{{
+   --bg:#161616; --panel:#1e1e1e; --rule:#3a3732;
+   --ink:#e8e2d6; --dim:#a39c90; --accent:#d08a6a;
+ }}
+ body{{
+   font-family:"Latin Modern Roman","CMU Serif","Computer Modern",
+               Georgia,"Times New Roman",serif;
+   margin:0;background:var(--bg);color:var(--ink);
+   font-size:17px;line-height:1.5;
+ }}
+ header{{padding:30px 22px 18px;border-bottom:1px solid var(--rule)}}
+ header h1{{
+   margin:0 auto;max-width:860px;font-size:40px;font-weight:400;
+   letter-spacing:-0.01em;line-height:1.12;
+ }}
+ header p{{margin:10px auto 0;max-width:860px;font-size:15px;color:var(--dim)}}
+ main{{max-width:860px;margin:26px auto;padding:0 18px}}
+ .card{{
+   background:var(--panel);border:1px solid var(--rule);
+   padding:18px 20px;margin-bottom:20px;
+ }}
+ .verdict{{font-size:24px;font-weight:400;margin:0 0 6px;color:var(--ink)}}
+ .muted{{color:var(--dim);font-size:14px;font-style:italic}}
+ input[type=file]{{font-family:inherit;font-size:15px;color:var(--ink)}}
+ input[type=file]::file-selector-button{{
+   font-family:inherit;font-size:15px;background:transparent;color:var(--ink);
+   border:1px solid var(--rule);padding:5px 12px;margin-right:10px;cursor:pointer;
+ }}
+ button{{
+   font-family:inherit;background:transparent;color:var(--ink);
+   border:1px solid var(--ink);padding:6px 20px;font-size:16px;cursor:pointer;
+ }}
+ button:hover{{background:var(--ink);color:var(--bg)}}
+ img{{width:100%;margin-top:6px}}
+ table{{border-collapse:collapse;width:100%;font-size:15px;margin-top:14px}}
+ th,td{{text-align:left;padding:6px 8px;border-bottom:1px solid var(--rule)}}
+ th{{font-weight:400;font-style:italic;color:var(--dim)}}
+ .fires{{color:var(--accent)}}
+ .err{{color:#c96a5a;white-space:pre-wrap;
+       font-family:"Latin Modern Mono",ui-monospace,monospace;font-size:13px}}
 </style></head><body>
 <header>
   <h1>Urban Sound Event Tagger</h1>
