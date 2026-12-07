@@ -3,9 +3,9 @@
 # Training itself needs no network and keeps running after this.
 cd /c/Users/thema/Downloads/G2 || exit 1
 
-TARGET="01:15"
-echo "[$(date '+%F %H:%M')] wrap-up armed for $TARGET"
-while [ "$(date '+%H:%M')" \< "$TARGET" ]; do sleep 60; done
+TARGET_EPOCH=$(date -d "2026-12-08 01:15" +%s)
+echo "[$(date '+%F %H:%M')] wrap-up armed for $(date -d @$TARGET_EPOCH '+%F %H:%M')"
+while [ "$(date +%s)" -lt "$TARGET_EPOCH" ]; do sleep 60; done
 
 DONE=$(grep -cE "exit 0 after" tier1.log)
 STAGE=$(grep -E "^STAGE:" tier1.log | tail -1 | sed 's/^STAGE: //;s/ *\[.*//')
@@ -16,7 +16,7 @@ if git diff --cached --quiet; then
   echo "nothing to commit"
 else
   git commit -q -F - <<MSG
-Extend evaluation: full 10-fold protocol and depth-matched control
+Extend evaluation: $DONE runs of the fold and control queue
 
 Overnight checkpoint of the reviewer-driven experiment queue.
 $DONE runs complete; queue currently in stage: $STAGE.
