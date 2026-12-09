@@ -17,6 +17,7 @@ from torch.utils.data import DataLoader
 from .analysis import subset_metrics
 from .datasets import build_dataset
 from .datasets.urbansound8k import us8k_fold_split
+from .datasets.esc50 import esc50_fold_split
 from .engine import build_criterion, evaluate, selection_metric, train_one_epoch
 from .features import FeatureConfig
 from .models import build_model
@@ -39,6 +40,15 @@ def build_loaders(cfg: dict, feat: FeatureConfig):
 
     if name in {"us8k", "urbansound8k"}:
         train_folds, val_folds, test_folds = us8k_fold_split(
+            dcfg["test_fold"], dcfg.get("val_fold")
+        )
+        train = build_dataset(name, folds=train_folds, train=True, **common)
+        val = build_dataset(name, folds=val_folds, train=False, **common)
+        test = build_dataset(name, folds=test_folds, train=False, **common)
+        classes, multi_label, pos_weight = train.classes, False, None
+
+    elif name in {"esc50", "esc-50"}:
+        train_folds, val_folds, test_folds = esc50_fold_split(
             dcfg["test_fold"], dcfg.get("val_fold")
         )
         train = build_dataset(name, folds=train_folds, train=True, **common)

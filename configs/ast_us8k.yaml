@@ -1,0 +1,16 @@
+inherit: base.yaml
+tag: ast
+model: ast
+features:
+  clip_seconds: 4.0
+data:
+  name: us8k
+  root: data/UrbanSound8K
+  test_fold: 1
+train:
+  # Fine-tuning an 87 M-parameter pretrained backbone, not training from
+  # scratch: a short schedule at a small learning rate. Longer schedules
+  # overfit UrbanSound8K's ~7000 training clips rather than improving.
+  epochs: 15
+  batch_size: 8
+  lr: 0.00001

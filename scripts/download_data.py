@@ -33,6 +33,17 @@ DATASETS = {
                     5_900_000_000, "UrbanSound8K.tar.gz"),
         },
     },
+    "esc50": {
+        "dest": "data/ESC-50",
+        "record": "https://github.com/karolpiczak/ESC-50",
+        "expect": ["meta/esc50.csv", "audio"],
+        # Published as a single GitHub archive, not on Zenodo. The tree is
+        # nested under ESC-50-master/, which extract() flattens.
+        "parts": {
+            "all": ("https://github.com/karolpiczak/ESC-50/archive/refs/heads/master.zip",
+                    645_000_000, "ESC-50-master.zip"),
+        },
+    },
     "sonyc": {
         "dest": "data/sonyc-ust",
         "record": "https://zenodo.org/record/3966543",

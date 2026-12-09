@@ -1,0 +1,12 @@
+inherit: base.yaml
+tag: esc50
+model: hybrid
+features:
+  clip_seconds: 5.0
+data:
+  name: esc50
+  root: data/ESC-50
+  test_fold: 1
+train:
+  epochs: 30
+  batch_size: 32
