@@ -36,6 +36,14 @@ PRESETS: Dict[str, Dict[str, Any]] = {
                    "d_model": 256, "n_heads": 4, "n_layers": 4,
                    "dim_feedforward": 1024, "attn_mode": "ffn"},
     "ast":        {"name": "ast"},
+    # Linear probe on the frozen AudioSet backbone. Full fine-tuning of the
+    # 86 M-parameter model did not fit this machine: epoch times degraded from
+    # 12 to 45+ minutes and the run stalled. With the backbone frozen no graph
+    # is built through it, so activations and optimiser state for 86 M weights
+    # both disappear and all five folds become affordable. It measures the
+    # quality of the pretrained representation rather than full adaptation,
+    # which is the weaker claim but one we can actually complete.
+    "ast_frozen": {"name": "ast", "freeze_backbone": True},
 }
 
 

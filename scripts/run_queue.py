@@ -130,9 +130,16 @@ def main() -> int:
             print("[%d/%d] %s -- starting %s" % (i, len(jobs), tag,
                                                  time.strftime("%H:%M:%S")), flush=True)
             t0 = time.time()
-            child = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.DEVNULL,
-                                     stderr=subprocess.STDOUT)
-            rc = child.wait()
+            # Keep the child's stderr: a crash inside training used to vanish
+            # into DEVNULL, leaving only a bare "exit 1" in the queue log.
+            err_path = ROOT / args.out / ("%s.stderr" % run_dir.name)
+            err_path.parent.mkdir(parents=True, exist_ok=True)
+            with open(err_path, "wb") as errf:
+                child = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.DEVNULL,
+                                         stderr=errf)
+                rc = child.wait()
+            if rc == 0 and err_path.stat().st_size == 0:
+                err_path.unlink(missing_ok=True)
             mins = (time.time() - t0) / 60
             print("[%d/%d] %s -- exit %d after %.1f min" % (i, len(jobs), tag, rc, mins),
                   flush=True)

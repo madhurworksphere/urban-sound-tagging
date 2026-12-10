@@ -1,0 +1,16 @@
+inherit: base.yaml
+tag: astfrozen
+model: ast_frozen
+features:
+  clip_seconds: 4.0
+data:
+  name: us8k
+  root: data/UrbanSound8K
+  test_fold: 1
+train:
+  # Linear probe: only the classification head trains, so a higher learning
+  # rate and a larger batch are appropriate -- there is no pretrained weight
+  # to perturb, and with the backbone frozen no graph is built through it.
+  epochs: 20
+  batch_size: 16
+  lr: 0.001

@@ -1,0 +1,226 @@
+{
+  "split": "test",
+  "metrics": {
+    "accuracy": 0.854524627720504,
+    "balanced_accuracy": 0.8731861387966038,
+    "macro_f1": 0.8724478593875323,
+    "weighted_f1": 0.8542240812657281,
+    "per_class": {
+      "air_conditioner": {
+        "precision": 0.7864077669902912,
+        "recall": 0.81,
+        "f1": 0.7980295566502463,
+        "support": 100
+      },
+      "car_horn": {
+        "precision": 0.9714285714285714,
+        "recall": 0.9444444444444444,
+        "f1": 0.9577464788732394,
+        "support": 36
+      },
+      "children_playing": {
+        "precision": 0.94,
+        "recall": 0.94,
+        "f1": 0.94,
+        "support": 100
+      },
+      "dog_bark": {
+        "precision": 0.8482142857142857,
+        "recall": 0.95,
+        "f1": 0.8962264150943396,
+        "support": 100
+      },
+      "drilling": {
+        "precision": 0.6535433070866141,
+        "recall": 0.83,
+        "f1": 0.7312775330396476,
+        "support": 100
+      },
+      "engine_idling": {
+        "precision": 0.9736842105263158,
+        "recall": 0.7708333333333334,
+        "f1": 0.8604651162790697,
+        "support": 96
+      },
+      "gun_shot": {
+        "precision": 0.9714285714285714,
+        "recall": 0.9714285714285714,
+        "f1": 0.9714285714285714,
+        "support": 35
+      },
+      "jackhammer": {
+        "precision": 0.8461538461538461,
+        "recall": 0.6416666666666667,
+        "f1": 0.7298578199052133,
+        "support": 120
+      },
+      "siren": {
+        "precision": 0.9647058823529412,
+        "recall": 0.9534883720930233,
+        "f1": 0.9590643274853801,
+        "support": 86
+      },
+      "street_music": {
+        "precision": 0.8440366972477065,
+        "recall": 0.92,
+        "f1": 0.8803827751196173,
+        "support": 100
+      }
+    },
+    "confusion_matrix": [
+      [
+        81,
+        0,
+        1,
+        17,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        34,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        94,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6
+      ],
+      [
+        0,
+        0,
+        4,
+        95,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        0,
+        0,
+        0,
+        83,
+        0,
+        0,
+        3,
+        0,
+        9
+      ],
+      [
+        14,
+        0,
+        0,
+        0,
+        1,
+        74,
+        0,
+        5,
+        2,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        34,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        0,
+        0,
+        0,
+        41,
+        0,
+        0,
+        77,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        82,
+        2
+      ],
+      [
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        5,
+        1,
+        92
+      ]
+    ],
+    "classes": [
+      "air_conditioner",
+      "car_horn",
+      "children_playing",
+      "dog_bark",
+      "drilling",
+      "engine_idling",
+      "gun_shot",
+      "jackhammer",
+      "siren",
+      "street_music"
+    ]
+  },
+  "cost": {
+    "params": 86194954,
+    "params_m": 86.194954,
+    "model_size_mb_fp32": 328.80765533447266,
+    "macs": 103348968960.0,
+    "gmacs": 103.34896896,
+    "device": "cpu",
+    "batch_size": 1,
+    "clip_seconds": 4.0,
+    "latency_ms_mean": 2739.3041966664896,
+    "latency_ms_std": 835.4269035892182,
+    "latency_ms_median": 2255.9296500003256,
+    "latency_ms_p95": 4172.327399999631,
+    "latency_ms_first_half": 3259.7619466661854,
+    "latency_ms_second_half": 2218.846446666794,
+    "clock_drift_ratio": 0.6806774491419676,
+    "latency_trustworthy": false,
+    "latency_runs": 30,
+    "threads": 1,
+    "real_time_factor": 0.6848260491666224
+  }
+}

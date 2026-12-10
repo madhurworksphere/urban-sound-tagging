@@ -75,3 +75,4 @@ demo/_upload*
 
 # nohup stderr
 *.err
+*.stderr
