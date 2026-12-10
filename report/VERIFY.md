@@ -1,6 +1,9 @@
 # Pre-submission verification checklist
 
-## 1. Citations - VERIFIED 2026-09-07 (no longer blocking)
+Status: the study is complete. The deliverable of record is `manuscript.pdf`.
+Nothing on this list is blocking.
+
+## 1. Citations — VERIFIED 2026-09-07
 
 All 36 entries were checked against the Crossref API by
 `scripts/verify_dois.py`. Result:
@@ -38,51 +41,98 @@ python scripts/check_tex.py
 of non-exempt entries from the last five years, no cited-but-missing keys, and
 no uncited entry (an uncited entry never reaches the printed reference list).
 
-## 2. Latency measurements (BLOCKING for Review 2, already handled in Review 1)
+## 2. Latency — RESOLVED by not claiming it
 
 The development laptop is **not** a valid latency platform. Measured directly:
 inference time is stable at ~88 ms for roughly 20 iterations, then jumps to
 ~760 ms and stays there — an ~8x clock collapse under sustained single-thread
 load. A mean over a 30-run sweep therefore mixes two clock states, and the
-ordering between models becomes an artefact of when each was profiled.
+ordering between models becomes an artefact of when each was profiled. Repeated
+profiling of the same four models returned session means differing by up to 6x,
+within-session standard deviations reaching 23% of the mean, and one run of
+4002 ± 5481 ms at a drift ratio of 0.4.
 
-`src/profile_model.py` now compares the first and second half of every timing run
-and sets `latency_trustworthy: false` when the ratio leaves `[0.8, 1.25]`.
+`src/profile_model.py` compares the first and second half of every timing run and
+sets `latency_trustworthy: false` when the ratio leaves `[0.8, 1.25]`.
 
-For Review 2, measure on a fixed-clock target:
+**How this was resolved.** No fixed-clock target was obtained, so the cost axis
+in the manuscript is **parameters and MACs**, which are deterministic and
+hardware-independent and were verified against a hand calculation of the
+convolutional stack. Table 4 still prints a latency column for completeness,
+captioned so that it must not be used to order configurations whose MAC counts
+are within a factor of two of each other; the frozen AST failed the stability
+check outright and its entry reads "not measurable". **No real-time factor is
+claimed anywhere in the study**, and the "RTF 5.13" figure that appeared in
+working notes is withdrawn. The limitation is stated in the manuscript's
+Discussion and listed as future work.
+
+Should a fixed-clock host become available:
 
 ```bash
-# on the target device (Raspberry Pi 4 or any Linux host)
-sudo cpufreq-set -g performance          # pin the governor
-python -m src.profile_model --presets cnn_small cnn hybrid_tiny hybrid_small hybrid hybrid_large \
-    --clip-seconds 10 --runs 100 --out results/cost_profile_target.json
+# on the target device (any Linux host with a pinnable governor)
+sudo cpufreq-set -g performance
+python -m src.profile_model --presets cnn hybrid hybrid_ffn hybrid_noattn \
+    --clip-seconds 4 --runs 100 --out results/cost_profile_target.json
 ```
 
 Confirm `latency_trustworthy` is `true` for every row before using the numbers.
 Report median and interquartile range, state the device and governor, and note
 that timing starts at raw PCM so the log-mel front-end is included.
 
-Parameter and MAC counts are hardware-independent and were verified against a
-hand calculation of the convolutional stack — those are safe to present now, and
-are what Table 4 of the report commits to.
+## 3. Reports — all compile clean
 
-## 3. Report
+| Document | Pages | Errors | Undefined refs |
+|---|---:|---:|---:|
+| `manuscript.pdf` — the paper | 23 | 0 | 0 |
+| `review1.pdf` — Review-1 report + addendum | 20 | 0 | 0 |
+| `review1_landscape.pdf` | 37 | 0 | 0 |
+| `datasets.pdf` | 6 | 0 | 0 |
+| `review1_slides.pdf` | 29 | 0 | 0 |
+| `da1_slides.pdf` | 25 | 0 | 0 |
 
-- [ ] Compile: `pdflatex main` → `bibtex main` → `pdflatex main` → `pdflatex main`
-      (or upload `report/` to Overleaf). `plainnat` is used so no extra `.bst` is
-      needed; switch to `IEEEtran` if the venue requires it.
-- [ ] Check the landscape comparison table fits and repeats its header correctly.
-- [ ] Replace the placeholder team-member ordering in Table 6 (work plan) with the
-      split you actually agreed.
+```bash
+python scripts/check_tex.py
+cd report && pdflatex manuscript && bibtex manuscript && pdflatex manuscript && pdflatex manuscript
+```
+
+`plainnat` is used so no extra `.bst` is needed; switch to `IEEEtran` if the
+venue requires it. One pre-existing 1.48 pt overfull hbox remains in
+`manuscript.tex`.
+
+- [x] Landscape comparison table fits and repeats its header.
+- [x] Work-plan tables name a single author throughout — Madhur Yadav — with no
+      placeholder ordering left.
 - [ ] Confirm the SDG target numbers quoted (11.6 and 3.9) against the current UN
       indicator framework wording.
 
-## 4. Data
+`main.tex` is a superseded first draft of the Review-1 report and carries a
+banner saying so. It is not part of the deliverables.
 
-- [ ] UrbanSound8K downloaded (request form) and extracted to `data/UrbanSound8K`
-      with `metadata/UrbanSound8K.csv` present.
-- [ ] SONYC-UST v2.3 downloaded from Zenodo record 3966543 to `data/sonyc-ust`
-      with `annotations.csv` present.
-- [ ] Confirm the coarse-class positive counts printed by
-      `SonycUST.positives_per_class()` match the dataset paper before trusting
-      any class-imbalance claim in the report.
+## 4. Data — all four acquired
+
+- [x] UrbanSound8K extracted to `data/UrbanSound8K` with
+      `metadata/UrbanSound8K.csv` present. 8732 clips, 10 official folds.
+- [x] ESC-50 extracted to `data/ESC-50` with `meta/esc50.csv` present.
+      2000 clips, 50 classes, 5 official folds of 400.
+- [x] SONYC-UST v2.3 downloaded from Zenodo record 3966543 to `data/sonyc-ust`,
+      annotations **and** all 19 audio shards. 13,538 / 538 / 664.
+- [x] US8K-Poly generated to `data/us8k-poly`. 8697 soundscapes, sources
+      partitioned by UrbanSound8K fold before mixing.
+- [x] Coarse-class positive counts printed by `SonycUST.positives_per_class()`
+      match the figures quoted in `datasets.tex`, which were computed from the
+      distributed `annotations.csv` rather than taken from the dataset paper.
+
+## 5. Claims that must not drift
+
+Three things are easy to get wrong when quoting this work:
+
+1. **The Wilcoxon floor.** The exact two-sided test cannot return significance
+   at n ≤ 5; its smallest attainable p is 2/2ⁿ, so 0.0625 at n=5. Every ESC-50
+   and AST comparison sits at that floor by construction. Quote the paired
+   *t*-test there, and never present 0.0625 as evidence of a real null.
+2. **AST is folds 1–5 only.** Folds 1–5 are harder than 6–10. Comparing the
+   n=5 probe against the in-house arms' 10-fold means inflates its margin by
+   roughly a point.
+3. **Attention is +3.54, not +12.07.** The 12.07-point gap over the naive
+   ablation includes +8.53 from encoder depth. Quoting the ablation gap as the
+   attention effect overstates it by about 3.4×.

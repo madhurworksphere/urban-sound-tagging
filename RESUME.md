@@ -1,51 +1,136 @@
-# Resume notes — paused 2026-09-06
+# Project state — 2026-12-11
 
-## To restart training (picks up exactly where it stopped)
+All planned training is complete. 98 metric-bearing runs across four datasets,
+plus 8 early single-fold exploratory runs in `results/`. Nothing is queued and
+nothing is mid-flight. The deliverable of record is `report/manuscript.pdf`
+(23 pages, compiles clean, no undefined references).
 
-`run_queue.py --skip-existing` is on by default, so completed runs are skipped
-and only unfinished ones re-run. Just re-issue:
+## Headline findings
+
+The thesis is **benchmark choice determines whether the architecture question is
+answerable at all**, not that architecture is irrelevant. The identical
+four-arm comparison is irresolvable on one benchmark and separates cleanly on
+another, with no methodological difference between the two runs.
+
+- **UrbanSound8K, 10 folds.** cnn 0.7725 +- 0.0528, hybrid 0.7820 +- 0.0481,
+  hybrid_ffn 0.7727 +- 0.0489, hybrid_noattn 0.7688 +- 0.0383 (macro-F1).
+  Fold difficulty spans **15.4 points** against a **1.3-point** architectural
+  spread, about 12x. All six pairs non-significant, p = 0.162-0.987;
+  n_80 ranges from 34 folds to 263,699 against the ten the benchmark provides.
+- **ESC-50, 5 folds.** hybrid 0.6598 +- 0.0221, cnn 0.6152 +- 0.0357,
+  hybrid_ffn 0.5896 +- 0.0565, hybrid_noattn 0.5721 +- 0.0473. Fold spread
+  **8.4** is *below* the architectural spread **8.8**, so the comparison
+  resolves: t-test p = 0.007-0.019, and the hybrid leads on every single fold.
+- **US8K-Poly, 3 seeds, macro-AUPRC.** hybrid 0.8477 +- 0.0107,
+  cnn 0.8223 +- 0.0046, hybrid_ffn 0.8123 +- 0.0027, hybrid_noattn
+  0.7270 +- 0.0089. The depth-matched control decomposes the 12.07-point total
+  into **+8.53 depth** and **+3.54 attention**; an ablation that removes both
+  therefore overstates attention by about 3.4x. Pooled seed s.d. 0.67.
+- **SONYC-UST v2.3, 13,538 / 538 / 664.** hybrid micro-AUPRC 0.7460, macro
+  0.6287, macro-F1 0.5421; cnn 0.7383; hybrid_ffn 0.7269; hybrid_noattn 0.7181.
+  Note the ordering: the depth-matched arm falls *below* the plain CNN while the
+  hybrid sits above it, so the real-audio advantage is not a capacity effect.
+- **AST frozen probe, US8K folds 1-5.** 0.8266 +- 0.0480 macro-F1 at 0.01 M
+  trainable parameters, beating every from-scratch arm by 4.52-6.10 points
+  (t-test p = 0.002-0.014) at 103.35 GMACs against the hybrid's 6.62, about 15x.
+  Gains correlate with fold difficulty (r = +0.957) and inversely with per-class
+  hybrid F1 (r = -0.716): it rescues air_conditioner (+18.4) and engine_idling
+  (+10.9) but *loses* on drilling (-4.5) and car_horn (-4.0).
+- **Learning-rate sensitivity.** Optimum spreads: cnn 2.3, hybrid 7.1,
+  hybrid_ffn 3.3, hybrid_noattn 7.3 points. The hybrid peaks at 1e-4 and
+  degrades monotonically; hybrid_noattn peaks at 1e-3; cnn and hybrid_ffn at
+  3e-3. Opposite ends, so no single shared rate is neutral across arms.
+
+## Four arms
+
+`hybrid_ffn` (`attn_mode="ffn"`, `FFNOnlyLayer`) is the **depth-matched
+control**: it keeps the encoder stack and its parameter count and replaces only
+the attention sublayer with identity. This is what lets depth be separated from
+attention. `hybrid_noattn` removes the encoder outright and is the older,
+confounded ablation; it is retained precisely to show the 3.4x overstatement.
+
+## Statistics caveat that must not be dropped
+
+The exact two-sided Wilcoxon signed-rank test cannot return significance at
+n <= 5: its smallest attainable p is 2/2^n, so 0.0625 at n = 5 and 0.125 at
+n = 4. Every ESC-50 and AST comparison sits at that floor by construction, and
+the paired t-test is the operative statistic there. The manuscript states this
+once, in the experimental setup.
+
+AST must be compared against the in-house arms on **folds 1-5 only**. Folds 1-5
+are harder than 6-10, so comparing the n=5 probe against 10-fold means inflates
+its margin by roughly a point.
+
+## Cost axis: parameters and MACs, never wall-clock
+
+Measured latency on this laptop is unusable. Re-profiling returned
+`latency = 4002.30 +- 5481.19 ms, RTF = 1.0006` with `CLOCK DRIFT x0.4`; the
+clock-drift detector in the profiler rejects any ratio outside [0.8, 1.25].
+Earlier committed figures were also internally inconsistent (hybrid 1057 ms at
+6.6 GMACs against cnn 169 ms at 9.0 GMACs) and fresh runs inverted the ordering
+with +-23% s.d. Parameters and MACs are deterministic and are the reported cost
+axis.
+
+The manuscript's Table 4 does still print a latency column, for completeness,
+with a caption stating that it must not be used to order configurations whose
+MAC counts are within a factor of two of each other; the frozen AST failed the
+stability check outright and its entry reads "not measurable". That is the only
+place latency appears. No real-time factor is claimed, and the "RTF 5.13" figure
+that appeared in earlier notes is withdrawn.
+
+Cost at 4 s, from `report/tables/cost_4s.json`: cnn 4.69 M / 8.96 GMACs;
+hybrid 3.39 / 6.62; hybrid_ffn 3.39 / 6.62; hybrid_noattn 1.28 / 6.53;
+ast_frozen 86.19 / 103.35.
+
+## Running things again
+
+`run_queue.py --skip-existing` is on by default, so completed runs are skipped.
+It now keeps each child's stderr in `<out>/<run>.stderr` instead of discarding
+it — four AST folds once failed with nothing but "exit 1" because stderr went to
+DEVNULL. Note the flag is `--test-fold`, not `--fold`.
+
+AST training needs these two environment variables, or `transformers` tries to
+fetch a CUDA kernel from the HF Hub at first use and dies with
+`Kernel repository 'kernels-community/activation' could not verify publisher
+trust status`:
 
 ```bash
-python scripts/run_queue.py --config configs/poly_gpu.yaml --models hybrid cnn hybrid_noattn --epochs 30 --out results_poly
-python scripts/run_queue.py --config configs/us8k_gpu.yaml --models hybrid        --folds 6 7 8 9 10 --epochs 30 --lr 0.0003 --out results_5fold
-python scripts/run_queue.py --config configs/us8k_gpu.yaml --models cnn           --folds 6 7 8 9 10 --epochs 30 --lr 0.0003 --out results_5fold
-python scripts/run_queue.py --config configs/us8k_gpu.yaml --models hybrid_noattn --folds 6 7 8 9 10 --epochs 30 --lr 0.001  --out results_5fold
+export DISABLE_KERNEL_MAPPING=1
+export HF_HUB_OFFLINE=1
 ```
 
-Approx 16 h total on the RTX 3050. Sleep suppression is automatic inside
-run_queue.py.
+`DISABLE_KERNEL_MAPPING=1` restores the module's original PyTorch forward (the
+reference implementation), so numerics are unaffected. This is the correct fix;
+`trust_remote_code=True` would download and execute code the library itself
+cannot verify.
 
-## State at pause
+`scripts/ast_folds.sh` runs one fold per process with 3 attempts each, and
+`scripts/ast_supervisor.sh` is a second layer with a 25-minute stall watchdog.
+`pgrep` does not exist in Git Bash, so the supervisor's idle gate counts
+consecutive python-free minutes via `tasklist` instead.
 
-DONE and safe on disk:
-- UrbanSound8K downloaded and extracted (8732 clips).
-- `results_5fold/` — 15 completed runs, folds 1-5 x {cnn, hybrid, hybrid_noattn}.
-  Headline: no architecture pair differs significantly; fold spread 15.3 pts vs
-  ~1.3 pts between models; ~44 folds needed for power. See significance.json.
-- `results_poly/` — US8K-Poly hybrid run was INTERRUPTED mid-training; its
-  directory holds a partial log and possibly a best.pt but no metrics.json, so
-  the queue will simply redo it. Nothing to clean up.
-- `data/us8k-poly/` — 8683-clip polyphonic benchmark, fully generated. Does not
-  need rebuilding.
-- `report/review1.pdf` — compiles clean, 16 pages, 36 refs, 0 undefined.
-- Demo verified (web + CLI).
+## Data on disk
 
-NOT DONE:
-- US8K folds 6-10 (15 runs) — completes the official 10-fold protocol.
-- US8K-Poly training, all 3 arms.
-- `report/review2.tex` — not yet written.
-- Latency on fixed-clock hardware (this laptop throttles ~8x; profiler flags it).
-
-ABANDONED:
-- SONYC-UST audio. Zenodo throttled to 0.04 MB/s (131 h remaining) and only ~30%
-  of each split was retrievable — 196 of 664 test clips, far too thin given the
-  rare-class problem. Replaced by US8K-Poly, which is better suited to the actual
-  research question (controlled polyphony, exact ground truth, balanced classes).
-  6000 SONYC clips + annotations.csv remain in data/sonyc-ust/ if ever resumed;
-  `data/_archives/.completed/` records which shards are done.
+- `data/UrbanSound8K/` — 8732 clips, official 10 folds.
+- `data/ESC-50/` — 2000 clips, 50 classes, official 5 folds.
+- `data/us8k-poly/` — 8697-clip polyphonic benchmark, generated, no rebuild needed.
+- `data/sonyc-ust/` — **audio obtained.** The September notes recorded this as
+  abandoned after Zenodo throttled to 0.04 MB/s; the download was later
+  completed and the full 13,538 / 538 / 664 split trained. Those notes were
+  wrong and are superseded here.
 
 ## Environment notes
-- torch 2.14.0+cu130, CUDA works on the RTX 3050 6 GB.
-- MiKTeX installed; pdflatex at
-  C:\Users\thema\AppData\Local\Programs\MiKTeX\miktex\bin\x64
-- Keep num_workers at 2. The commit limit is tight; 6 workers killed a run.
+
+- torch 2.14.0+cu130, CUDA on the RTX 3050 6 GB.
+- MiKTeX; pdflatex at
+  `C:\Users\thema\AppData\Local\Programs\MiKTeX\miktex\bin\x64`.
+- Keep `num_workers` at 2. The commit limit is tight; 6 workers killed a run.
+
+## Known loose ends
+
+- One overfull hbox of 1.48 pt in `manuscript.tex`. Pre-existing, verified
+  against the backup; harmless.
+- `report/main.tex`, `report/review1_body.tex` and the two slide decks are
+  earlier submitted deliverables. Their figures have been brought in line with
+  the manuscript, so the regenerated PDFs no longer match what was submitted at
+  the time.

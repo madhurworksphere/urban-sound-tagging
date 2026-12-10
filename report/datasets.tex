@@ -36,10 +36,19 @@ Using CNN--Transformer Hybrids}
 \maketitle
 
 \section{Overview}
-Three datasets are relevant to this project. Two are public corpora obtained
-from their original repositories; the third was generated for this study
-because the polyphonic condition it supplies could not be obtained any other
+Four datasets are used in this project. Three are public corpora obtained from
+their original repositories; the fourth was generated for this study because
+the controlled polyphonic condition it supplies cannot be obtained any other
 way. Table~\ref{tab:overview} summarises their role and status.
+
+The set is deliberately heterogeneous, because the central finding of the study
+is that \emph{benchmark choice determines whether an architecture comparison is
+answerable at all}. UrbanSound8K supplies a single-label benchmark whose
+fold-to-fold variance swamps any architectural effect; ESC-50 supplies one whose
+variance does not; US8K-Poly isolates polyphony as a controlled variable; and
+SONYC-UST supplies real multi-label sensor audio recorded in deployment. A
+conclusion drawn from any one of them alone would not survive contact with the
+others.
 
 Every statistic in this document was computed from the distributed annotation
 files by \texttt{scripts/dataset\_stats.py} and
@@ -47,7 +56,7 @@ files by \texttt{scripts/dataset\_stats.py} and
 
 \begin{table}[htbp]
 \centering\small
-\caption{The three datasets, their sources and their status in this study.}
+\caption{The four datasets, their sources and their status in this study.}
 \label{tab:overview}
 \begin{tabular}{@{}R{2.6cm}R{3.6cm}R{2.6cm}R{5.2cm}@{}}
 \toprule
@@ -56,9 +65,12 @@ files by \texttt{scripts/dataset\_stats.py} and
 UrbanSound8K & Zenodo record 1203745 & 8{,}732 clips, 10 classes, 5.9\,GB
   & \textbf{Acquired and used.} Single-label sanity benchmark under its
     official 10-fold protocol \\
-SONYC-UST v2.3 & Zenodo record 3966543 & 14{,}740 clips, 8 coarse / 23 fine
-  & \textbf{Annotations acquired and analysed; audio unobtainable.} Motivates
-    the taxonomy and the polyphonic framing \\
+ESC-50 & GitHub \texttt{karolpiczak/ESC-50} & 2{,}000 clips, 50 classes, 0.6\,GB
+  & \textbf{Acquired and used.} Second single-label benchmark under its official
+    5-fold protocol; the comparison UrbanSound8K cannot resolve separates here \\
+SONYC-UST v2.3 & Zenodo record 3966543 & 14{,}740 clips, 8 coarse / 23 fine,
+  13.7\,GB & \textbf{Acquired and used.} Real multi-label sensor audio; the full
+    13{,}538 / 538 / 664 split was trained and evaluated \\
 US8K-Poly & Generated for this study from UrbanSound8K & 8{,}697 clips,
   10 classes & \textbf{Generated and used.} Controlled polyphonic benchmark
     with exact ground truth \\
@@ -70,6 +82,8 @@ US8K-Poly & Generated for this study from UrbanSound8K & 8{,}697 clips,
 \begin{itemize}
   \item UrbanSound8K --- \url{https://doi.org/10.5281/zenodo.1203745}\\
         Project page: \url{https://urbansounddataset.weebly.com/urbansound8k.html}
+  \item ESC-50 --- \url{https://github.com/karolpiczak/ESC-50}\\
+        Dataset paper: \url{https://doi.org/10.1145/2733373.2806390}
   \item SONYC-UST v2.3 --- \url{https://doi.org/10.5281/zenodo.3966543}\\
         Task description: \url{https://dcase.community/challenge2020/task-urban-sound-tagging-with-spatiotemporal-context}
   \item US8K-Poly (generator, configurations and per-fold metrics) ---\\
@@ -115,6 +129,66 @@ converted to decibels with an 80\,dB floor and standardised per clip rather
 than per corpus, since sensors in a deployed network have heterogeneous gains.
 
 %=======================================================================
+\section{ESC-50}
+%=======================================================================
+\paragraph{Description.} Two thousand five-second environmental recordings
+drawn from the Freesound archive, labelled with 50 classes in five
+coarse groups: animals, natural soundscapes and water, human non-speech,
+interior and domestic sounds, and exterior and urban noises. Every clip has a
+single label, and the corpus ships an official five-fold cross-validation
+assignment of exactly 400 clips per fold.
+
+\paragraph{Licence.} Creative Commons Attribution-NonCommercial 3.0.
+
+\paragraph{Status in this project.} \textbf{Acquired and used.} All four
+architectural arms were trained over the five official folds.
+
+\paragraph{Why a second single-label benchmark.} This is the methodological
+core of the study rather than a redundancy. The four-arm comparison on
+UrbanSound8K cannot be resolved: fold difficulty there spans 15.4 macro-F1
+points while the arms differ by 1.3, so the benchmark's own variance is roughly
+twelve times the effect being measured and every pairwise test returns
+non-significance. On ESC-50 the same four arms, the same front-end and the same
+protocol give a fold spread of 8.4 points against an architectural spread of
+8.8 --- the one quantity now exceeds the other, and the comparison separates at
+$p = 0.007$ to $0.019$, with the hybrid ahead on every individual fold.
+
+Nothing about the method changed between those two runs. What changed was the
+benchmark, and with it whether the question could be answered at all. That is
+why ESC-50 is in the study.
+
+\paragraph{Measured statistics.} Table~\ref{tab:esc50data} reports statistics
+computed from the distributed \texttt{meta/esc50.csv}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{ESC-50, measured from the distributed metadata.}
+\label{tab:esc50data}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Statistic} & \textbf{Value} \\
+\midrule
+Clips                       & 2{,}000 \\
+Classes                     & 50 \\
+Official folds              & 5 \\
+Clips per fold              & 400 \\
+Clips per class             & 40 \\
+Clip length                 & 5\,s \\
+Class imbalance ratio       & 1.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Preprocessing.} Identical to UrbanSound8K, so that no part of any
+difference between the two benchmarks can be attributed to the front-end:
+mono, 22.05\,kHz, fixed four-second length, and the same log-mel configuration.
+Clips are five seconds long, so evaluation takes the centre four seconds.
+
+\paragraph{Fold discipline.} The official fold assignment is used unmodified.
+It groups clips by source Freesound recording, so a random split would leak
+near-duplicate excerpts of the same original file across train and test.
+
+%=======================================================================
 \section{SONYC-UST v2.3}
 %=======================================================================
 \paragraph{Description.} Ten-second recordings captured by the Sounds of New
@@ -127,14 +201,24 @@ The eight coarse classes are \textit{engine}, \textit{machinery-impact},
 
 \paragraph{Licence.} Creative Commons Attribution 4.0.
 
-\paragraph{Status in this project.} The annotations were obtained and fully
-analysed; \textbf{the audio could not be retrieved}. The Zenodo host throttled
-transfer to approximately 0.04\,MB/s, implying about 131 hours for the
-remaining 12.4\,GB, and only around 30\% of each split was recovered --- 196
-of 664 evaluation clips. That is too thin for a multi-label evaluation,
-particularly given the class imbalance documented below. This is the principal
-threat to the external validity of the study and is stated as such in the
-manuscript.
+\paragraph{Status in this project.} \textbf{Acquired and used in full.} The
+annotations were obtained and analysed first; the audio proved difficult to
+retrieve, because the Zenodo host throttled transfer to approximately
+0.04\,MB/s --- about 131 hours for the remaining 12.4\,GB --- and an earlier
+attempt recovered only around 30\% of each split. The download was later
+completed shard by shard with resumption, and all four architectural arms were
+trained and evaluated on the complete 13{,}538 / 538 / 664 split. Earlier
+versions of this document and of the Review-1 report recorded the audio as
+unobtainable and treated US8K-Poly as its replacement; that is no longer the
+case, and both conditions are now reported.
+
+This matters for more than coverage. On real sensor audio the depth-matched
+control falls \emph{below} the plain CNN (micro-AUPRC 0.7269 against 0.7383)
+while the full hybrid sits above it (0.7460), so whatever advantage the hybrid
+holds here is not explained by its extra encoder depth. On the synthetic
+polyphonic benchmark the ordering is the other way round, with depth
+contributing more than twice what attention does. Neither dataset alone would
+have revealed that.
 
 \paragraph{Measured statistics.} Table~\ref{tab:sonyc} reports the annotation
 statistics computed from the released \texttt{annotations.csv}. Counts are of
@@ -185,10 +269,13 @@ training and the verified annotations for evaluation.
 %=======================================================================
 \paragraph{Motivation.} The research question is whether self-attention helps
 when sound sources \emph{overlap}. UrbanSound8K cannot answer it, because
-every clip has a single foreground event. SONYC-UST could, but its audio
-proved unobtainable. US8K-Poly supplies the polyphonic condition from source
-material already held, using the same soundscape-synthesis approach adopted
-for sound-event-detection challenges.
+every clip has a single foreground event. SONYC-UST is genuinely polyphonic,
+but its polyphony is uncontrolled: the number of simultaneous sources is
+whatever the street happened to produce, it is not recorded per clip, and the
+rare classes are too thinly populated to support per-class analysis. US8K-Poly
+makes polyphony a variable that can be set and measured, using the same
+soundscape-synthesis approach adopted for sound-event-detection challenges. It
+is a complement to SONYC-UST, not a substitute for it; both are reported.
 
 \paragraph{Construction.} Each soundscape is ten seconds long and mixes
 between one and four events drawn from UrbanSound8K, each scaled to a
@@ -264,7 +351,9 @@ original repositories by:
 
 \begin{quote}\ttfamily
 python scripts/download\_data.py --dataset us8k --yes\\
-python scripts/download\_data.py --dataset sonyc --parts annotations --yes
+python scripts/download\_data.py --dataset esc50 --yes\\
+python scripts/download\_data.py --dataset sonyc --parts annotations taxonomy --yes\\
+python scripts/download\_data.py --dataset sonyc --parts audio-0 ... audio-18 --yes
 \end{quote}
 
 \noindent The downloader resumes interrupted transfers, verifies the size of
@@ -275,7 +364,7 @@ because generation is seeded, the resulting benchmark is bit-identical to the
 one used in this study.
 
 \paragraph{Ethics.} No human or animal subjects were involved, and no ethics
-approval was therefore required. All three corpora consist of environmental
+approval was therefore required. All four corpora consist of environmental
 audio released under open licences. No interviews or surveys were conducted
 for this project; it is a secondary-data study supported by the author's own
 computational experiments.

@@ -242,12 +242,12 @@ School of Computer Science and Engineering, VIT Vellore}
       UrbanSound8K accuracies cluster high-80s to mid-90s, ESC-50 above 95\%
       \citep{nogueira2022transformers,chen2023beats}. The margin is narrower than
       the effect of augmentation choices.
-      \\[0.5em]
+      \vspace{0.5em}
     \item[\color{ocean}\textbf{2.}] \keypoint{ocean}{Quality is reported without cost.}
       Only the efficiency line \citep{schmid2023efficientat,schmid2024dymn}
       reports parameters and MACs beside mAP. A practitioner choosing a model for
       a sensor node cannot use the literature.
-      \\[0.5em]
+      \vspace{0.5em}
     \item[\color{leaf}\textbf{3.}] \keypoint{leaf}{The hybrid claim is untested where it matters.}
       Hybrids are asserted to combine local and global modelling, but are
       evaluated on \emph{isolated single-source clips} --- never on overlapping
@@ -419,7 +419,7 @@ School of Computer Science and Engineering, VIT Vellore}
   \column{0.46\textwidth}
     \small
     \textbf{15 runs}: 3 architectures $\times$ 5 folds, identical recipe.
-    \\[0.5em]
+    \vspace{0.5em}
     \begin{tabular}{@{}lr@{}}
     \toprule
     & \textbf{Macro-F1} \\
@@ -466,7 +466,7 @@ School of Computer Science and Engineering, VIT Vellore}
     \shout{amber}{One hyper-parameter, one fold}{%
     Changing \textbf{only} the learning rate,
     $10^{-3} \rightarrow 3\times10^{-4}$:
-    \\[0.5em]
+    \vspace{0.5em}
     \begin{tabular}{@{}lr@{}}
     Hybrid @ $10^{-3}$          & $0.705$ \\
     Hybrid @ $3\times10^{-4}$   & $\mathbf{0.788}$ \\
@@ -477,10 +477,10 @@ School of Computer Science and Engineering, VIT Vellore}
     \shout{navy}{Why this matters}{%
     The learning rate moved the model \textbf{six times further} than the entire
     architecture effect ($1.3$ pts).
-    \\[0.5em]
+    \vspace{0.5em}
     This reproduces, in our own data, the central claim of PSLA
     \citep{gong2021psla}: \textbf{the recipe dominates the architecture}.
-    \\[0.5em]
+    \vspace{0.5em}
     Consequence: any architecture comparison run at one shared learning rate is
     \textbf{confounded}.}
   \end{columns}
@@ -505,7 +505,7 @@ School of Computer Science and Engineering, VIT Vellore}
   \column{0.48\textwidth}
     \shout{plum}{The operator has collapsed to averaging}{%
     It is \textbf{not selecting event frames} at all.
-    \\[0.5em]
+    \vspace{0.5em}
     This is a \textbf{mechanistic explanation} for why the hybrid and its
     attention-ablated twin are statistically indistinguishable --- and it turns
     objective O4 from a formality into the central question.}
@@ -543,7 +543,7 @@ School of Computer Science and Engineering, VIT Vellore}
   \column{0.5\textwidth}
     \small
     US8K-Poly, macro-AUPRC, \textbf{one run per architecture}:
-    \\[0.5em]
+    \vspace{0.5em}
     \begin{tabular}{@{}lrrr@{}}
     \toprule
     \textbf{Subset} & \textbf{CNN} & \textbf{Hybrid} & \textbf{$\Delta$} \\
@@ -559,7 +559,7 @@ School of Computer Science and Engineering, VIT Vellore}
     \shout{coral}{The delta should widen. It narrows.}{%
     If self-attention earned its place by resolving overlapping sources, the
     gain would \emph{grow} with polyphony.
-    \\[0.5em]
+    \vspace{0.5em}
     With Finding 3, the working hypothesis is that the gain comes from
     \textbf{encoder depth}, not temporal attention.}
     \vspace{0.3em}
@@ -586,8 +586,7 @@ School of Computer Science and Engineering, VIT Vellore}
   \color{plum}Attention entropy & --- & Normalised; 1.0 = uniform. Tests whether attention functions \\
   \color{amber}Parameters & M & \texttt{numel()} over trainable tensors \\
   \color{amber}Multiply--accumulates & GMACs & Instrumented forward pass, hand-verified \\
-  \color{amber}Inference latency & ms & Median + IQR, 100 runs, 1 thread, \textbf{fixed-clock device}, from raw PCM \\
-  \color{amber}Real-time factor & --- & Latency / clip duration. Feasibility criterion $<1$ \\
+  \color{amber}Inference latency & ms & For completeness only --- no fixed-clock device; cannot order similar-MAC models \\
   \color{navy}Peak memory & MB & Resident set size during inference \\
   \bottomrule
   \end{tabular}
@@ -606,7 +605,7 @@ School of Computer Science and Engineering, VIT Vellore}
       \item Baseline reproduces published accuracy \color{leaf}(achieved)
       \item Hybrid gain possibly \emph{within} variance --- reported as such if so
       \item A frontier where the hybrid dominates at small budgets
-      \item MACs a \textbf{poor predictor} of measured latency
+      \item Cost reported as parameters and MACs, not wall-clock
       \item Attention may need fixing before any hybrid advantage appears
     \end{itemize}}
   \end{columns}
@@ -669,9 +668,10 @@ School of Computer Science and Engineering, VIT Vellore}
     trustworthy outside $[0.8,\,1.25]$.}
   \column{0.48\textwidth}
     \shout{ocean}{What we report}{\small Parameters and MACs are
-    hardware-independent and stand. \textbf{Latency is deferred} to a
-    fixed-clock target (Raspberry Pi 4, governor pinned), median + IQR over 100
-    runs.}
+    hardware-independent and stand, and are \textbf{the cost axis}. No
+    fixed-clock target was obtained and re-profiling returned
+    $4002 \pm 5481$\,ms at drift $0.4$, so latency is printed for completeness
+    only and \textbf{no real-time factor is claimed}.}
   \end{columns}
   \vfill
 \end{frame}
@@ -686,14 +686,14 @@ School of Computer Science and Engineering, VIT Vellore}
     & \color{leaf}\textbf{Done} \\
   \color{ocean}\textbf{P2} & Madhur Yadav & UrbanSound8K baseline + fold sweep;
     published accuracy reproduced & \color{leaf}\textbf{Done} \\
-  \color{coral}\textbf{P3} & Madhur Yadav & US8K-Poly training, all arms, multiple seeds
-    & In progress \\
-  \color{coral}\textbf{P4} & Madhur Yadav & Size sweep and attention ablation;
-    frontier plotted & Pending \\
-  \color{amber}\textbf{P5} & Madhur Yadav & Latency and memory on fixed-clock target
-    & Pending \\
-  \color{plum}\textbf{P6} & All & Demonstration, result analysis, manuscript
-    & Pending \\
+  \color{ocean}\textbf{P3} & Madhur Yadav & US8K-Poly training, all arms, multiple seeds;
+    extended to SONYC-UST and ESC-50 & \color{leaf}\textbf{Done} \\
+  \color{ocean}\textbf{P4} & Madhur Yadav & Attention ablation, superseded by a
+    \textbf{depth-matched control} & \color{leaf}\textbf{Done} \\
+  \color{amber}\textbf{P5} & Madhur Yadav & Latency on a fixed-clock target
+    & \color{coral}\textbf{Not done} \\
+  \color{ocean}\textbf{P6} & Madhur Yadav & Demonstration, result analysis, manuscript
+    & \color{leaf}\textbf{Done} \\
   \bottomrule
   \end{tabular}
   \vfill
@@ -730,7 +730,69 @@ School of Computer Science and Engineering, VIT Vellore}
   \end{columns}
   \vfill
   \begin{center}\color{navy}
-  \textbf{What remains for Review 2 is the measurement itself.}
+  \textbf{Addendum: the measurement was completed --- see the final-results
+  slides that follow.}
+  \end{center}
+\end{frame}
+
+%=======================================================================
+\section{Addendum --- Final Results}
+%=======================================================================
+\begin{frame}{Addendum --- the measurement, completed}
+  \vfill
+  \shout{navy}{The headline, after four datasets}{%
+  The comparison is not merely hard on UrbanSound8K --- it is
+  \textbf{answerable on some benchmarks and not on others}, with no
+  methodological difference between the runs. Benchmark choice, not
+  architecture, decides whether the question has an answer.}
+  \vfill
+  \centering\small
+  \begin{tabular}{@{}lcccc@{}}
+  \toprule
+  & \textbf{US8K} & \textbf{ESC-50} & \textbf{Poly} & \textbf{SONYC} \\
+  & \scriptsize 10 folds & \scriptsize 5 folds & \scriptsize 3 seeds & \scriptsize 1 run \\
+  \midrule
+  CNN               & 0.7725 & 0.6152 & 0.8223 & 0.7383 \\
+  Hybrid            & \textbf{0.7820} & \textbf{0.6598} & \textbf{0.8477} & \textbf{0.7460} \\
+  Depth-matched     & 0.7727 & 0.5896 & 0.8123 & 0.7269 \\
+  Attention-ablated & 0.7688 & 0.5721 & 0.7270 & 0.7181 \\
+  \midrule
+  \color{coral}Fold / seed spread  & 15.4 & 8.4 & 0.67 & --- \\
+  \color{ocean}Architecture spread & 1.3  & 8.8 & 12.07 & 2.8 \\
+  Resolves?         & \color{coral}\textbf{no} & \color{leaf}\textbf{yes}
+                    & \color{leaf}\textbf{yes} & \scriptsize 1 run \\
+  \bottomrule
+  \end{tabular}
+  \vfill
+\end{frame}
+
+\begin{frame}{Addendum --- what else the finished study found}
+  \begin{columns}[T]
+  \column{0.48\textwidth}
+    \shout{ocean}{Attention, measured properly}{\small A \textbf{depth-matched
+    control} keeps the encoder and its parameter count and replaces only
+    attention with the identity. It splits the hybrid's 12.07-point polyphonic
+    lead into \textbf{8.53 depth} and \textbf{3.54 attention}. The naive
+    ablation overstates attention by $\approx$3.4$\times$.}
+    \vspace{0.5em}
+    \shout{leaf}{Real audio disagrees}{\small On SONYC-UST the depth-matched arm
+    falls \emph{below} the plain CNN while the hybrid sits above it --- so its
+    advantage there is \textbf{not} a capacity effect.}
+  \column{0.48\textwidth}
+    \shout{amber}{Transfer beats architecture}{\small A frozen AudioSet AST with
+    \textbf{0.01\,M} trainable parameters leads every arm trained here by
+    \textbf{4.5--6.1 points} ($p = 0.002$--$0.014$) at $\approx$15$\times$ the
+    MACs. It does \emph{not} reduce fold variance.}
+    \vspace{0.5em}
+    \shout{coral}{Two caveats that travel}{\small The exact Wilcoxon test
+    \textbf{cannot} reach significance at $n \le 5$ ($p \ge 0.0625$); the
+    $t$-test is operative there. And no shared learning rate is neutral --- the
+    arms peak at \textbf{opposite ends} of the range.}
+  \end{columns}
+  \vfill
+  \begin{center}\color{slate}\footnotesize
+  Full account, with per-class and polyphony breakdowns:
+  \texttt{report/manuscript.pdf}
   \end{center}
 \end{frame}
 

@@ -181,8 +181,8 @@ School of Computer Science and Engineering, VIT Vellore}
      & $\Delta$macro-F1 with a 95\% confidence interval and a paired
        significance test \\
   O3 & Characterise the quality--cost frontier
-     & Pareto frontier over quality and latency; best quality at real-time
-       factor below 1 \\
+     & Quality against parameters and MACs; wall-clock latency is not
+       trustworthy on this hardware \\
   O4 & Diagnose where any gain comes from
      & Per-class AP with support counts, overlap subsets, and the entropy of
        the attention weights \\
@@ -197,9 +197,9 @@ School of Computer Science and Engineering, VIT Vellore}
     \begin{itemize}\small
       \item Clip-level multi-label tagging of urban sound sources
       \item UrbanSound8K as a controlled sanity benchmark
-      \item Four arms: CNN, hybrid, attention-ablated hybrid, pretrained AST
-            reference
-      \item Cost as parameters, MACs and single-core CPU latency
+      \item Four arms: CNN, hybrid, depth-matched control, attention-ablated
+            hybrid, plus a pretrained AST reference
+      \item Cost as parameters and MACs (hardware-independent)
       \item A live demonstration interface
     \end{itemize}
   \column{0.5\textwidth}
@@ -208,11 +208,10 @@ School of Computer Science and Engineering, VIT Vellore}
       \item No frame-level onset/offset detection; clip-level only
       \item No source localisation and no scene classification
       \item We do not build sensor hardware, only the inference layer
-      \item SONYC audio proved unobtainable (host throttled to 0.04\,MB/s), so
-            a synthetic polyphonic benchmark is used instead
-      \item Synthetic mixtures lack real reverberation and sensor response
-      \item Laptop hardware cannot measure latency reliably; a fixed-clock
-            device is required
+      \item Synthetic mixtures lack real reverberation and sensor response,
+            so SONYC-UST is reported alongside them
+      \item Laptop hardware cannot measure latency reliably and no fixed-clock
+            device was obtained, so cost is parameters and MACs
     \end{itemize}
   \end{columns}
 \end{frame}
@@ -373,9 +372,11 @@ School of Computer Science and Engineering, VIT Vellore}
     \item \textbf{Multi-label by design.} Independent per-class decisions,
           because a real recording contains several sources. 75\% of our
           evaluation clips carry two or more simultaneous events.
-    \item \textbf{Cost is measured, not assumed.} Parameters, MACs and
-          single-core latency are reported beside quality; the MAC counts were
-          hand-verified against the convolutional stack.
+    \item \textbf{Cost is measured, not assumed.} Parameters and MACs are
+          reported beside quality; the MAC counts were hand-verified against the
+          convolutional stack. Wall-clock latency is deliberately \emph{not} the
+          cost axis --- this machine's clock collapses under load, so latency is
+          shown for completeness only and no real-time factor is claimed.
     \item \textbf{Controlled polyphony.} The benchmark can be sliced into 1-,
           2-, 3- and 4-event subsets, so ``does attention help with overlap?''
           becomes a measurement rather than an assumption.
@@ -399,13 +400,13 @@ School of Computer Science and Engineering, VIT Vellore}
   Benchmark saturation
     & Published UrbanSound8K scores cluster in a narrow band, so architecture
       differences vanish into noise
-    & Measured it: fold spread 15.3 points versus 1.3 points between models;
-      no pair significant \\
-  Data unobtainable
-    & The SONYC audio host throttled to 0.04\,MB/s (about 131 hours); only 30\%
-      of each split was retrievable
-    & Built US8K-Poly, 8697 synthetic polyphonic soundscapes with controlled
-      overlap \\
+    & Measured it: fold spread 15.4 points versus 1.3 points between models,
+      no pair significant --- but on ESC-50 the same arms separate at
+      $p<0.02$ \\
+  Slow data host
+    & The SONYC audio host throttled to 0.04\,MB/s, about 131 hours for 13.7\,GB
+    & Downloaded in 19 resumable shards, full split trained; also built
+      US8K-Poly, 8697 synthetic soundscapes with controlled overlap \\
   Severe class imbalance
     & SONYC's \emph{dog} class has six positive clips in the entire validation
       split
@@ -414,10 +415,11 @@ School of Computer Science and Engineering, VIT Vellore}
   Latency not measurable on a laptop
     & Sustained load collapses the clock by about 8$\times$; the same model
       measured 172--1040\,ms
-    & Added a clock-drift detector; latency deferred to a fixed-clock device \\
+    & Added a clock-drift detector; cost reported as parameters and MACs, with
+      latency printed for completeness only \\
   Confounded comparisons
-    & Learning rate alone moved one model 8.3 points, more than the entire
-      architecture effect
+    & Learning rate alone spans 7.1 points for the hybrid, and the arms peak at
+      opposite ends of the range
     & Per-architecture tuning, selected on validation only \\
   \bottomrule
   \end{tabular}
@@ -464,9 +466,12 @@ School of Computer Science and Engineering, VIT Vellore}
   \midrule
   UrbanSound8K & Zenodo record 1203745 & 8732 clips, 10 classes, 5.9\,GB
     & Acquired and used. Official 10-fold protocol; sanity benchmark \\
+  ESC-50 & GitHub \texttt{karolpiczak/ESC-50} & 2000 clips, 50 classes, 0.6\,GB
+    & Acquired and used. Official 5-fold protocol; the benchmark on which the
+      comparison resolves \\
   SONYC-UST v2.3 & Zenodo record 3966543 & 14{,}740 clips, 8 coarse / 23 fine
-    & Annotations acquired and analysed; audio unobtainable (host throttled).
-      Motivates the taxonomy \\
+    & Acquired and used. Real multi-label sensor audio, full
+      13{,}538 / 538 / 664 split \\
   US8K-Poly & Generated by us from UrbanSound8K & 8697 clips, 10 classes
     & Controlled polyphonic benchmark; 1--4 events, 0--20\,dB SNR;
       fold-disjoint sources \\
@@ -493,8 +498,57 @@ School of Computer Science and Engineering, VIT Vellore}
   \textbf{Scope of data collection --- stated plainly.}
   This is a secondary-data study. We conducted no interviews and no surveys, and
   no human-subject data was collected, so none is reported. The primary evidence
-  we generated ourselves is experimental: 17 training runs on real audio, whose
-  per-fold metrics are the measurements cited throughout this deck.
+  we generated ourselves is experimental: 98 training runs on real and
+  synthesised audio across four datasets, whose per-fold and per-seed metrics
+  are the measurements cited throughout this deck.
+\end{frame}
+
+%=======================================================================
+\section{Final Results}
+%=======================================================================
+\begin{frame}{Final results --- the comparison depends on the benchmark}
+  \centering\small
+  \begin{tabular}{@{}lcccc@{}}
+  \toprule
+  & \textbf{US8K} & \textbf{ESC-50} & \textbf{US8K-Poly} & \textbf{SONYC} \\
+  & \small(10 folds) & \small(5 folds) & \small(3 seeds) & \small(1 run) \\
+  \midrule
+  CNN                  & 0.7725 & 0.6152 & 0.8223 & 0.7383 \\
+  Hybrid               & \textbf{0.7820} & \textbf{0.6598} & \textbf{0.8477} & \textbf{0.7460} \\
+  Depth-matched        & 0.7727 & 0.5896 & 0.8123 & 0.7269 \\
+  Attention-ablated    & 0.7688 & 0.5721 & 0.7270 & 0.7181 \\
+  \midrule
+  Fold / seed spread   & 15.4 & 8.4 & 0.67 & --- \\
+  Architecture spread  & 1.3  & 8.8 & 12.07 & 2.8 \\
+  Resolves?            & \textbf{no} & \textbf{yes} & \textbf{yes} & 1 run \\
+  \bottomrule
+  \end{tabular}
+
+  \vspace{0.6em}
+  \raggedright\footnotesize
+  Macro-F1 (US8K, ESC-50); macro-AUPRC (US8K-Poly); micro-AUPRC (SONYC).
+  Same arms, same front-end, same protocol throughout.
+\end{frame}
+
+\begin{frame}{What the four datasets together establish}
+  \begin{itemize}
+    \item \textbf{The benchmark decides.} On UrbanSound8K the fold variance is
+          about twelve times the architectural effect and no pair is
+          significant; 34 to 263{,}000 folds would be needed for power, against
+          the ten available. On ESC-50 the inequality reverses and the hybrid
+          leads on \emph{every} fold at $p<0.02$. Nothing else changed.
+    \item \textbf{Attention is real but oversold by ablation.} The
+          depth-matched control splits the hybrid's 12.07-point polyphonic lead
+          into \textbf{8.53 for depth} and \textbf{3.54 for attention}. Removing
+          both at once overstates attention by about 3.4$\times$.
+    \item \textbf{Real audio behaves differently from synthetic.} On SONYC-UST
+          the depth-matched arm falls \emph{below} the plain CNN while the full
+          hybrid sits above it, so its advantage there is not a capacity effect.
+    \item \textbf{Transfer beats architecture.} A frozen AudioSet AST with
+          0.01\,M trainable parameters leads every arm trained here by 4.5--6.1
+          points, at about 15$\times$ the MACs --- and it does not reduce fold
+          variance.
+  \end{itemize}
 \end{frame}
 
 %=======================================================================
@@ -511,13 +565,13 @@ School of Computer Science and Engineering, VIT Vellore}
     \item \textbf{Contextual background.} 36 articles surveyed with DOIs
           verified; framework, proposed idea, challenges and city benefits set
           out.
-    \item \textbf{Data.} Three databases named and one generated by us;
+    \item \textbf{Data.} Three public databases and one generated by us;
           findings measured from the data itself; no primary human-subject
           collection is claimed.
-    \item \textbf{Status.} The inference layer is built, tested and measured.
-          Our own experiments show the standard benchmark cannot separate the
-          architectures, which is why the evaluation was reframed onto a
-          polyphonic benchmark with cost reported beside quality.
+    \item \textbf{Status.} The study is complete: four datasets, four
+          architectural arms and a pretrained reference. The standard benchmark
+          cannot separate the architectures, but a second one can --- so the
+          finding is about benchmark choice, not about architecture.
   \end{itemize}
 \end{frame}
 

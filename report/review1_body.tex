@@ -30,6 +30,12 @@ the number of simultaneous events is an experimental variable rather than an
 uncontrolled property of the recording site. We define four measurable
 objectives, specify the architecture and evaluation protocol, and report a
 working, tested implementation with preliminary results.
+
+\medskip
+\noindent\emph{Addendum, December 2026: the study is now complete.
+Section~\ref{sec:addendum} records the final results across four datasets and
+states explicitly which claims in this report the completed work confirmed,
+refined or overturned. Where the two disagree, the addendum is correct.}
 \end{abstract}
 
 \vspace{0.3em}
@@ -552,10 +558,14 @@ data is genuinely polyphonic and the cost axis is unexplored.
 \subsection{Evaluation data: why we build US8K-Poly}\label{sec:poly}
 The multi-label condition was to be supplied by SONYC-UST v2.3
 \citep{cartwright2020sonycustv2}. We obtained its annotations and validated our
-parser against them, but the audio proved unobtainable: the Zenodo host
-throttled to 0.04\,MB/s, giving an estimated 131 hours for the remaining
-12.4\,GB, and only about 30\% of each split was retrieved --- 196 of 664
-evaluation clips. That is too thin for a multi-label evaluation, especially
+parser against them, but at the time of this report the audio appeared
+unobtainable: the Zenodo host throttled to 0.04\,MB/s, giving an estimated 131
+hours for the remaining 12.4\,GB, and only about 30\% of each split had been
+retrieved --- 196 of 664 evaluation clips.
+\emph{Superseded: the download was later completed shard by shard and all four
+arms were trained on the full 13{,}538 / 538 / 664 split. US8K-Poly is reported
+as a complement to SONYC-UST, not as a replacement for it; see
+Section~\ref{sec:addendum}.} That is too thin for a multi-label evaluation, especially
 given the imbalance we measured in the annotations: the \emph{dog} class has
 \textbf{6} positive clips in the entire validation split and \emph{powered-saw}
 has 11 in test, so per-class average precision for those classes would rest on a
@@ -699,10 +709,16 @@ averages two clock states and the ordering between models becomes an artefact of
 \emph{when} each was profiled. Across our 15 runs the same CNN measured between
 172\,ms and 1040\,ms. The profiler now compares the first and second half of each
 timing run and refuses to mark a measurement trustworthy outside $[0.8, 1.25]$.
-Latency is therefore deferred to a fixed-clock target (Raspberry Pi 4, governor
-pinned to \texttt{performance}), reported as median with interquartile range over
-100 runs. This is gap G5 encountered in our own measurements before any result
-was claimed; parameter and MAC counts are hardware-independent and stand.
+Latency was therefore to be deferred to a fixed-clock target. This is gap G5
+encountered in our own measurements before any result was claimed; parameter and
+MAC counts are hardware-independent and stand.
+\emph{Superseded: no fixed-clock target was obtained. Re-profiling on this
+laptop returned $4002 \pm 5481$\,ms with a drift ratio of $0.4$, i.e.\ rejected
+by the detector described above, and fresh runs inverted the ordering between
+models with a standard deviation of about 23\%. The cost axis in the final study
+is parameters and MACs; a latency column is printed for completeness only, with
+a caption forbidding its use to order similar-MAC configurations, and no
+real-time factor is claimed.}
 
 \begin{table}[htbp]
 \centering\small
@@ -717,12 +733,15 @@ verified, statistics match the dataset paper. \emph{Done.} \\
 P2 & Madhur Yadav & UrbanSound8K baseline and fold sweep. \emph{Exit:} published
 accuracy reproduced within 2 points. \emph{Done.} \\
 P3 & Madhur Yadav & SONYC-UST training, all arms. \emph{Exit:} metric records with
-mean $\pm$ sd and paired tests. \\
+mean $\pm$ sd and paired tests. \emph{Done} --- and extended to ESC-50, US8K-Poly
+and a pretrained-transformer reference. \\
 P4 & Madhur Yadav & Size sweep and attention ablation on SONYC. \emph{Exit:}
-frontier plotted over four configurations. \\
+frontier plotted over four configurations. \emph{Done}, and superseded by the
+depth-matched control, which the attention ablation alone cannot substitute for. \\
 P5 & Madhur Yadav & Latency and memory on the fixed-clock target. \emph{Exit:}
-drift ratio within tolerance for every measurement. \\
-P6 & All & Demonstration interface, result analysis, manuscript. \emph{Exit:}
+drift ratio within tolerance for every measurement. \emph{Not done:} no
+fixed-clock target was available, so cost is reported as parameters and MACs. \\
+P6 & Madhur Yadav & Demonstration interface, result analysis, manuscript. \emph{Exit:}
 draft complete for a Scopus-indexed audio venue. \\
 \bottomrule
 \end{tabular}
@@ -739,6 +758,141 @@ The third is target-hardware availability, mitigated because any fixed-clock
 Linux host with a pinned governor satisfies the measurement protocol.
 
 %=======================================================================
+\section{Addendum: Final Results}\label{sec:addendum}
+%=======================================================================
+\noindent\emph{Written December 2026, after the study was completed. This
+section records what the finished work found and marks which claims in the
+preceding sections it confirmed, refined or overturned. Where this section and
+an earlier one disagree, this section is correct.}
+
+\subsection{What changed in the design}
+Two things were added that this report did not contain.
+
+\paragraph{A fourth arm: the depth-matched control.} The report compares a CNN,
+the hybrid and \texttt{hybrid\_noattn}, an ablation that deletes the Transformer
+encoder outright. That ablation removes attention \emph{and} four layers of
+feed-forward capacity at once, so any gap it opens is unattributable. A fourth
+arm, \texttt{hybrid\_ffn}, was therefore added: it keeps the encoder stack and
+its parameter count exactly and replaces only the attention sublayer with the
+identity. Attention and depth can then be separated by subtraction, which no
+pair of the three original arms permits. \texttt{hybrid\_noattn} is retained
+precisely to show how much the confounded comparison overstates attention.
+
+\paragraph{Four benchmarks, not one.} SONYC-UST was obtained after all, and
+ESC-50 and a frozen pretrained-transformer reference were added. This turned out
+to matter more than any architectural choice, for the reason given below.
+
+\subsection{Results}
+Table~\ref{tab:addendum} gives the four arms on each benchmark.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Final results. UrbanSound8K and ESC-50 are macro-F1 over the official
+folds; US8K-Poly is macro-AUPRC over three seeds; SONYC-UST is micro-AUPRC on
+the verified evaluation split (single run).}
+\label{tab:addendum}
+\begin{tabular}{lcccc}
+\toprule
+& \textbf{US8K} & \textbf{ESC-50} & \textbf{US8K-Poly} & \textbf{SONYC} \\
+& \textbf{(10 folds)} & \textbf{(5 folds)} & \textbf{(3 seeds)} & \textbf{(1 run)} \\
+\midrule
+\texttt{cnn}            & $0.7725 \pm 0.0528$ & $0.6152 \pm 0.0357$ & $0.8223 \pm 0.0046$ & $0.7383$ \\
+\texttt{hybrid}         & $0.7820 \pm 0.0481$ & $0.6598 \pm 0.0221$ & $0.8477 \pm 0.0107$ & $0.7460$ \\
+\texttt{hybrid\_ffn}    & $0.7727 \pm 0.0489$ & $0.5896 \pm 0.0565$ & $0.8123 \pm 0.0027$ & $0.7269$ \\
+\texttt{hybrid\_noattn} & $0.7688 \pm 0.0383$ & $0.5721 \pm 0.0473$ & $0.7270 \pm 0.0089$ & $0.7181$ \\
+\midrule
+Fold or seed spread     & 15.4 & 8.4 & 0.67 & --- \\
+Architectural spread    & 1.3  & 8.8 & 12.07 & 2.8 \\
+Comparison resolves?    & no   & yes & yes   & single run \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The central finding is about benchmarks, not architectures.} On
+UrbanSound8K the four arms are statistically inseparable: fold difficulty spans
+15.4 macro-F1 points against a 1.3-point architectural spread, every one of the
+six pairwise tests returns non-significance at $p = 0.162$ to $0.987$, and the
+number of folds required for 80\% power runs from 34 to more than 263{,}000
+against the ten the benchmark provides. On ESC-50 the \emph{same four arms, the
+same front-end and the same protocol} give a fold spread of 8.4 against an
+architectural spread of 8.8 --- the inequality reverses --- and the comparison
+separates at $p = 0.007$ to $0.019$, with the hybrid ahead on every individual
+fold. Nothing methodological differed between those two runs. What differed was
+the benchmark, and with it whether the question was answerable at all. A field
+that draws architectural conclusions one benchmark at a time can therefore
+obtain opposite answers without anyone making a mistake.
+
+\paragraph{Attention is real but smaller than the ablation suggests.} On
+US8K-Poly the hybrid leads \texttt{hybrid\_noattn} by 12.07 macro-AUPRC points.
+The depth-matched control splits that: \textbf{8.53 points belong to encoder
+depth and feed-forward capacity, and 3.54 to self-attention itself}, against a
+pooled seed standard deviation of 0.67. An ablation that removes both therefore
+overstates attention by a factor of about 3.4. This is the measurement the three
+arms in this report could not have produced.
+
+\paragraph{The real-audio ordering is different again.} On SONYC-UST the
+depth-matched arm falls \emph{below} the plain CNN (0.7269 against 0.7383) while
+the hybrid sits above it (0.7460), so the hybrid's advantage on real sensor audio
+is not a capacity effect. The synthetic benchmark and the real one disagree about
+the mechanism, which is a result in itself and an argument against reporting
+either alone.
+
+\paragraph{A pretrained transformer beats every from-scratch arm.} A frozen
+AudioSet-pretrained AST with a linear probe --- 0.01\,M trainable parameters ---
+reaches $0.8266 \pm 0.0480$ macro-F1 on UrbanSound8K folds 1--5, ahead of every
+arm trained here by 4.52 to 6.10 points at $p = 0.002$ to $0.014$. It costs
+103.35 GMACs against the hybrid's 6.62, roughly fifteenfold. Its gain correlates
+with fold difficulty ($r = +0.957$) and inversely with the hybrid's per-class F1
+($r = -0.716$): it rescues \emph{air\_conditioner} by 18.4 points and
+\emph{engine\_idling} by 10.9, but \emph{loses} on \emph{drilling} by 4.5 and
+\emph{car\_horn} by 4.0. Pretraining does not reduce fold variance; its standard
+deviation, 0.048, sits inside the 0.038--0.064 range of the from-scratch arms.
+
+\subsection{Corrections to this report}
+\begin{itemize}
+  \item \textbf{Confirmed.} Finding 1 holds and strengthened on the full
+        protocol: the 15-fold pilot's 15.3-point fold spread against 1.3 points
+        between arms became 15.4 against 1.3 over all ten folds, and all six
+        pairs of four arms are non-significant.
+  \item \textbf{Confirmed.} Finding 2 holds. The full learning-rate sweep gives
+        optimum spreads of 2.3 points for the CNN, 7.1 for the hybrid, 3.3 for
+        the depth-matched control and 7.3 for the ablation. The pilot's
+        single-fold 8.3-point figure was an anecdote; the sweep puts the hybrid
+        at 7.1. More importantly the arms peak at opposite ends of the range ---
+        the hybrid at $10^{-4}$, degrading monotonically from there, the ablation
+        at $10^{-3}$, the CNN and the depth-matched control at
+        $3 \times 10^{-3}$ --- so no single shared learning rate is neutral, and
+        any comparison run at one is confounded.
+  \item \textbf{Overturned.} The survey's claim that ESC-50 is saturated and can
+        no longer separate architectures is wrong, at least at this scale. It
+        separated the four arms where UrbanSound8K could not.
+  \item \textbf{Overturned.} SONYC-UST audio is obtainable. The download
+        completed shard by shard and the full 13{,}538 / 538 / 664 split was
+        trained. US8K-Poly stands on its own merits as a controlled polyphonic
+        benchmark, not as a substitute.
+  \item \textbf{Withdrawn.} No real-time factor is reported, and no fixed-clock
+        target was obtained; re-profiling on the development laptop returned
+        $4002 \pm 5481$\,ms at a drift ratio of 0.4, which the detector rejects.
+        The cost axis is parameters and MACs. The final paper prints a latency
+        column for completeness only, captioned so that it cannot be used to
+        order configurations whose MAC counts are within a factor of two. The 10-second MAC
+        counts in Table~\ref{tab:cost} stand; the final study reports 4-second
+        counts, where the CNN is 4.69\,M / 8.96 GMACs, the hybrid and the
+        depth-matched control 3.39 / 6.62, the ablation 1.28 / 6.53 and the
+        frozen AST 86.19 / 103.35.
+  \item \textbf{Methodological note.} The exact two-sided Wilcoxon signed-rank
+        test cannot return significance at $n \le 5$: its smallest attainable
+        $p$ is $2/2^n$, so 0.0625 at $n = 5$. Every ESC-50 and AST comparison in
+        this addendum sits at that floor by construction, and the paired
+        $t$-test is the operative statistic there. The Wilcoxon column of
+        Table~\ref{tab:paired} should be read with the same caveat.
+\end{itemize}
+
+\noindent The full account, with per-class analysis, confusion matrices,
+polyphony breakdowns and the complete statistical tables, is in
+\texttt{report/manuscript.pdf}.
+
+%=======================================================================
 \section{Conclusion}
 %=======================================================================
 The assigned title proposes a CNN--Transformer hybrid for urban sound
@@ -753,7 +907,10 @@ inference budget --- while retaining UrbanSound8K as a sanity benchmark. The
 architecture, training protocol, evaluation protocol and measurement methodology
 are specified; the implementation is written, tested and profiled; and the
 parameter and MAC budgets of all seven configurations are established. What
-remains for Review 2 is the SONYC measurement itself.
+remained for Review 2 was the SONYC measurement itself; it was completed, along
+with three further datasets and a depth-matched control that this report did not
+yet contain. Section~\ref{sec:addendum} reports the outcome, including the
+respects in which it contradicts the reasoning above.
 
 %=======================================================================
 \clearpage

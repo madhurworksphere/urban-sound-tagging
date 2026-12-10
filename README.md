@@ -1,36 +1,141 @@
 # Multi-Class Urban Sound Event Classification for Noise Monitoring Using CNN–Transformer Hybrids
 
 **BCSE316L — Design of Smart Cities** · Slot G2+TG2 · AY 2026–27
-Team: Madhur Yadav
+Madhur Yadav
 
-Reference implementation and Review-1 report for a multi-label urban noise
-tagger that is evaluated on **quality and deployment cost together**, rather than
-on accuracy alone.
+Reference implementation and manuscript for a study of CNN–Transformer hybrids
+on urban sound event classification, evaluated across four datasets with a
+depth-matched control and a deterministic cost axis.
+
+The deliverable of record is **`report/manuscript.pdf`**.
 
 ---
 
-## What this project is
+## The finding
 
 The assigned catalogue entry proposes a CNN–Transformer hybrid evaluated by
-accuracy on UrbanSound8K/ESC-50 against a plain CNN. The catalogue's own
-reviewer note flags this as *Tier C — reframe first*, because those benchmarks
-are saturated: the spread between a well-trained 2017 CNN and a 2023 transformer
-is smaller than the spread caused by augmentation choices, so the comparison
-cannot produce an interpretable result.
+accuracy on UrbanSound8K/ESC-50 against a plain CNN. Run as specified, that
+comparison does not return an interpretable answer — but not because the
+architectures are equivalent. **Benchmark choice determines whether the
+architecture question is answerable at all.**
 
-We follow that reframe **while keeping the assigned scope intact**:
+The same four arms, the same front-end, the same protocol:
 
-- **Primary task** — multi-label tagging of the 8 coarse SONYC-UST v2 classes
-  (overlapping, imbalanced, recorded by deployed sensors), scored by macro- and
-  micro-AUPRC *against* parameters, MACs and on-device latency.
-- **Sanity benchmark** — the original 10-class UrbanSound8K task under its
-  mandatory 10-fold protocol, to prove the pipeline reproduces published numbers
-  before any new claim is made.
-- **Models** — the three named in the catalogue: VGG-style CNN baseline,
-  CNN–Transformer hybrid, and AST transfer learning as an upper reference.
+| | UrbanSound8K (10 folds) | ESC-50 (5 folds) |
+|---|---:|---:|
+| Fold-difficulty spread | **15.4** pts | **8.4** pts |
+| Architectural spread | 1.3 pts | 8.8 pts |
+| Comparison resolves? | **no** (p = 0.162–0.987) | **yes** (p = 0.007–0.019) |
 
-SDG linkage: **SDG 11** (Target 11.6, per-capita urban environmental impact) and
-**SDG 3** (Target 3.9, illness from pollution).
+On UrbanSound8K the benchmark's own variance is about twelve times the effect
+being measured, and between 34 and more than 263,000 folds would be needed for
+80% power against the ten it provides. On ESC-50 the inequality reverses and the
+hybrid leads on every individual fold. Nothing methodological differed between
+those two runs. A field that draws architectural conclusions one benchmark at a
+time can obtain opposite answers with no one making a mistake.
+
+Two further results follow from the design:
+
+- **Attention is real, but smaller than an ablation implies.** A depth-matched
+  control (`hybrid_ffn`) keeps the encoder stack and its parameter count and
+  replaces only the attention sublayer with the identity. On the polyphonic
+  benchmark it splits the hybrid's 12.07-point lead over the naive ablation into
+  **+8.53 for depth** and **+3.54 for attention** (pooled seed s.d. 0.67). An
+  ablation that removes both overstates attention by about 3.4×.
+- **Real sensor audio orders the arms differently.** On SONYC-UST the
+  depth-matched arm falls *below* the plain CNN while the full hybrid sits above
+  it, so the hybrid's advantage there is not a capacity effect. The synthetic and
+  real benchmarks disagree about the mechanism — which is itself the argument
+  against reporting either alone.
+
+SDG linkage: **SDG 11** (Target 11.6) and **SDG 3** (Target 3.9).
+
+---
+
+## Results
+
+Macro-F1 over official folds (UrbanSound8K, ESC-50), macro-AUPRC over 3 seeds
+(US8K-Poly), micro-AUPRC on the verified evaluation split (SONYC-UST, 1 run).
+
+| Arm | US8K (10) | ESC-50 (5) | US8K-Poly (3) | SONYC (1) |
+|---|---:|---:|---:|---:|
+| `cnn` | 0.7725 ± 0.0528 | 0.6152 ± 0.0357 | 0.8223 ± 0.0046 | 0.7383 |
+| `hybrid` | **0.7820** ± 0.0481 | **0.6598** ± 0.0221 | **0.8477** ± 0.0107 | **0.7460** |
+| `hybrid_ffn` (depth-matched) | 0.7727 ± 0.0489 | 0.5896 ± 0.0565 | 0.8123 ± 0.0027 | 0.7269 |
+| `hybrid_noattn` (ablation) | 0.7688 ± 0.0383 | 0.5721 ± 0.0473 | 0.7270 ± 0.0089 | 0.7181 |
+
+A frozen AudioSet-pretrained AST with a linear probe — 0.01 M trainable
+parameters — reaches **0.8266 ± 0.0480** macro-F1 on UrbanSound8K folds 1–5,
+ahead of every arm trained here by 4.52–6.10 points (p = 0.002–0.014) at roughly
+fifteen times the MACs. Its gain correlates with fold difficulty (r = +0.957)
+and inversely with the hybrid's per-class F1 (r = −0.716): it rescues
+`air_conditioner` (+18.4) and `engine_idling` (+10.9) but *loses* on `drilling`
+(−4.5) and `car_horn` (−4.0). Pretraining does not reduce fold variance.
+
+AST is compared on folds 1–5 only. Those folds are harder than 6–10, so pitting
+an n=5 result against 10-fold means would inflate its margin by about a point.
+
+### Two statistical caveats that must travel with these numbers
+
+1. **The exact Wilcoxon test cannot return significance at n ≤ 5.** Its smallest
+   attainable two-sided p is 2/2ⁿ — 0.0625 at n=5, 0.125 at n=4. Every ESC-50 and
+   AST comparison sits at that floor by construction; the paired *t*-test is the
+   operative statistic there.
+2. **No learning rate is neutral across arms.** Optimum spreads are 2.3 points
+   for `cnn`, 7.1 for `hybrid`, 3.3 for `hybrid_ffn`, 7.3 for `hybrid_noattn`,
+   and the arms peak at opposite ends of the range — `hybrid` at 1e-4, degrading
+   monotonically, `hybrid_noattn` at 1e-3, `cnn` and `hybrid_ffn` at 3e-3.
+
+### Cost
+
+Parameters and MACs, at 4 s. **These — not wall-clock latency — are the cost
+axis.** The development laptop's clock collapses under sustained load: session
+means for the same models differ by up to 6×, within-session s.d. reaches 23% of
+the mean, and one re-profiling run returned 4002 ± 5481 ms at a drift ratio of
+0.4, which the profiler's detector rejects. The manuscript tabulates measured
+latency for completeness with an explicit warning that it must not be used to
+order configurations whose MACs are within a factor of two; the frozen AST failed
+the stability check outright and its latency is omitted. **No real-time factor is
+claimed anywhere**, and the "RTF 5.13" figure that circulated in earlier notes is
+withdrawn.
+
+| Arm | Params (M) | GMACs / 4 s clip |
+|---|---:|---:|
+| `cnn` | 4.69 | 8.96 |
+| `hybrid` | 3.39 | 6.62 |
+| `hybrid_ffn` | 3.39 | 6.62 |
+| `hybrid_noattn` | 1.28 | 6.53 |
+| `ast_frozen` | 86.19 | 103.35 |
+
+---
+
+## Datasets
+
+| Dataset | Task | Where |
+|---|---|---|
+| UrbanSound8K | 10-class single-label, 10 official folds | Zenodo record 1203745 → `data/UrbanSound8K` |
+| ESC-50 | 50-class single-label, 5 official folds | `karolpiczak/ESC-50` → `data/ESC-50` |
+| SONYC-UST v2.3 | 8 coarse multi-label, real sensor audio | Zenodo record 3966543 → `data/sonyc-ust` |
+| US8K-Poly | 10-class multi-label, controlled polyphony | generated locally → `data/us8k-poly` |
+
+```bash
+python scripts/download_data.py --dataset us8k  --yes
+python scripts/download_data.py --dataset esc50 --yes
+python scripts/download_data.py --dataset sonyc --parts annotations taxonomy --yes
+python scripts/download_data.py --dataset sonyc --parts audio-0 ... audio-18 --yes
+python scripts/make_polyphonic.py --out data/us8k-poly
+```
+
+Official folds are **never** reshuffled — clips cut from the same source
+recording share a fold, and a random split leaks near-duplicates into the test
+set. US8K-Poly partitions its source clips by UrbanSound8K fold *before* mixing,
+so no source recording is heard in more than one split; generation is seeded, so
+the benchmark is reproducible bit-for-bit.
+
+The SONYC audio download is slow — the Zenodo host throttles to around
+0.04 MB/s, and the full 13.7 GB took repeated resumed sessions across 19 shards.
+`download_data.py` records a completion marker per shard so a resumed run does
+not re-fetch what is already unpacked.
 
 ---
 
@@ -38,32 +143,45 @@ SDG linkage: **SDG 11** (Target 11.6, per-capita urban environmental impact) and
 
 ```
 configs/            experiment configs; base.yaml holds the shared recipe
-  base.yaml           shared front-end / optimiser / augmentation settings
-  us8k_{cnn,hybrid}.yaml
-  sonyc_{cnn,hybrid}.yaml
-  smoke.yaml          synthetic-data end-to-end check
 src/
   features.py         log-mel front-end, SpecAugment, mixup
-  datasets/           UrbanSound8K, SONYC-UST, synthetic
-  models/             CNN baseline, CNN–Transformer hybrid, AST arm, registry
+  datasets/           urbansound8k, esc50, sonyc, polyphonic, synthetic
+  models/             cnn_baseline, cnn_transformer, ast_transfer, registry
   engine.py           shared train / eval loops
   metrics.py          single-label and multi-label metrics
+  analysis.py         per-class, polyphony and correlation breakdowns
   profile_model.py    params, MACs, latency (with clock-drift detection)
   plots.py            report figures
   train.py            training entry point
   evaluate.py         checkpoint evaluation
+  inference.py        single-clip prediction
 scripts/
-  smoke_test.py       9-check end-to-end verification, no downloads needed
-  download_data.py    fetch UrbanSound8K / SONYC-UST from Zenodo
+  smoke_test.py       end-to-end verification, no downloads needed
+  download_data.py    fetch UrbanSound8K / ESC-50 / SONYC-UST
+  make_polyphonic.py  generate US8K-Poly from UrbanSound8K sources
   dataset_stats.py    dataset description numbers from the real annotations
-  run_experiments.py  the full grid (10 folds / 3 seeds)
-  make_report_tables.py  results/*.json -> LaTeX tables + trade-off figure
+  run_queue.py        serialised run queue, --skip-existing on by default
+  lr_sweep.py         learning-rate sensitivity sweep
+  significance.py     paired tests, CIs, effect sizes, post-hoc power
+  make_report_tables.py  results/*.json -> LaTeX tables + figures
   check_tex.py        report structure + citation + recency audit
+  ast_folds.sh        one AST fold per process, 3 attempts each
+  ast_supervisor.sh   stall watchdog over ast_folds.sh
 report/
-  main.tex            the Review-1 report
-  references.bib      36 peer-reviewed entries (15 marked seminal/exempt)
-  VERIFY.md           pre-submission checklist — read this
+  manuscript.tex      the paper — the deliverable of record
+  review1.tex         Review-1 report (+ review1_landscape.tex); shares
+                      review1_body.tex, which carries a final-results addendum
+  datasets.tex        dataset description document
+  main.tex            superseded early draft of the Review-1 report
+  da1_slides.tex, review1_slides.tex   presentation decks
+  references.bib      peer-reviewed entries
+  VERIFY.md           pre-submission checklist
+RESUME.md             current project state, canonical numbers, gotchas
 ```
+
+Model arms live in `src/models/registry.py`: `cnn_small`, `cnn`, `hybrid_tiny`,
+`hybrid_small`, `hybrid`, `hybrid_large`, `hybrid_noattn`, `hybrid_ffn`, `ast`,
+`ast_frozen`.
 
 ---
 
@@ -71,131 +189,87 @@ report/
 
 ```bash
 pip install -r requirements.txt
-```
-
-Verify the whole pipeline without downloading anything:
-
-```bash
 python scripts/smoke_test.py
 ```
 
-Expected: `9/9 checks passed`.
-
-## Datasets
-
-| Dataset | Task | Where |
-|---|---|---|
-| UrbanSound8K | 10-class single-label, 10 official folds | request form at urbansounddataset.weebly.com → `data/UrbanSound8K` |
-| SONYC-UST v2.3 | 8 coarse / 23 fine multi-label | Zenodo record 3966543 → `data/sonyc-ust` |
-
-The UrbanSound8K folds are **never** reshuffled — clips cut from the same source
-recording share a fold, and a random split leaks near-duplicates into the test
-set.
+Verified on an RTX 3050 6 GB with `torch 2.14.0+cu130`: roughly 0.7 min per
+UrbanSound8K epoch at batch 64 with AMP, about 3.0 GB peak VRAM. Keep
+`num_workers` at 2 — the commit limit is tight, and 6 workers killed a run.
 
 ## Running
 
 ```bash
-# single run
-python -m src.train --config configs/sonyc_hybrid.yaml
+# single run (note the flag is --test-fold, not --fold)
 python -m src.train --config configs/us8k_hybrid.yaml --test-fold 1
+python -m src.train --config configs/sonyc_hybrid.yaml
 
-# the full grid
-python scripts/run_experiments.py --suite us8k  --models cnn hybrid
-python scripts/run_experiments.py --suite sonyc --models cnn hybrid hybrid_small hybrid_tiny --seeds 1 2 3
+# queued grids
+python scripts/run_queue.py --config configs/us8k_gpu.yaml \
+    --models cnn hybrid hybrid_ffn hybrid_noattn \
+    --folds 1 2 3 4 5 6 7 8 9 10 --epochs 30 --out results_5fold
+python scripts/run_queue.py --config configs/poly_gpu.yaml \
+    --models cnn hybrid hybrid_ffn hybrid_noattn --epochs 30 --out results_poly
+python scripts/lr_sweep.py
 
-# cost profile
-python -m src.profile_model --clip-seconds 10 --runs 100
+# cost profile and statistics
+python -m src.profile_model --clip-seconds 4 --runs 100
+python scripts/significance.py --results results_5fold
 
-# evaluation + figures, then the LaTeX tables
-python -m src.evaluate --checkpoint results/<run>/best.pt --plots
+# evaluation, figures, LaTeX tables
+python -m src.evaluate --checkpoint results_5fold/<run>/best.pt --plots
 python scripts/make_report_tables.py
 ```
 
-`make_report_tables.py` writes `report/tables/*.tex` and
-`report/figures/accuracy_vs_cost.pdf` straight from the run JSONs — the report
-never contains a hand-typed result.
+`run_queue.py --skip-existing` is on by default, so completed runs are skipped
+and only unfinished ones re-run. It keeps each child's stderr in
+`<out>/<run>.stderr`; earlier it discarded stderr, and four AST folds failed
+with nothing but `exit 1` to go on.
+
+### Running the AST arm
+
+Set both of these, or `transformers` tries to fetch a CUDA kernel from the
+Hugging Face Hub at first use and dies with
+`Kernel repository 'kernels-community/activation' could not verify publisher
+trust status`:
+
+```bash
+export DISABLE_KERNEL_MAPPING=1
+export HF_HUB_OFFLINE=1
+bash scripts/ast_folds.sh
+```
+
+`DISABLE_KERNEL_MAPPING=1` restores the module's original PyTorch forward — the
+reference implementation — so numerics are unaffected. This is the right fix;
+`trust_remote_code=True` would download and execute code the library itself
+cannot verify.
+
+`make_report_tables.py` writes `report/tables/*.tex` and the figures straight
+from the run JSONs — no result in the report is hand-typed.
 
 ## Building the report
 
 ```bash
-python scripts/check_tex.py     # environments, braces, citations, recency floors
-cd report && pdflatex main && bibtex main && pdflatex main && pdflatex main
+python scripts/check_tex.py
+cd report && pdflatex manuscript && bibtex manuscript && pdflatex manuscript && pdflatex manuscript
 ```
 
-Or upload `report/` to Overleaf. `plainnat` is used, so no extra `.bst` file is
-needed.
+Or upload `report/` to Overleaf. `plainnat` is used, so no extra `.bst` is needed.
+`manuscript.pdf` is 23 pages and compiles with no errors and no undefined
+references; one pre-existing 1.48 pt overfull hbox remains.
 
 ---
 
-## Real dataset statistics (measured from the official annotations)
+## Status
 
-SONYC-UST v2.3, coarse taxonomy, computed by `scripts/dataset_stats.py`:
+All planned training is complete: 98 metric-bearing runs across four datasets,
+plus 8 early single-fold exploratory runs in `results/`. Nothing is queued.
+See `RESUME.md` for canonical numbers and the environment gotchas.
 
-| | Train | Validate | Test |
-|---|---:|---:|---:|
-| Clips | 13,538 | 538 | 664 |
-| Mean tags per clip | 0.86 | 1.52 | 1.94 |
-| Clips with no tag | 3,876 | 12 | 38 |
-| Clips with 1 tag | 7,880 | 299 | 199 |
-| Clips with >= 2 tags | 1,782 | 227 | 427 |
-| Class imbalance ratio | 17.2x | 47.5x | 38.5x |
+Not done, and stated as such in the manuscript:
 
-Two consequences for the study design, both discovered from the real data:
-
-1. **The evaluation splits are genuinely polyphonic** — 42% of validate and
-   **64%** of test clips carry two or more simultaneous tags. This is the regime
-   in which the hybrid's long-range modelling is supposed to help, and it is
-   absent from UrbanSound8K entirely.
-2. **Rare classes are too rare to tune on.** `dog` has **6** positives in
-   validate and `powered-saw` has **11** in test. Per-class threshold tuning and
-   per-class AP for those classes will be extremely noisy; they must be reported
-   with their support counts, and macro-averages must not be quoted without
-   them.
-
-Train labels come from ~3.06 annotators per clip. Aggregating by mean (soft
-targets, what we use) versus max changes the positive count per class by roughly
-2x, so the aggregation rule is a reportable design decision, not a detail.
-
-## Verified so far
-
-Everything below was actually run on this machine, not estimated:
-
-- `scripts/smoke_test.py` — **9/9 checks** (front-end shapes, all seven model
-  configurations, backward pass with mixup, attention pooling normalisation,
-  metrics, validation-to-test threshold discipline, fp32 front-end under AMP,
-  cost profiling). The AMP guard was mutation-tested: removing the fix makes it
-  fail, so it is not vacuous.
-- GPU path verified on an RTX 3050 6 GB with `torch 2.14.0+cu130`: ~0.7 min per
-  UrbanSound8K epoch at batch 64 with AMP, ~3.0 GB peak VRAM.
-- SONYC-UST annotation parsing validated against the real `annotations.csv`:
-  all 8 coarse and 29 fine `*_presence` columns detected, none unmatched.
-- End-to-end training on synthetic audio produced checkpoints, a metrics record
-  and a cost profile without intervention.
-- Parameter and MAC budgets for all six configurations, with the MAC counter
-  cross-checked against a hand calculation of the convolutional stack:
-
-  | Config | Params (M) | GMACs / 10 s clip |
-  |---|---:|---:|
-  | `cnn_small` | 0.29 | 4.10 |
-  | `cnn` | 4.69 | 22.38 |
-  | `hybrid_tiny` | 0.37 | 3.55 |
-  | `hybrid_small` | 0.72 | 4.15 |
-  | `hybrid` | 3.39 | 16.58 |
-  | `hybrid_large` | 8.45 | 17.15 |
-| `hybrid_noattn` (ablation) | 1.28 | — |
-
-- `scripts/check_tex.py` — 36 references, all cited, 21/21 non-exempt entries
-  from 2021 or later (100%, floor is 70%), 36/25 minimum count.
-
-## Not yet done
-
-- **No accuracy results yet.** Downloads are in progress; no model has been
-  trained on real audio, so no quality number exists.
-- **No trustworthy latency.** The development laptop's clock collapses ~8x under
-  sustained single-thread load (stable ~88 ms for ~20 iterations, then ~760 ms).
-  The profiler detects this and marks such runs untrustworthy; latency must be
-  re-measured on a fixed-clock target. See `report/VERIFY.md`.
-- **Citations need DOI confirmation** before the presentation — see
-  `report/VERIFY.md`, section 1. This is blocking.
-- **The LaTeX report has compile errors** and is parked until the project is
-  built. It will be rewritten from measured findings rather than patched.
+- **No trustworthy latency.** No fixed-clock target was obtained, so the cost
+  axis is parameters and MACs; the latency column in the manuscript carries a
+  caveat that it cannot order similar-MAC configurations.
+- **SONYC-UST is a single run per arm**, not a seed sweep, so its 2.8-point
+  spread carries no variance estimate.
+- **US8K-Poly polyphony breakdowns are single-seed**, and captioned as such.
