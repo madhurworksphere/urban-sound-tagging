@@ -428,12 +428,10 @@ also deletes its projection matrices ($4d_{\text{model}}^{2}$ parameters per
 layer), the feed-forward width is widened from 512 to 1024 to compensate. The
 resulting model has 3.387\,M parameters against 3.389\,M for the full hybrid, a
 difference of 0.06\%, so capacity is held constant and any difference in
-quality is attributable to self-attention itself. This control is implemented
-and parameter-verified in the released code; its empirical result is not
-reported here, because the GPU used for all experiments in this study became
-unavailable before the control could be trained. Running it is the single most
-informative next experiment, and it is the one that would settle the mechanism
-question raised in Section~5.
+quality is attributable to self-attention itself. This control was trained on
+every dataset alongside the other three arms, under the identical recipe, and
+it is what permits the decomposition reported in
+Section~\ref{sec:poly}.
 
 \begin{figure}[htbp]
 \centering
@@ -489,7 +487,8 @@ from $10^{-3}$ to $3\times10^{-4}$ moved the hybrid by 8.3 macro-F1 points on
 a single fold, which exceeds the entire architectural effect measured in this
 study. Comparing architectures at a single shared learning rate would
 therefore have been confounded. The selected values were $3\times10^{-4}$ for
-the baseline and the hybrid and $10^{-3}$ for the ablated arm.
+the baseline, the hybrid and the depth-matched control, and $10^{-3}$ for the
+ablated arm.
 
 Four configurations were compared, summarised in Table~\ref{tab:configs}.
 Multiply--accumulate counts were obtained by instrumenting every convolution,
@@ -835,8 +834,8 @@ rationale for hybrid architectures predicts.
 \caption{Macro-AUPRC on US8K-Poly by the exact number of simultaneous events.
 The four subsets form a disjoint partition of the evaluation set; an earlier
 cumulative binning (``two or more'', ``three or more'') was not a partition and
-is not used. Seed 42 only; the three-seed means are in Table~
-ef{tab:polyseeds}. $\Delta$ is the hybrid
+is not used. Seed 42 only; the three-seed means are in
+\ref{tab:polyseeds}. $\Delta$ is the hybrid
 minus the baseline in percentage points.}
 \label{tab:poly}
 \begin{tabular}{@{}lrrrr@{}}
@@ -1267,14 +1266,14 @@ embedded device to verify the real-time constraint on deployment hardware.
 %=======================================================================
 \section*{Declarations}
 %=======================================================================
-\noindent\textbf{Acknowledgements.} The authors thank the School of Computer
+\noindent\textbf{Acknowledgements.} The author thanks the School of Computer
 Science and Engineering, Vellore Institute of Technology, for providing
 computing facilities.
 
 \noindent\textbf{Funding.} This research received no specific grant from any
 funding agency in the public, commercial or not-for-profit sectors.
 
-\noindent\textbf{Conflict of interest.} The authors declare no conflict of
+\noindent\textbf{Conflict of interest.} The author declares no conflict of
 interest.
 
 \noindent\textbf{Declaration of generative AI use.} The author used a
@@ -1292,12 +1291,11 @@ behind every number reported here are deposited at
 reproducible from the generator and a fixed seed rather than redistributed as
 audio, since its source clips are governed by the UrbanSound8K licence.
 
-\noindent\textbf{Author contributions.} Conceptualisation, First Author and
-Third Author; methodology, First Author; software, First Author and Second
-Author; validation, Second Author; formal analysis, First Author;
-investigation, Second Author; writing --- original draft, First Author;
-writing --- review and editing, all authors; supervision, Third Author. All
-authors have read and agreed to the published version of the manuscript.
+\noindent\textbf{Author contributions.} Madhur Yadav is the sole author and is
+responsible for conceptualisation, methodology, software, validation, formal
+analysis, investigation, data curation, visualisation and writing --- both the
+original draft and the review and editing. The author has read and agreed to
+the submitted version of the manuscript.
 
 %=======================================================================
 \begin{thebibliography}{99}
