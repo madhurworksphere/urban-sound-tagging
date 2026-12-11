@@ -405,7 +405,7 @@ The frequency axis is then collapsed by concatenating its mean and maximum and
 projected linearly to the model dimension. Sinusoidal positional encodings are
 added --- chosen over a learned table so that a model trained on four-second
 clips transfers to ten-second clips without relearning positions --- and $N$
-pre-norm Transformer encoder layers [33] are applied. A learnable single-query
+pre-norm Transformer encoder layers [31] are applied. A learnable single-query
 attention operator pools over time, yielding both the clip embedding and an
 interpretable per-frame weight, and a linear layer produces the class logits.
 
@@ -555,7 +555,7 @@ The hybrid attained the highest mean, with a macro-F1 of
 0.773 $\pm$ 0.049 for the depth-matched control and 0.769 $\pm$ 0.038 for the
 ablated arm. The convolutional baseline reached a mean accuracy of 0.759. The
 reference work reports 0.73 without augmentation and 0.79 with it [5]; because
-the present pipeline applies SpecAugment [31] and mixup [32], the augmented
+the present pipeline applies SpecAugment [32] and mixup [33], the augmented
 figure is the correct comparator, and our baseline sits approximately three
 points below it. Two differences account for the shortfall, and neither affects
 the comparison between architectures. First, the augmentation families differ:
@@ -1447,6 +1447,10 @@ Sound event detection: A tutorial. \textit{IEEE Signal Processing Magazine},
 An interpretable deep learning model for automatic sound classification.
 \textit{Electronics}, 10(7): 850. https://doi.org/10.3390/electronics10070850
 
+\bibitem{} Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L.,
+Gomez, A.N., Kaiser, L., Polosukhin, I. (2017). Attention is all you need. In
+\textit{Advances in Neural Information Processing Systems}, 30: 5998-6008.
+
 \bibitem{} Park, D.S., Chan, W., Zhang, Y., Chiu, C.C., Zoph, B., Cubuk, E.D.,
 Le, Q.V. (2019). SpecAugment: A simple data augmentation method for automatic
 speech recognition. In \textit{Proceedings of Interspeech}, Graz, Austria,
@@ -1455,10 +1459,6 @@ pp. 2613-2617. https://doi.org/10.21437/Interspeech.2019-2680
 \bibitem{} Zhang, H., Cisse, M., Dauphin, Y.N., Lopez-Paz, D. (2018). mixup:
 Beyond empirical risk minimization. In \textit{Proceedings of the
 International Conference on Learning Representations}, Vancouver, Canada.
-
-\bibitem{} Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L.,
-Gomez, A.N., Kaiser, L., Polosukhin, I. (2017). Attention is all you need. In
-\textit{Advances in Neural Information Processing Systems}, 30: 5998-6008.
 
 \end{thebibliography}
 
