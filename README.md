@@ -53,7 +53,9 @@ Two further results follow from the design:
   replaces only the attention sublayer with the identity. On the polyphonic
   benchmark it splits the hybrid's 12.07-point lead over the naive ablation into
   **+8.53 for depth** and **+3.54 for attention** (pooled seed s.d. 0.67). An
-  ablation that removes both overstates attention by about 3.4×.
+  ablation that removes both overstates attention by about 3.4×. Retraining the
+  ablated arm at its own rate (1e-3) moves it only +0.56 points (0.7326), so the
+  split becomes +7.97 / +3.54 and the overstatement 3.3×.
 - **Real sensor audio orders the arms differently.** On SONYC-UST the
   depth-matched arm falls *below* the plain CNN while the full hybrid sits above
   it, so the hybrid's advantage there is not a capacity effect. The synthetic and
@@ -295,10 +297,10 @@ Not done, and stated as such in the manuscript:
   now has three seeds per fold; there the five-fold partition, not the number
   of runs, is the binding constraint.
 - **Learning rate was tuned per architecture on UrbanSound8K only.** ESC-50
-  now runs every arm at its selected rate. US8K-Poly and SONYC-UST ran every
-  arm at 3e-4, which handicaps the ablated arm (selected 1e-3; it cost 6.2 pts
-  on ESC-50) and may inflate the depth term of the decomposition (reruns
-  queued).
+  now runs every arm at its selected rate. On US8K-Poly the ablated arm at
+  1e-3 gains only +0.56 macro-AUPRC (within seed noise), so the decomposition
+  stands. SONYC-UST ran every arm at 3e-4 (ablated-arm rerun queued); on
+  ESC-50 the shared rate cost that arm 6.2 pts.
 - **US8K-Poly is unevenly converged at 30 epochs.** The hybrid had plateaued
   while the other three arms were still rising, which favours the hybrid.
 - **No pretrained CNN probe.** The AST probe is compared against from-scratch

@@ -135,7 +135,9 @@ Three things are easy to get wrong when quoting this work:
    roughly a point.
 3. **Attention is +3.54, not +12.07.** The 12.07-point gap over the naive
    ablation includes +8.53 from encoder depth. Quoting the ablation gap as the
-   attention effect overstates it by about 3.4×.
+   attention effect overstates it by about 3.4×. With the ablated arm at its
+   own rate (1e-3, 0.7326) depth is +7.97 and the factor 3.3×; attention is
+   unchanged.
 4. **ESC-50 is not significant after correction.** Three seeds per fold,
    every arm at its selected rate (ablated arm 1e-3): uncorrected paired *t*
    on per-fold seed means gives p = 0.006–0.025; the Nadeau–Bengio corrected

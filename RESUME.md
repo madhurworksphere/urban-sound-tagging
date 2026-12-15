@@ -42,8 +42,9 @@ fold-dependence correction plus Holm (`scripts/fold_corrected_tests.py`).
   0.7270 +- 0.0089. The depth-matched control decomposes the 12.07-point total
   into **+8.53 depth** and **+3.54 attention**; an ablation that removes both
   therefore overstates attention by about 3.4x. Pooled seed s.d. 0.67.
-  Two biases: the ablated arm ran at 3e-4 not its selected 1e-3 (depth term may
-  be ~2 pts high; attention term unaffected), and at 30 epochs the hybrid had
+  Ablated arm at its own 1e-3 (`results_poly_lr`, 3 seeds): 0.7326 +- 0.0158,
+  +0.56 (per seed +1.53 / -0.84 / +0.98), so depth +7.97, attention +3.54,
+  overstatement 3.3x; in both manuscripts (Table 8 row). Remaining bias: at 30 epochs the hybrid had
   plateaued (-0.15 pts over the last 5 epochs) while cnn +1.28, noattn +0.79,
   ffn +0.49 were still rising.
 - **SONYC-UST v2.3, 13,538 / 538 / 664.** hybrid micro-AUPRC 0.7460, macro
