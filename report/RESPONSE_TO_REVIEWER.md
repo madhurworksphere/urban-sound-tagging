@@ -42,7 +42,8 @@ sweep.
 
 Agreed. The Introduction now says that saturation refers to *pretrained*
 models (above 95% accuracy with AudioSet pretraining), and states that the
-from-scratch models here (0.600–0.673 accuracy) are far from that ceiling.
+from-scratch models here (0.593–0.666 mean accuracy over three seeds per
+fold) are far from that ceiling.
 §4.2 now treats this as a threat to validity in a passage beginning "A
 qualification applies…": the comparison may resolve on ESC-50 precisely
 because no arm approaches the ceiling.
@@ -73,7 +74,12 @@ within reach of resolution". On UrbanSound8K the corrected test gives
 p = 0.336–0.991 across all six pairs, so the null finding there is unchanged.
 The calculation is in `scripts/fold_corrected_tests.py`.
 
-*[pending: three-seed ESC-50 result, see comment 5]*
+With three seeds per fold (comment 5), the same family gives corrected
+p = 0.098, 0.031 and 0.014, and Holm-adjusted p = 0.098, 0.061 and 0.043. The
+difference between the hybrid and the attention-ablated arm is now the only
+one that survives. §4.2 reports it with two qualifications: Holm-adjusted
+over all six pairs it is 0.086, and it is the comparison most exposed to the
+shared learning rate (comment 6).
 
 ### 4. Post-hoc power
 
@@ -93,7 +99,32 @@ all ten UrbanSound8K folds, giving three seeds per fold with the original seed
 component, and the arms are compared on per-fold seed means with the same
 corrected test (`scripts/seed_fold_analysis.py`).
 
-*[pending: ESC-50 result]*
+**ESC-50 (complete: 60 runs, 15 per arm).** Table 6 and Figure 3 now report
+three-seed results.
+
+- The hybrid ranks first in all fifteen fold–seed runs, not only on every
+  fold.
+- The fold accounts for 83–94% of each arm's variance. The within-fold seed
+  standard deviation is 1.2–1.8 macro-F1 points, against a between-fold
+  standard deviation of 3.1–4.9 points.
+- Paired tests on per-fold seed means (k = 5, n_test/n_train = 1/3):
+
+| ESC-50, hybrid vs | Δ, 3 seeds | Uncorrected p | Corrected p | Holm | Δ, seed 42 | Holm, seed 42 |
+|---|---|---|---|---|---|---|
+| CNN baseline | +4.19 | 0.025 | 0.098 | 0.098 | +4.46 | 0.112 |
+| Depth-matched | +5.70 | 0.006 | 0.031 | 0.061 | +7.02 | 0.112 |
+| Attention ablated | +8.85 | 0.002 | 0.014 | 0.043 | +8.77 | 0.100 |
+
+The extra seeds sharpened two comparisons and weakened the third: the margin
+over the baseline fell from 4.46 to 4.19 points while its fold-to-fold
+variability grew. One methodological point: the seeds change initialisation
+and data order but not the fold partition, so the three runs of a fold are
+repeated measurements of one split, not additional folds. We therefore test
+on per-fold seed means at k = 5 rather than treating fifteen runs as fifteen
+folds, which would understate the variance. Seeds thus remove the seed
+component of each fold's difference but not the limit set by five folds: the
+smallest difference the design detects at 80% power is still 6.5–8.0 points
+(`results_esc50_seeds/seed_fold_esc50.json`).
 *[pending: UrbanSound8K result]*
 
 ### 6. Undertrained runs

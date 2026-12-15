@@ -136,10 +136,13 @@ Three things are easy to get wrong when quoting this work:
 3. **Attention is +3.54, not +12.07.** The 12.07-point gap over the naive
    ablation includes +8.53 from encoder depth. Quoting the ablation gap as the
    attention effect overstates it by about 3.4×.
-4. **ESC-50 is not significant after correction.** Uncorrected paired *t*
-   gives p = 0.007–0.019, but the Nadeau–Bengio corrected test with Holm gives
-   0.100–0.112. Quote it as a consistent ordering (hybrid first on all five
-   folds) that three seeds per fold could confirm, never as "significant".
+4. **ESC-50 is mostly not significant after correction.** With three seeds
+   per fold, uncorrected paired *t* on per-fold seed means gives
+   p = 0.002–0.025; the Nadeau–Bengio corrected test with Holm gives 0.098
+   (baseline), 0.061 (depth-matched) and 0.043 (ablated arm; 0.086 over all six
+   pairs). Quote a consistent ordering (hybrid first in all fifteen fold–seed
+   runs) with one comparison surviving correction, never "the hybrid is
+   significantly better on ESC-50".
    The AST probe advantage does survive correction (Holm p = 0.017–0.047).
 5. **Do not quote post-hoc n₈₀.** It was replaced by a sensitivity analysis
    (MDE at 80% power, and the d_z floor that repetition cannot cross: 0.99 on

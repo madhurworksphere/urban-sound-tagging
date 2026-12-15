@@ -21,13 +21,16 @@ fold-dependence correction plus Holm (`scripts/fold_corrected_tests.py`).
   (corrected 0.336-0.991, Holm 1.00). Sensitivity: corrected MDE 3.5-5.1 pts;
   observed d_z <= 0.48 is below the 0.99 floor, so power can never exceed 27%
   however many repeats are run. (The old post-hoc n_80 figures are retired.)
-- **ESC-50, 5 folds.** hybrid 0.6598 +- 0.0221, cnn 0.6152 +- 0.0357,
-  hybrid_ffn 0.5896 +- 0.0565, hybrid_noattn 0.5721 +- 0.0473. Fold spread
-  **8.4** is *below* the architectural spread **8.8**, and the hybrid leads on
-  every single fold. Uncorrected t-test p = 0.007-0.019; corrected 0.033-0.079;
-  corrected + Holm 0.100-0.112, so **not significant**. d_z 1.71-2.33 is above
-  the 1.62 floor: 3 seeds/fold would give ~82% (vs cnn) to 93% (vs ablated)
-  power if the fold-level effects hold.
+- **ESC-50, 5 folds x 3 seeds (42, 1, 2).** hybrid 0.6520 +- 0.0332,
+  cnn 0.6101 +- 0.0322, hybrid_ffn 0.5950 +- 0.0505, hybrid_noattn
+  0.5635 +- 0.0475 (+- = s.d. across folds of per-fold seed means). Fold spread
+  **8.3** is *below* the architectural spread **8.8**, and the hybrid leads in
+  all 15 fold-seed runs. Folds carry 83-94% of each arm's variance; seed s.d.
+  1.2-1.8 pts. Tests on per-fold seed means (k = 5): uncorrected p =
+  0.002-0.025; corrected 0.014-0.098; corrected + Holm (hybrid vs each)
+  0.098 (cnn), 0.061 (ffn), **0.043 (ablated)**; 0.086 for ablated over all six
+  pairs. Seed 42 alone gave Holm 0.100-0.112. Seeds cannot add folds: MDE at 80%
+  power stays 6.5-8.0 pts. `scripts/seed_fold_analysis.py esc50`.
 - **US8K-Poly, 3 seeds, macro-AUPRC.** hybrid 0.8477 +- 0.0107,
   cnn 0.8223 +- 0.0046, hybrid_ffn 0.8123 +- 0.0027, hybrid_noattn
   0.7270 +- 0.0089. The depth-matched control decomposes the 12.07-point total
@@ -149,7 +152,8 @@ consecutive python-free minutes via `tasklist` instead.
   front-end statement corrected (the probe was fed the shared 22.05 kHz
   front-end, not its native 16 kHz input). Queued on the GPU
   (`jobs/revision_queue.txt`, run by `scripts/job_queue.py`, log in
-  `revision_queue.log`): seeds 1 and 2 on every fold of ESC-50 and US8K;
+  `revision_queue.log`): seeds 1 and 2 on every fold of ESC-50 (done
+  15 Dec, written into both manuscripts) and US8K;
   the ablated arm at its own rate (1e-3) on ESC-50, US8K-Poly and SONYC; a
   60-epoch budget on ESC-50, US8K-Poly, US8K fold 1 and SONYC; frozen CNN14
   and native-input AST probes on US8K folds 1-5; the AST fine-tune with native

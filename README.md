@@ -21,23 +21,24 @@ architecture question is answerable at all.**
 
 The same four arms, the same front-end, the same protocol:
 
-| | UrbanSound8K (10 folds) | ESC-50 (5 folds) |
+| | UrbanSound8K (10 folds) | ESC-50 (5 folds × 3 seeds) |
 |---|---:|---:|
-| Fold-difficulty spread | **15.4** pts | **8.4** pts |
+| Fold-difficulty spread | **15.4** pts | **8.3** pts |
 | Architectural spread | 1.3 pts | 8.8 pts |
-| Significant, uncorrected paired *t* | no (p = 0.162–0.987) | yes (p = 0.007–0.019) |
-| Significant, fold-corrected + Holm | no (p = 1.00) | **no** (p = 0.10–0.11) |
-| Resolvable by adding seeds? | **no** — power capped at 27% | **yes** — 3 seeds/fold ≈ 82–93% power |
+| Significant, uncorrected paired *t* | no (p = 0.162–0.987) | yes (p = 0.002–0.025) |
+| Significant, fold-corrected + Holm | no (p = 1.00) | vs ablated arm only (p = 0.043; others 0.061, 0.098) |
+| Hybrid first in | — | all 15 fold–seed runs |
 
 On UrbanSound8K the benchmark's own variance is about twelve times the effect
 being measured. Once the test accounts for the training data that
 cross-validation folds share (Nadeau–Bengio corrected resampled *t*-test), no
 number of repeated runs could lift power above 27%: every observed effect
 (d_z ≤ 0.48) sits below the floor of 0.99 that repetition cannot cross. On
-ESC-50 the inequality reverses and the hybrid leads on every individual fold,
-but at five folds that lead is significant only before correction. Its effect
-sizes (d_z 1.71–2.33) sit above ESC-50's floor of 1.62, so three seeds per fold
-would be expected to confirm it. A field that draws architectural conclusions
+ESC-50 the inequality reverses: with three seeds per fold the hybrid leads in
+all fifteen fold–seed runs, but after correction it separates only from the
+attention-ablated arm (Holm p = 0.043). Seeds average out the seed noise
+(1.2–1.8 pts) but add no folds, so differences below 6.5–8.0 points stay out
+of reach at five folds. A field that draws architectural conclusions
 one benchmark at a time, with the uncorrected tests that are standard practice,
 can obtain opposite answers to the same question.
 
@@ -61,15 +62,17 @@ SDG linkage: **SDG 11** (Target 11.6) and **SDG 3** (Target 3.9).
 
 ## Results
 
-Macro-F1 over official folds (UrbanSound8K, ESC-50), macro-AUPRC over 3 seeds
-(US8K-Poly), micro-AUPRC on the verified evaluation split (SONYC-UST, 1 run).
+Macro-F1 over official folds (UrbanSound8K; ESC-50 with 3 seeds per fold),
+macro-AUPRC over 3 seeds (US8K-Poly), micro-AUPRC on the verified evaluation
+split (SONYC-UST, 1 run). ESC-50 ± is the s.d. across folds of the per-fold
+seed means.
 
-| Arm | US8K (10) | ESC-50 (5) | US8K-Poly (3) | SONYC (1) |
+| Arm | US8K (10) | ESC-50 (5×3) | US8K-Poly (3) | SONYC (1) |
 |---|---:|---:|---:|---:|
-| `cnn` | 0.7725 ± 0.0528 | 0.6152 ± 0.0357 | 0.8223 ± 0.0046 | 0.7383 |
-| `hybrid` | **0.7820** ± 0.0481 | **0.6598** ± 0.0221 | **0.8477** ± 0.0107 | **0.7460** |
-| `hybrid_ffn` (depth-matched) | 0.7727 ± 0.0489 | 0.5896 ± 0.0565 | 0.8123 ± 0.0027 | 0.7269 |
-| `hybrid_noattn` (ablation) | 0.7688 ± 0.0383 | 0.5721 ± 0.0473 | 0.7270 ± 0.0089 | 0.7181 |
+| `cnn` | 0.7725 ± 0.0528 | 0.6101 ± 0.0322 | 0.8223 ± 0.0046 | 0.7383 |
+| `hybrid` | **0.7820** ± 0.0481 | **0.6520** ± 0.0332 | **0.8477** ± 0.0107 | **0.7460** |
+| `hybrid_ffn` (depth-matched) | 0.7727 ± 0.0489 | 0.5950 ± 0.0505 | 0.8123 ± 0.0027 | 0.7269 |
+| `hybrid_noattn` (ablation) | 0.7688 ± 0.0383 | 0.5635 ± 0.0475 | 0.7270 ± 0.0089 | 0.7181 |
 
 A frozen AudioSet-pretrained AST with a linear probe — 0.01 M trainable
 parameters — reaches **0.8266 ± 0.0480** macro-F1 on UrbanSound8K folds 1–5,
@@ -283,8 +286,9 @@ Not done, and stated as such in the manuscript:
 - **SONYC-UST is a single run per arm**, not a seed sweep, so its 2.8-point
   spread carries no variance estimate.
 - **US8K-Poly polyphony breakdowns are single-seed**, and captioned as such.
-- **One seed per fold on UrbanSound8K and ESC-50.** On ESC-50 this is the
-  binding constraint: three seeds per fold are what the corrected test needs.
+- **One seed per fold on UrbanSound8K** (three seeds per fold queued). ESC-50
+  now has three seeds per fold; there the five-fold partition, not the number
+  of runs, is the binding constraint.
 - **Learning rate was tuned per architecture on UrbanSound8K only.** ESC-50,
   US8K-Poly and SONYC-UST ran every arm at 3e-4, which handicaps the ablated arm
   (selected 1e-3) and may inflate the depth term of the decomposition by ~2 pts.

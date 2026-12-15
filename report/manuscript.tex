@@ -76,12 +76,12 @@ UrbanSound8K no pairwise difference reached significance over ten folds
 baseline, $p = 0.290$) because fold difficulty spanned 15.4 points against a
 1.3-point architectural spread; once the test is corrected for the training
 data that cross-validation folds share, no number of repeated runs could give
-these comparisons more than 27\% power. On ESC-50 the fold spread of 8.4
-points fell below the 8.8-point architectural spread, the hybrid ranked first
-on every fold, and its effect sizes lie above the level that repetition can
-resolve; at five folds, however, the ordering is significant only before
-correction ($p = 0.007$--$0.019$; corrected and Holm-adjusted
-$p = 0.10$--$0.11$). The depth-matched control attributes $+3.5$
+these comparisons more than 27\% power. On ESC-50 the fold spread of 8.3
+points fell below the 8.8-point architectural spread and, with three seeds
+per fold, the hybrid ranked first in all fifteen runs; after correction for
+fold dependence and Holm adjustment it separated from the attention-ablated
+arm ($+8.8$ points, $p = 0.043$) but not from the baseline or the
+depth-matched control ($p = 0.098$ and 0.061). The depth-matched control attributes $+3.5$
 macro-AUPRC points to attention and $+8.5$ to encoder depth on polyphonic
 audio, where seed variation is 0.7 points, and the hybrid advantage
 replicates on real sensor audio ($+1.9$ macro-AUPRC over the baseline) with
@@ -175,8 +175,9 @@ every quality figure.
         comparison cannot be resolved on UrbanSound8K, where fold variance
         exceeds the architectural effect by roughly twelvefold and no number
         of repeated runs would suffice under a test that respects fold
-        dependence, yet is consistently ordered and within reach of
-        resolution on ESC-50, where it does not. Reporting a single saturated
+        dependence, yet is consistently ordered on ESC-50, where it does
+        not: the hybrid ranks first in all fifteen fold--seed runs and
+        separates from the ablated arm after correction. Reporting a single saturated
         benchmark with uncorrected tests is therefore capable of supporting
         either conclusion.
   \item A decomposition of the hybrid's gain using the depth-matched control,
@@ -318,9 +319,9 @@ Chen et al.\ (2024) [27] & Self-supervised transformer & AudioSet, ESC-50,
 Speech Commands & Point estimates & Parameters, pre-training time \\
 \midrule
 This work & CNN, hybrid and two controls; frozen pretrained probe &
-UrbanSound8K (10 folds), ESC-50 (5 folds), US8K-Poly, SONYC-UST & One seed
-per fold, three on US8K-Poly; paired tests corrected for fold dependence,
-Holm & Parameters, MACs \\
+UrbanSound8K (10 folds), ESC-50 (5 folds), US8K-Poly, SONYC-UST & Three
+seeds per fold on ESC-50, three on US8K-Poly; paired tests corrected for fold
+dependence, Holm & Parameters, MACs \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -543,8 +544,8 @@ schedule, weight decay $10^{-2}$, batch size 64 on UrbanSound8K, 32 on
 ESC-50 and US8K-Poly and 24 on SONYC-UST, and mixed-precision training. Augmentation comprised SpecAugment
 with two frequency masks of up to 24 bands and two time masks of up to 48
 frames, together with mixup at $\alpha = 0.3$ applied in the spectrogram
-domain. The random seed was fixed at 42 for every run reported outside the
-three-seed polyphonic experiment.
+domain. Every arm was trained with seeds 1, 2 and 42 on every ESC-50 fold
+and on US8K-Poly; elsewhere the seed was 42.
 
 Crucially, the learning rate was selected \emph{per architecture} on the
 validation split alone, never on test. In a 50-epoch pilot on UrbanSound8K
@@ -604,7 +605,12 @@ $(n_{\mathrm{test}}/n_{\mathrm{train}})\,\sigma^{2}$, that no number of
 repeated runs removes, the analysis also yields the smallest standardised
 effect that repeated cross-validation could ever resolve at 80\% power,
 $d_z = 2.80\,(n_{\mathrm{test}}/n_{\mathrm{train}})^{1/2}$: 0.99 on
-UrbanSound8K and 1.62 on ESC-50.
+UrbanSound8K and 1.62 on ESC-50. Where a fold was trained with several seeds,
+the seeds change initialisation and data order but not the partition, so the
+runs of one fold are repeated measurements of one split rather than further
+folds. Arms are then compared on per-fold seed means at $k$ equal to the
+number of folds, and each arm's variance is divided into between-fold and
+within-fold (seed) components by one-way random-effects analysis of variance.
 
 \begin{table}[htbp]
 \centering\small
@@ -760,72 +766,88 @@ mean, and all four series covary with the fold.}
 \subsection{ESC-50: a consistent ordering within reach of resolution}
 \label{sec:esc50}
 The identical four architectures, the identical recipe and the identical
-statistical procedure were then applied to all five folds of ESC-50. The
-outcome reverses. The hybrid reached 0.660 $\pm$ 0.022 macro-F1 against
-0.615 $\pm$ 0.036 for the baseline, 0.590 $\pm$ 0.057 for the depth-matched
-control and 0.572 $\pm$ 0.047 for the ablated arm, and the hybrid ranked first
-on every one of the five folds. By the uncorrected paired $t$-test its
-differences are significant: $+4.46$ points over the baseline
-($p = 0.012$), $+7.02$ over the depth-matched control ($p = 0.019$) and
-$+8.77$ over the ablated arm ($p = 0.007$). Table~\ref{tab:esc50} reports the
-comparison.
+statistical procedure were then applied to all five folds of ESC-50, with
+three seeds per fold. The outcome reverses. Averaged over fifteen runs, the
+hybrid reached 0.652 $\pm$ 0.033 macro-F1 against 0.610 $\pm$ 0.032 for the
+baseline, 0.595 $\pm$ 0.051 for the depth-matched control and
+0.563 $\pm$ 0.047 for the ablated arm, and it ranked first in every one of
+the fifteen fold--seed runs, not merely on every fold. By the uncorrected
+paired $t$-test on per-fold seed means its differences are significant:
+$+4.19$ points over the baseline ($p = 0.025$), $+5.70$ over the
+depth-matched control ($p = 0.006$) and $+8.85$ over the ablated arm
+($p = 0.002$). Table~\ref{tab:esc50} reports the comparison.
 
 The reason is visible in the variance structure rather than in the
-architectures. On ESC-50 the fold spread is 8.4 points while the architectural
+architectures. On ESC-50 the fold spread is 8.3 points while the architectural
 spread is 8.8 --- the nuisance term is, for once, smaller than the effect ---
 whereas on UrbanSound8K the same two quantities are 15.4 and 1.3. Nothing
 about the models changed between Section~\ref{sec:folds} and this one. What
-changed is the benchmark's capacity to resolve them.
+changed is the benchmark's capacity to resolve them. The three seeds also
+separate the two nuisance terms: the fold accounts for 83--94\% of each arm's
+variance, with a between-fold standard deviation of 3.1 to 4.9 points against
+a within-fold seed standard deviation of 1.2 to 1.8. Seed noise is real but
+secondary; the fold is the unit that limits the comparison.
 
-Three cautions attach to these $p$-values. First, the Wilcoxon signed-rank test
-reads ``not significant'' for every ESC-50 comparison, including those with
-$t$-test $p = 0.007$. This is an artefact of the exact test at small $n$: with
-five paired observations the smallest attainable two-sided $p$ is
-$2/2^{5} = 0.0625$, so the test \emph{cannot} return a significant result at
-$n = 5$ regardless of the data. The same floor applies at $n = 4$
-($p_{\min} = 0.125$). Wilcoxon values are therefore reported throughout for
-completeness but are uninformative wherever $n \le 5$, and the $t$-test is the
-operative statistic there. Second, five paired observations give wide
-intervals, so these results establish an ordering, not a precise effect size.
-Third, and decisively, the uncorrected test ignores the training data that the
-folds share. The corrected resampled $t$-test gives $p = 0.056$, 0.079 and
-0.033 for the three comparisons and, after Holm adjustment, 0.112, 0.112 and
-0.100: none is significant at 0.05.
+Three cautions attach to these $p$-values. First, the Wilcoxon signed-rank
+test reads ``not significant'' for every ESC-50 comparison because, with five
+paired observations, its smallest attainable two-sided $p$ is
+$2/2^{5} = 0.0625$ (Section~3.4); it cannot return a significant result at
+$n = 5$ regardless of the data, and the $t$-test is the operative statistic
+here. Second, five paired observations give wide intervals, so these results
+establish an ordering, not a precise effect size. Third, and decisively, the
+uncorrected test ignores the training data that the folds share. The
+corrected resampled $t$-test gives $p = 0.098$, 0.031 and 0.014 for the three
+comparisons and, after Holm adjustment, 0.098, 0.061 and 0.043: the hybrid
+separates from the ablated arm at 0.05 and from neither of the other two.
+Taken over all six pairs rather than the three comparisons with the hybrid,
+the adjusted value for the ablated arm is 0.086. Seed 42 alone gave corrected
+$p = 0.056$, 0.079 and 0.033 and adjusted 0.112, 0.112 and 0.100, so the
+additional seeds sharpened two comparisons and weakened the third: the margin
+over the baseline fell from 4.46 to 4.19 points while its fold-to-fold
+variability grew.
 
-What ESC-50 establishes is therefore weaker than significance, but different
-in kind from UrbanSound8K. The ordering is consistent on all five folds, and
-the standardised effects ($d_z = 1.71$--$2.33$) lie above the floor of 1.62
-below which repetition cannot help, so on this benchmark the comparison is
-resolvable in principle: if the fold-level effects held, three seeds per fold
-would give 82\% power for the hybrid against the baseline and 93\% against the
-ablated arm. On UrbanSound8K no amount of repetition would.
+What ESC-50 establishes is therefore an ordering with one resolved
+comparison, different in kind from UrbanSound8K. The hybrid is first in every
+run, and its standardised effects on per-fold seed means
+($d_z = 1.57$--$3.02$) lie near or above the floor of 1.62 below which
+repetition cannot help; on UrbanSound8K they lie far below it. Averaging seeds
+removes only the seed component of each fold's difference and adds no
+independent folds, so the smallest difference the five-fold design detects at
+80\% power remains 6.5 to 8.0 points for the three comparisons with the
+hybrid, above the 4.19-point margin over the baseline. The comparison that
+did resolve, against the ablated arm, is also the one most exposed to the
+shared learning rate, which departs from that arm's selected rate
+(Section~\ref{sec:lr}).
 
 A qualification applies to why ESC-50 separates the arms at all. Models
 pretrained on AudioSet exceed 95\% accuracy on it [7], whereas the
-from-scratch models here reach 0.600 to 0.673, far below that ceiling. Part of
+from-scratch models here reach 0.593 to 0.666, far below that ceiling. Part of
 what makes the comparison resolvable is that none of the four arms approaches
 the limit of the benchmark, so resolvability is a property of the pairing of
 benchmark and training regime rather than of the benchmark alone.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Performance on ESC-50 over all five folds, one run per fold at a
-fixed seed. $t$-test $p$ is the uncorrected paired test against the hybrid;
-corrected $p$ is the resampled $t$-test of Nadeau and Bengio, with the
-Holm-adjusted value in parentheses. Fold spread (8.4 points) falls below the
-architectural spread (8.8 points) and the hybrid ranks first on every fold,
-but no corrected comparison reaches 0.05. Wilcoxon $p$ is 0.0625 for every row,
-which is the exact-test floor at $n = 5$ and not a null result.}
+\caption{Performance on ESC-50 over all five folds and three seeds per fold.
+Accuracy and macro-F1 are means of fifteen runs; $\pm$ is the standard
+deviation across folds of the per-fold seed means, and seed s.d.\ is the
+pooled within-fold standard deviation. $t$-test $p$ is the uncorrected paired
+test against the hybrid on per-fold seed means; corrected $p$ is the
+resampled $t$-test of Nadeau and Bengio, with the Holm-adjusted value over the
+three comparisons in parentheses. The hybrid ranks first in all fifteen
+fold--seed runs. Wilcoxon $p$ is 0.0625 for every row, which is the exact-test
+floor at $n = 5$ and not a null result.}
 \label{tab:esc50}
-\begin{tabular}{@{}lccrrr@{}}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccrrr@{}}
 \toprule
-\textbf{Method} & \textbf{Accuracy} & \textbf{Macro-F1} &
+\textbf{Method} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{Seed s.d.} &
 \textbf{$\Delta$ vs hybrid} & \textbf{$t$-test $p$} & \textbf{Corr.\,$p$ (Holm)} \\
 \midrule
-CNN--Transformer  & \textbf{0.673} & \textbf{0.660 $\pm$ 0.022} & --- & --- & --- \\
-CNN baseline      & 0.636 & 0.615 $\pm$ 0.036 & $-4.46$ & 0.012 & 0.056 (0.112) \\
-Depth-matched     & 0.608 & 0.590 $\pm$ 0.057 & $-7.02$ & 0.019 & 0.079 (0.112) \\
-Attention ablated & 0.600 & 0.572 $\pm$ 0.047 & $-8.77$ & 0.007 & 0.033 (0.100) \\
+CNN--Transformer  & \textbf{0.666} & \textbf{0.652 $\pm$ 0.033} & 0.014 & --- & --- & --- \\
+CNN baseline      & 0.630 & 0.610 $\pm$ 0.032 & 0.014 & $-4.19$ & 0.025 & 0.098 (0.098) \\
+Depth-matched     & 0.616 & 0.595 $\pm$ 0.051 & 0.018 & $-5.70$ & 0.006 & 0.031 (0.061) \\
+Attention ablated & 0.593 & 0.563 $\pm$ 0.047 & 0.012 & $-8.85$ & 0.002 & 0.014 (0.043) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -836,25 +858,25 @@ Attention ablated & 0.600 & 0.572 $\pm$ 0.047 & $-8.77$ & 0.007 & 0.033 (0.100) 
 \begin{axis}[
   width=12.5cm, height=6.4cm,
   xlabel={ESC-50 test fold}, ylabel={Macro-F1},
-  xtick={1,2,3,4,5}, ymin=0.48, ymax=0.72,
-  legend pos=south east, legend style={font=\scriptsize,draw=none,
+  xtick={1,2,3,4,5}, ymin=0.48, ymax=0.73,
+  legend pos=north west, legend style={font=\scriptsize,draw=none,
                                        legend columns=2},
   grid=major, grid style={gray!25}, tick label style={font=\small},
   label style={font=\small}]
-\addplot[mark=*,thick]        coordinates {(1,0.5756)(2,0.6542)(3,0.6414)(4,0.6248)(5,0.5802)};
+\addplot[mark=*,thick]        coordinates {(1,0.5857)(2,0.6420)(3,0.6355)(4,0.6195)(5,0.5677)};
 \addlegendentry{CNN baseline}
-\addplot[mark=square*,thick,dashed] coordinates {(1,0.5393)(2,0.6186)(3,0.5521)(4,0.6268)(5,0.5238)};
+\addplot[mark=square*,thick,dashed] coordinates {(1,0.5327)(2,0.6122)(3,0.5379)(4,0.6174)(5,0.5173)};
 \addlegendentry{Attention ablated}
-\addplot[mark=diamond*,thick,dashdotted] coordinates {(1,0.5122)(2,0.6329)(3,0.5728)(4,0.6559)(5,0.5739)};
+\addplot[mark=diamond*,thick,dashdotted] coordinates {(1,0.5367)(2,0.6268)(3,0.5758)(4,0.6647)(5,0.5710)};
 \addlegendentry{Depth-matched}
-\addplot[mark=triangle*,thick,dotted] coordinates {(1,0.6276)(2,0.6637)(3,0.6770)(4,0.6818)(5,0.6489)};
+\addplot[mark=triangle*,thick,dotted] coordinates {(1,0.6140)(2,0.6592)(3,0.6601)(4,0.6992)(5,0.6274)};
 \addlegendentry{CNN--Transformer}
 \end{axis}
 \end{tikzpicture}
-\caption{Macro-F1 by ESC-50 test fold. In contrast to
+\caption{Macro-F1 by ESC-50 test fold, mean of three seeds. In contrast to
 Figure~\ref{fig:folds}, the CNN--Transformer series lies above the other three
-on every fold without exception, which is why the uncorrected paired test separates here
-and not on UrbanSound8K.}
+on every fold, and in each of the fifteen individual runs, which is why the
+uncorrected paired test separates here and not on UrbanSound8K.}
 \label{fig:esc50}
 \end{figure}
 
@@ -1244,10 +1266,10 @@ benchmarks. The same four models, trained under one recipe and compared with
 one statistical procedure, yield a comparison that cannot be resolved on
 UrbanSound8K and is within reach of resolution on ESC-50. On UrbanSound8K the spread in
 fold difficulty is 15.4 macro-F1 points against a 1.3-point architectural
-spread, and no pair separates; on ESC-50 the fold spread is 8.4 points against
-an 8.8-point architectural spread, the hybrid ranks first on every fold, and
-its three comparisons separate at $p < 0.02$ before correction, though not
-after it. Nothing about the models differs between those two results. What
+spread, and no pair separates; on ESC-50 the fold spread is 8.3 points against
+an 8.8-point architectural spread, the hybrid ranks first in all fifteen
+fold--seed runs, and its three comparisons separate at $p < 0.03$ before
+correction, of which one, against the ablated arm, survives it. Nothing about the models differs between those two results. What
 differs is the ratio between the effect of interest and the nuisance variance
 of the benchmark used to measure it. The practical consequence is stronger than
 the familiar observation that a benchmark may be saturated: a field that draws
@@ -1351,12 +1373,13 @@ respects fold dependence [41], [40], tune each architecture independently
 single benchmark cannot be assumed capable of resolving the comparison it is
 used for.
 
-Several limitations qualify these conclusions. Outside US8K-Poly there is one
-seed per cell, so fold variance and seed variance are not separately estimated
-on UrbanSound8K or ESC-50; the three-seed polyphonic results indicate that
-seed variation is small (0.67 points pooled) but this is established on one
-dataset only. On ESC-50 this is the binding constraint, since three seeds per
-fold are what the corrected test would need. Per-architecture learning-rate
+Several limitations qualify these conclusions. On UrbanSound8K there is one
+seed per fold, so fold variance and seed variance are separately estimated
+only on ESC-50, where the fold accounts for 83--94\% of each arm's variance,
+and on US8K-Poly, where seed variation is 0.67 points pooled. Seeds do not add
+folds: on ESC-50 the five-fold partition, not the number of runs, is the
+binding constraint, and differences below 6.5 to 8.0 points remain beyond
+the design's resolution. Per-architecture learning-rate
 selection was performed on UrbanSound8K only; the other three datasets used one
 shared rate, which departs from the ablated arm's selected rate and biases
 every comparison involving that arm, including the depth term of the
@@ -1397,11 +1420,11 @@ six pairwise comparisons was significant ($p = 0.162$--$0.987$; corrected
 $p = 0.336$--$0.991$) because fold difficulty spanned 15.4 macro-F1 points
 against a 1.3-point architectural spread, and under a test that accounts for
 shared training data no number of repeated runs could resolve them. On ESC-50
-the fold spread of 8.4 points fell below the 8.8-point architectural spread
-and the hybrid ranked first on every fold, exceeding the baseline by 4.46
-points and the ablated arm by 8.77; these differences are significant before
-correction ($p = 0.012$ and 0.007) but not after ($p = 0.10$--$0.11$), and
-three seeds per fold would be needed to confirm them. A depth-matched control, which removes
+the fold spread of 8.3 points fell below the 8.8-point architectural spread
+and, over three seeds per fold, the hybrid ranked first in all fifteen runs,
+exceeding the baseline by 4.19 points and the ablated arm by 8.85; after
+correction for fold dependence and Holm adjustment only the latter difference
+is significant ($p = 0.043$; baseline $p = 0.098$). A depth-matched control, which removes
 self-attention at equal capacity, attributed $+3.54$ macro-AUPRC points to
 attention and $+8.53$ to encoder depth on polyphonic audio --- the latter
 possibly overstated by the ablated arm's shared learning rate --- against a pooled
@@ -1421,8 +1444,7 @@ This work contributes a reproducible polyphonic benchmark with controlled
 overlap, a depth-matched control that separates attention from capacity, and
 evidence that architecture comparisons in this field require paired testing,
 independent tuning and more than one benchmark to be interpretable. Future
-work will run three seeds per fold on the single-label benchmarks, which the
-corrected test shows is sufficient on ESC-50; select learning rates per
+work will run three seeds per fold on UrbanSound8K; select learning rates per
 architecture on every dataset and extend the polyphonic budget until every arm
 has converged; add a pretrained convolutional probe beside the pretrained
 transformer; complete the interrupted full fine-tune of the pretrained

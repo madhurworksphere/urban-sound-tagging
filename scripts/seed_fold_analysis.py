@@ -25,10 +25,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ARMS = ['hybrid', 'cnn', 'hybrid_ffn', 'hybrid_noattn']
 DESIGN = {   # result groups, folds, n_test/n_train (see fold_corrected_tests.py)
     'esc50': dict(groups=['results_esc50', 'results_esc50_seeds'], folds=range(1, 6), ratio=0.3333,
-                  extra={'hybrid_noattn@1e-3': ('results_esc50_lr', 'hybrid_noattn')}),
+                  extra={'hybrid_noattn@1e-3': ('results_esc50_lr', 'hybrid_noattn')},
+                  primary='hybrid'),
     'us8k': dict(groups=['results_5fold', 'results_5fold_seeds'], folds=range(1, 11), ratio=0.1251,
-                 extra={}),
+                 extra={}, primary=None),
 }
+# primary family as in fold_corrected_tests.py: ESC-50 tests the hybrid against
+# each other arm (3 tests); UrbanSound8K tests all six pairs. Holm is reported
+# for the primary family and for all six pairs.
 SEEDS = [42, 1, 2]
 NAME = re.compile(r'^(?:us8k|esc50)_(.+?)_seed(\d+)_fold(\d+)$')
 
@@ -128,16 +132,22 @@ def main():
                          folds_positive=int((d3 > 0).sum())))
     fam = [r for r in rows if '@' not in r['pair']]
     for r, h, h1 in zip(fam, holm([r['p_corr'] for r in fam]), holm([r['p_corr_seed42'] for r in fam])):
+        r['holm_all6'] = h; r['holm_all6_seed42'] = h1
+    prim = [r for r in fam if D['primary'] is None or r['pair'].startswith(D['primary'] + ' - ')]
+    for r, h, h1 in zip(prim, holm([r['p_corr'] for r in prim]), holm([r['p_corr_seed42'] for r in prim])):
         r['holm_corr'] = h; r['holm_corr_seed42'] = h1
     print('\nPaired on per-fold seed means (k=%d, n_test/n_train=%.4f); seed 42 alone for comparison' % (k, ratio))
-    print('%-34s %7s %6s %8s %8s %8s %6s %5s | %7s %6s %8s %6s' % (
-        'pair', 'diff', 'sd', 'p_naive', 'p_corr', 'holm_c', 'MDE', '+fold',
-        's42diff', 's42sd', 's42p_c', 's42MDE'))
+    print('holm_c: Holm over the primary family (%s); holm_6: over all six pairs' % (
+        'hybrid vs each other arm' if D['primary'] else 'all six pairs'))
+    print('%-34s %7s %6s %8s %8s %8s %8s %6s %5s | %7s %6s %8s %8s %6s' % (
+        'pair', 'diff', 'sd', 'p_naive', 'p_corr', 'holm_c', 'holm_6', 'MDE', '+fold',
+        's42diff', 's42sd', 's42p_c', 's42holm', 's42MDE'))
+    f4 = lambda r, key: ('%.4f' % r[key]) if key in r else '   -'
     for r in rows:
-        print('%-34s %+7.2f %6.2f %8.4f %8.4f %8s %6.2f %3d/%d | %+7.2f %6.2f %8.4f %6.2f' % (
-            r['pair'], r['diff'], r['sd'], r['p_naive'], r['p_corr'],
-            ('%.4f' % r['holm_corr']) if 'holm_corr' in r else '   -', r['mde'], r['folds_positive'], k,
-            r['diff_seed42'], r['sd_seed42'], r['p_corr_seed42'], r['mde_seed42']))
+        print('%-34s %+7.2f %6.2f %8.4f %8.4f %8s %8s %6.2f %3d/%d | %+7.2f %6.2f %8.4f %8s %6.2f' % (
+            r['pair'], r['diff'], r['sd'], r['p_naive'], r['p_corr'], f4(r, 'holm_corr'), f4(r, 'holm_all6'),
+            r['mde'], r['folds_positive'], k,
+            r['diff_seed42'], r['sd_seed42'], r['p_corr_seed42'], f4(r, 'holm_corr_seed42'), r['mde_seed42']))
     out['pairs'] = rows
 
     print('\nPer-fold seed means:')
