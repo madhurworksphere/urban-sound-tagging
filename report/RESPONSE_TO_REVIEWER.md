@@ -167,8 +167,15 @@ beats the depth-matched control on every fold (+3.03 points, corrected
 p = 0.012; Holm over all six pairs, 0.074). On ESC-50, then, encoder depth
 without attention does not help.
 
-*[pending: the ablated arm at 10⁻³ on US8K-Poly and SONYC-UST, which bears on
-the depth/attention decomposition]*
+**Ablated arm at its own rate, US8K-Poly (complete: 3 seeds).** Here the rate
+mattered little. At 10⁻³ the arm reached 0.733 ± 0.016 macro-AUPRC against
+0.727 ± 0.009 at the shared rate, +0.56 points and not consistent in sign
+across seeds (+1.53, −0.84, +0.98). The decomposition therefore stands: the
+attention term (+3.54) is unaffected, and the depth term becomes +7.97 instead
+of +8.53, so the ablation alone would overstate attention 3.3-fold instead of
+3.4-fold. §4.4 and Table 8 report both rates.
+
+*[pending: the ablated arm at 10⁻³ on SONYC-UST]*
 
 ### 7. "Cost-aware" is not supported by latency
 

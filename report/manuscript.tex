@@ -974,12 +974,15 @@ attention.
 
 Two asymmetries in training qualify these magnitudes. First, all four arms
 were trained on US8K-Poly at $3\times10^{-4}$, the hybrid's selected rate,
-whereas the ablated arm's selected rate on UrbanSound8K was $10^{-3}$, and on
-the pilot fold it lost 1.9 test macro-F1 points at the lower rate. The depth
-term may therefore be overstated by a margin of that order, which would reduce
-the ablation's overstatement of attention from a factor of 3.4 to roughly
-three. The attention term is not affected, because the hybrid and the
-depth-matched control were both trained at their selected rate. Second, the
+whereas the ablated arm's selected rate on UrbanSound8K was $10^{-3}$. Unlike
+ESC-50 (Section~\ref{sec:esc50}), retraining that arm at its own rate with
+the same three seeds changed little: it reached 0.733 $\pm$ 0.016
+macro-AUPRC, 0.56 points higher, a shift within seed noise and not
+consistent in sign across seeds ($+1.53$, $-0.84$ and $+0.98$). At selected
+rates the depth term is therefore 7.97 points rather than 8.53, and the
+ablation's overstatement of attention a factor of 3.3 rather than 3.4. The
+attention term is not affected, because the hybrid and the depth-matched
+control were both trained at their selected rate. Second, the
 30-epoch budget left the arms unequally converged: over the final five epochs
 the hybrid's validation score had flattened ($-0.15$ points), while the
 depth-matched control ($+0.49$), the ablated arm ($+0.79$) and the baseline
@@ -1064,7 +1067,9 @@ the longer polyphonic clips.
 \centering\small
 \caption{US8K-Poly over three seeds (1, 2, 42). Values are mean $\pm$ standard
 deviation across seeds. The depth-matched control separates the contribution of
-encoder depth from that of self-attention; the ablated arm alone cannot.}
+encoder depth from that of self-attention; the ablated arm alone cannot.
+All arms were trained at $3\times10^{-4}$; the italic row is the ablated arm
+retrained at its own selected rate, which moves the depth term to $+7.97$.}
 \label{tab:polyseeds}
 \begin{tabular}{@{}lccc@{}}
 \toprule
@@ -1076,6 +1081,7 @@ CNN--Transformer  & \textbf{0.848 $\pm$ 0.011} & \textbf{0.854 $\pm$ 0.009} &
 CNN baseline      & 0.822 $\pm$ 0.005 & 0.830 $\pm$ 0.005 & 0.717 $\pm$ 0.007 \\
 Depth-matched     & 0.812 $\pm$ 0.003 & 0.818 $\pm$ 0.004 & 0.726 $\pm$ 0.001 \\
 Attention ablated & 0.727 $\pm$ 0.009 & 0.731 $\pm$ 0.012 & 0.655 $\pm$ 0.009 \\
+\emph{Ablated, $10^{-3}$} & 0.733 $\pm$ 0.016 & 0.740 $\pm$ 0.016 & 0.660 $\pm$ 0.011 \\
 \midrule
 \multicolumn{4}{@{}l@{}}{\emph{Decomposition (macro-AUPRC):}
 depth $+8.53$, attention $+3.54$, pooled seed s.d.\ $0.67$} \\
@@ -1324,8 +1330,7 @@ encoder depth and feed-forward capacity and only 3.54 to self-attention. An
 ablation that removes attention and depth together --- the design used in much
 of this literature, and in the first version of this study --- would have
 attributed the whole 12.07 points to attention, overstating its contribution by
-a factor of 3.4, or of roughly three once the ablated arm's shared-rate
-handicap is allowed for. Self-attention is a real contributor, worth roughly five seed
+a factor of 3.4, or 3.3 with the ablated arm at its own rate. Self-attention is a real contributor, worth roughly five seed
 standard deviations, but a minority one. The SONYC-UST result sharpens this:
 there the depth-matched arm falls \emph{below} the plain convolutional
 baseline while the full hybrid sits above it, so on real sensor audio the
@@ -1450,8 +1455,8 @@ rate instead, the ablated arm lost 6.2 points and appeared significantly worse
 ($p = 0.043$), a direct instance of the tuning bias this study warns
 against. A depth-matched control, which removes
 self-attention at equal capacity, attributed $+3.54$ macro-AUPRC points to
-attention and $+8.53$ to encoder depth on polyphonic audio --- the latter
-possibly overstated by the ablated arm's shared learning rate --- against a pooled
+attention and $+8.53$ to encoder depth on polyphonic audio ($+7.97$ with the
+ablated arm at its own learning rate) against a pooled
 seed standard deviation of 0.67 points; an ablation removing both would have
 overstated attention's contribution by a factor of 3.4. The ordering replicated
 on real sensor audio, where the hybrid led the baseline by 1.93 macro-AUPRC
