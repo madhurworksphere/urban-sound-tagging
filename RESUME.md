@@ -31,6 +31,12 @@ fold-dependence correction plus Holm (`scripts/fold_corrected_tests.py`).
   0.098 (cnn), 0.061 (ffn), **0.043 (ablated)**; 0.086 for ablated over all six
   pairs. Seed 42 alone gave Holm 0.100-0.112. Seeds cannot add folds: MDE at 80%
   power stays 6.5-8.0 pts. `scripts/seed_fold_analysis.py esc50`.
+  **Superseded as the headline by the selected-rate family:** hybrid_noattn at
+  its own 1e-3 (`results_esc50_lr`, 15 runs) reaches 0.6253 +- 0.0413, +6.2 pts
+  on every fold. Hybrid vs it +2.67 (corr 0.080); Holm (hybrid vs each)
+  0.160 / 0.092 / 0.160, nothing significant. Hybrid first on every fold, 14 of
+  15 runs. Ablated@1e-3 beats ffn by 3.03 on every fold (corr 0.012, Holm-6
+  0.074). Fold spread 8.8 vs architectural 5.7. Manuscripts report this family.
 - **US8K-Poly, 3 seeds, macro-AUPRC.** hybrid 0.8477 +- 0.0107,
   cnn 0.8223 +- 0.0046, hybrid_ffn 0.8123 +- 0.0027, hybrid_noattn
   0.7270 +- 0.0089. The depth-matched control decomposes the 12.07-point total

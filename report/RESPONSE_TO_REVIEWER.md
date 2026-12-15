@@ -74,12 +74,13 @@ within reach of resolution". On UrbanSound8K the corrected test gives
 p = 0.336–0.991 across all six pairs, so the null finding there is unchanged.
 The calculation is in `scripts/fold_corrected_tests.py`.
 
-With three seeds per fold (comment 5), the same family gives corrected
-p = 0.098, 0.031 and 0.014, and Holm-adjusted p = 0.098, 0.061 and 0.043. The
-difference between the hybrid and the attention-ablated arm is now the only
-one that survives. §4.2 reports it with two qualifications: Holm-adjusted
-over all six pairs it is 0.086, and it is the comparison most exposed to the
-shared learning rate (comment 6).
+The revised §4.2 uses three seeds per fold (comment 5) and trains each arm
+at its own selected learning rate (comment 6). On that basis the same family
+gives corrected p = 0.098, 0.031 and 0.080, and Holm-adjusted p = 0.160, 0.092
+and 0.160. No ESC-50 comparison survives, so the conclusion above stands.
+With every arm at the shared rate, the hybrid–ablated difference did survive
+(Holm-adjusted p = 0.043). Comment 6 explains why that result is a tuning
+artefact rather than an architectural effect.
 
 ### 4. Post-hoc power
 
@@ -100,10 +101,13 @@ component, and the arms are compared on per-fold seed means with the same
 corrected test (`scripts/seed_fold_analysis.py`).
 
 **ESC-50 (complete: 60 runs, 15 per arm).** Table 6 and Figure 3 now report
-three-seed results.
+three-seed results. The table below keeps every arm at the shared rate, as in
+the original submission, so that the effect of the seeds can be read on its
+own; comment 6 gives the comparison at each arm's own rate.
 
-- The hybrid ranks first in all fifteen fold–seed runs, not only on every
-  fold.
+- At the shared rate the hybrid ranks first in all fifteen fold–seed runs,
+  not only on every fold. With the ablated arm at its own rate it ranks first
+  in fourteen of fifteen, and still on every fold.
 - The fold accounts for 83–94% of each arm's variance. The within-fold seed
   standard deviation is 1.2–1.8 macro-F1 points, against a between-fold
   standard deviation of 3.1–4.9 points.
@@ -124,6 +128,7 @@ on per-fold seed means at k = 5 rather than treating fifteen runs as fifteen
 folds, which would understate the variance. Seeds thus remove the seed
 component of each fold's difference but not the limit set by five folds: the
 smallest difference the design detects at 80% power is still 6.5–8.0 points
+at the shared rate and 4.3–7.3 points at the selected rates
 (`results_esc50_seeds/seed_fold_esc50.json`).
 *[pending: UrbanSound8K result]*
 
@@ -138,7 +143,32 @@ ESC-50, US8K-Poly and SONYC-UST. That removes the training asymmetry the
 original text disclosed (`scripts/budget_analysis.py`).
 
 *[pending: 60-epoch results and best epochs]*
-*[pending: ablated arm at 10⁻³]*
+
+**Ablated arm at its own rate, ESC-50 (complete: 15 runs, three seeds per
+fold).** The reviewer's concern was well founded. At 10⁻³ the ablated arm
+reached 0.625 macro-F1, against 0.563 at the shared 3×10⁻⁴. That is 6.2
+points higher, and higher on every fold, a shift larger than the whole
+architectural spread at the selected rates (5.7 points).
+
+| ESC-50, hybrid vs | Δ | Uncorrected p | Corrected p | Holm |
+|---|---|---|---|---|
+| CNN baseline | +4.19 | 0.025 | 0.098 | 0.160 |
+| Depth-matched | +5.70 | 0.006 | 0.031 | 0.092 |
+| Attention ablated, own rate (10⁻³) | +2.67 | 0.019 | 0.080 | 0.160 |
+| *Attention ablated, shared rate (3×10⁻⁴)* | *+8.85* | *0.002* | *0.014* | *0.043* |
+
+At the shared rate, the hybrid's margin over the ablated arm survived
+correction. At the arm's own rate it shrinks to 2.67 points and does not.
+§4.2 and Table 6 now report every arm at its selected rate, with the
+shared-rate row kept for comparison. The abstract and conclusion no longer
+describe any ESC-50 difference as significant, and §4.7 cites this as a
+direct instance of the tuning bias. At its own rate the ablated arm also
+beats the depth-matched control on every fold (+3.03 points, corrected
+p = 0.012; Holm over all six pairs, 0.074). On ESC-50, then, encoder depth
+without attention does not help.
+
+*[pending: the ablated arm at 10⁻³ on US8K-Poly and SONYC-UST, which bears on
+the depth/attention decomposition]*
 
 ### 7. "Cost-aware" is not supported by latency
 
