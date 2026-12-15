@@ -76,3 +76,6 @@ demo/_upload*
 # nohup stderr
 *.err
 *.stderr
+
+# job_queue.py progress files
+jobs/*.state

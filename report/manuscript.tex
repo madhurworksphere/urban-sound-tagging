@@ -35,8 +35,8 @@
 \linespread{1.15}
 
 \title{\vspace{-1.2cm}\bfseries What the Benchmark Can Resolve:\\
-A Multi-Dataset, Cost-Aware Reassessment of\\
-CNN--Transformer Hybrids for Urban Sound Event Classification}
+A Multi-Dataset Reassessment of CNN--Transformer\\
+Hybrids for Urban Sound Event Classification}
 
 \author{%
 Madhur Yadav\textsuperscript{1}, Kalaavathi B\textsuperscript{1*}\\[0.6em]
@@ -57,8 +57,8 @@ attribute noise to its source rather than merely measure its level. Hybrid
 architectures that combine convolutional front-ends with Transformer encoders
 are widely reported to improve urban sound classification, yet these claims
 rest almost exclusively on single-label benchmarks, are seldom accompanied by
-any measure of statistical spread, and almost never report inference cost
-alongside accuracy. This paper reassesses that claim across four datasets
+any measure of statistical spread, and report inference cost
+inconsistently. This paper reassesses that claim across four datasets
 under one recipe. Four architectures --- a convolutional baseline, a
 CNN--Transformer hybrid, the same hybrid with its self-attention encoder
 ablated, and a depth-matched control in which attention alone is removed at
@@ -134,11 +134,11 @@ remain far from that ceiling, a distinction whose consequences
 Section~\ref{sec:esc50} examines. Second, results are commonly reported as
 single point estimates without variance across folds or seeds, and without
 paired significance testing, even though fold difficulty in UrbanSound8K is
-known to vary substantially. Third, inference cost is seldom reported beside
-quality; outside a small efficiency-focused literature [10], [11], parameters,
-multiply--accumulate operations and latency are absent, which leaves a
-practitioner selecting a model for a sensor node unable to use the published
-evidence. A fourth, more specific gap follows from the first three: the
+known to vary substantially. Third, inference cost is reported inconsistently:
+most studies give a parameter count, but multiply--accumulate counts and
+measurements on hardware are largely confined to an efficiency-focused
+literature [10], [11], [14], which leaves a practitioner selecting a model for
+a sensor node unable to compare quality and cost on the published evidence. A fourth, more specific gap follows from the first three: the
 rationale for hybrid architectures is long-range modelling of overlapping
 sources, yet the evaluations supporting it use isolated single-source clips.
 A fifth is methodological rather than empirical. Because conclusions are drawn
@@ -149,8 +149,9 @@ comparison to be run on several benchmarks under one recipe, which is what is
 done here.
 
 This paper reassesses the reported advantage of CNN--Transformer hybrids for
-urban sound classification under a controlled, cost-aware and statistically
-explicit protocol.
+urban sound classification under a controlled and statistically explicit
+protocol that reports parameters and multiply--accumulate operations beside
+every quality figure.
 
 \noindent The principal contributions of this work are as follows.
 \begin{enumerate}[label=(\roman*)]
@@ -201,73 +202,122 @@ Section 6 concludes.
 Two incompatible task definitions coexist. Single-label corpora present one
 foreground event per clip under a fixed fold protocol: UrbanSound8K provides
 8732 clips across ten classes with ten predefined folds [4], and ESC-50
-provides 2000 clips across fifty [14]. Both are convenient and both are now
+provides 2000 clips across fifty [15]. Both are convenient and both are now
 saturated. Multi-label corpora recorded in deployment are considerably more
 representative: SONYC-UST and its successor supply clips captured by city
-sensors with heavy class imbalance and frequent co-occurrence [15], [16].
-Large weakly labelled corpora [17], [18] supply pretraining scale, and
-standardised evaluation suites [19] compare representations across downstream
-tasks. The practical consequence is that conclusions drawn on single-label
+sensors with heavy class imbalance and frequent co-occurrence [16], [17].
+Large weakly labelled corpora [18], [19] supply pretraining scale, and
+standardised evaluation suites [20] compare representations across downstream
+tasks, and the DCASE challenge series supplies shared tasks and metrics for
+detection [21]. The practical consequence is that conclusions drawn on single-label
 corpora do not transfer automatically to the polyphonic condition a deployed
 monitor encounters.
 
 \subsection{Convolutional and attention-based architectures}
 The convolutional baseline for environmental sound is a VGG-style network over
-log-mel spectrograms trained with deformation augmentation [5], scaled in [20]
+log-mel spectrograms trained with deformation augmentation [5], scaled in [22]
 and matured as large pretrained audio neural networks [6]. In weakly labelled
 settings the pooling operator is as consequential as the backbone; learnable
-pooling interpolating between mean and max behaviour is standard [21].
+pooling interpolating between mean and max behaviour is standard [23].
 Attention-based models removed convolution entirely [7] and were subsequently
 made cheaper to train [8] and hierarchically structured [9]; self-supervised
 and masked-autoencoding variants reduced the labelled-data requirement
-[22], [23], [24]. Hybrid designs reintroduce convolutional inductive bias,
-either through frequency-adaptive kernels [25] or by reusing convolutional
-speech front-ends as general audio taggers [26]. Critically, [27] demonstrated
-that a substantial share of the apparent gain from attention architectures is
-attributable to the training recipe rather than to the architecture itself.
+[24], [25], [26], and more recent pre-training schemes have cut its
+computational cost [27], [28]. Ensemble distillation [29] and state-space
+models [30] offer alternatives to attention itself. Hybrid designs
+reintroduce convolutional inductive bias. The Conformer interleaves
+convolution and self-attention for speech recognition [31], and a
+CNN--Transformer was applied to weakly labelled sound event detection [32];
+frequency-adaptive kernels [33] and convolutional speech front-ends reused as
+general audio taggers [34] pursue the same aim. On the single-label
+benchmarks, ImageNet-pretrained convolutional networks remain competitive with
+these designs [35]. Critically, [36] demonstrated that a substantial share of
+the apparent gain from attention architectures is attributable to the training
+recipe rather than to the architecture itself.
 
 \subsection{Efficiency, deployment and evaluation practice}
 A smaller literature treats inference cost as a first-class variable.
-Transformer-to-CNN distillation transfers attention-level performance into
-MobileNet-shaped students while reporting parameter and MAC budgets [10], and
-dynamic convolutions extend that frontier [11]. On evaluation methodology, [28] argues that threshold-free ranking
+Low-cost sensor nodes bound the computation available where audio is captured
+[37], and a compressed raw-audio CNN has been deployed on a microcontroller
+for environmental sound classification [14]. Transformer-to-CNN distillation
+transfers attention-level performance into MobileNet-shaped students while
+reporting parameter and MAC budgets [10], and dynamic convolutions extend that
+frontier [11]. On evaluation metrics, [38] argues that threshold-free ranking
 metrics and threshold-dependent operating-point metrics answer different
 questions and must both be reported, a discipline that much of the urban-sound
 literature does not observe. Interpretability work indicates that
 convolutional decisions on urban audio are driven by short prototypical
-spectral patches [29], which bounds what a purely local model can represent.
+spectral patches [39], which bounds what a purely local model can represent.
+
+Statistical practice for comparing learning algorithms is well developed but
+seldom applied here. Paired $t$-tests on cross-validated or resampled splits
+are anti-conservative because the training sets overlap [40], [41]; a test's
+outcome should also be replicable across random partitions of the data [42];
+comparisons across several datasets need procedures designed for that setting
+[43]; and practical guidance on choosing a test exists in neighbouring fields
+[44]. Variance from data sampling, parameter initialisation and
+hyperparameter choice markedly affects benchmark results [45], and in language
+modelling and metric learning, apparent architectural gains shrank or vanished
+once baselines were tuned with equal care [46], [47] --- a failure to identify
+the sources of empirical gains that has been named among the troubling trends
+of machine-learning scholarship [48].
 
 \subsection{Research gap}
-Table 1 summarises representative studies against the requirements of a
-deployed urban noise monitor. No surveyed work evaluates a hybrid
-CNN--Transformer architecture on a multi-label urban task while reporting both
-statistical spread across folds and inference cost on the same axes, and none
-measures whether the attention mechanism contributes beyond the additional
-depth it introduces. This study addresses that combination.
+Table 1 summarises twelve representative studies against the evidence an
+architectural comparison for a deployed urban noise monitor requires. Eight
+report point estimates only. Of the four that report spread across folds or
+seeds, two test significance --- one with an uncorrected paired $t$-test [5],
+one with bootstrap intervals against published results [14] --- and none
+corrects for the training data that cross-validation folds share. Most report
+a parameter count, but only one measures cost on hardware of the kind a sensor
+node uses [14]. Only one evaluates an explicit CNN--Transformer hybrid [32],
+on a task other than urban sound classification, and none measures whether
+attention contributes beyond the depth it adds. This study addresses that
+combination.
 
 \begin{table}[htbp]
-\centering\small
-\caption{Comparison of related work and the gap addressed by this study.}
+\centering\footnotesize
+\caption{Representative prior studies, assessed against the evidence an
+architectural comparison for a deployed monitor needs. ``Point estimates''
+means results without spread across folds or seeds; s.d.\ is standard
+deviation, CI confidence interval, MACs multiply--accumulate operations.}
 \label{tab:gap}
-\begin{tabular}{@{}R{3.0cm}R{3.2cm}R{3.4cm}R{5.0cm}@{}}
+\begin{tabular}{@{}R{2.7cm}R{2.4cm}R{3.2cm}R{3.0cm}R{2.9cm}@{}}
 \toprule
-\textbf{Study} & \textbf{Approach} & \textbf{Dataset / setting} &
-\textbf{Limitation} \\
+\textbf{Study} & \textbf{Architecture} & \textbf{Evaluation data} &
+\textbf{Spread / significance} & \textbf{Cost reported} \\
 \midrule
-Salamon and Bello (2017) [5] & Log-mel CNN with deformation augmentation &
-UrbanSound8K, 10 folds & No cost reported; single-label; no paired testing \\
-Gong et al.\ (2021) [7] & Convolution-free spectrogram transformer &
-AudioSet, ESC-50 & 87\,M parameters; no latency or memory analysis \\
-Nogueira et al.\ (2022) [12] & Benchmark of transformer families &
-UrbanSound8K, ESC-50 & Saturated task; no fold variance; no cost axis \\
-Schmid et al.\ (2023) [10] & Transformer-to-CNN distillation &
-AudioSet, downstream tasks & Latency inferred from parameter counts, not
-measured; hybrids excluded \\
-This work & Four-arm comparison with a depth-matched attention control, paired
-testing and cost reporting, plus a frozen pretrained probe & UrbanSound8K (10
-folds), ESC-50 (5 folds), US8K-Poly (3 seeds), SONYC-UST v2.3 & Single seed per
-cell outside US8K-Poly; synthetic polyphony; one SONYC split; latency measured
-on an x86 laptop core, not a sensor node \\
+Salamon and Bello (2017) [5] & CNN & UrbanSound8K (10 folds) & Per-fold box
+plots; paired $t$-test, uncorrected & Not reported \\
+Kong et al.\ (2020) [6] & CNN (PANNs) & AudioSet; transfer to ESC-50, DCASE
+and other tasks & Point estimates & Parameters, multiply--adds \\
+Kong et al.\ (2020) [32] & CNN--Transformer & DCASE 2017 Task 4 (AudioSet
+subset) & Point estimates & Parameters \\
+Guzhov et al.\ (2021) [35] & ImageNet-pretrained CNN & ESC-10, ESC-50,
+UrbanSound8K & Point estimates & Not reported \\
+Gong et al.\ (2021) [7] & Transformer & AudioSet, ESC-50, Speech Commands &
+Mean $\pm$ s.d., three seeds & Parameters \\
+Koutini et al.\ (2022) [8] & Transformer & AudioSet; ESC-50, FSD50K, OpenMIC,
+DCASE 2020 & Point estimates & Parameters, training throughput \\
+Chen et al.\ (2022) [9] & Hierarchical transformer & AudioSet, ESC-50, Speech
+Commands, DESED & Mean $\pm$ s.d., three seeds (ESC-50) & Parameters, GPU
+memory, training time \\
+Nogueira et al.\ (2022) [12] & CNNs and transformers & UrbanSound8K, ESC-10,
+ESC-50 & Point estimates & GPU memory, total run time \\
+Schmid et al.\ (2023) [10] & Transformer-to-CNN distillation & AudioSet &
+Point estimates & Parameters, MACs, GPU throughput \\
+Chen et al.\ (2023) [26] & Self-supervised transformer & AudioSet, ESC-50,
+speech tasks & Point estimates & Parameters \\
+Mohaimenuzzaman et al.\ (2023) [14] & Compressed raw-audio CNN & ESC-10,
+ESC-50, UrbanSound8K, AudioEvent & Mean $\pm$ s.d., ten runs; bootstrap CIs
+& Parameters, FLOPs; deployed on a microcontroller \\
+Chen et al.\ (2024) [27] & Self-supervised transformer & AudioSet, ESC-50,
+Speech Commands & Point estimates & Parameters, pre-training time \\
+\midrule
+This work & CNN, hybrid and two controls; frozen pretrained probe &
+UrbanSound8K (10 folds), ESC-50 (5 folds), US8K-Poly, SONYC-UST & One seed
+per fold, three on US8K-Poly; paired tests corrected for fold dependence,
+Holm & Parameters, MACs \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -308,7 +358,10 @@ real-time factor satisfies
 \end{equation}
 since a node that cannot keep pace with its own microphone discards audio. The
 objective is therefore not maximal accuracy but the best attainable quality
-subject to the real-time constraint of Eq.~(3).
+subject to the real-time constraint of Eq.~(3). This study does not measure
+$\tau(\theta)$ on deployment hardware; it reports parameters and
+multiply--accumulate operations, which fix the arithmetic a node must perform
+per clip, as the cost axis.
 
 \subsection{Data and materials}
 Four datasets were used. Two are standard single-label benchmarks, one is the
@@ -325,7 +378,7 @@ evaluation set. All ten folds were used in turn as the test fold, with the
 following fold as validation and the remaining eight for training, giving
 paired samples of $n = 10$ for every architecture.
 
-\textbf{ESC-50} [14] provides 2000 five-second clips across fifty classes in
+\textbf{ESC-50} [15] provides 2000 five-second clips across fifty classes in
 five predefined folds, with forty clips per class. It is included because its
 variance structure differs from UrbanSound8K's in exactly the way that matters
 here: fifty classes at forty clips each yield a more uniform fold difficulty
@@ -350,7 +403,7 @@ regenerating audio. Every architecture was trained three times on this
 benchmark, with seeds 1, 2 and 42, so that the architectural effect can be
 compared against seed variation rather than asserted from a single run.
 
-\textbf{SONYC-UST v2.3} [16] supplies real multi-label audio recorded by
+\textbf{SONYC-UST v2.3} [17] supplies real multi-label audio recorded by
 city acoustic sensors: 13\,538 training clips, 538 validation and 664 test,
 annotated for eight coarse noise classes that frequently co-occur. This corpus
 is the external-validity check on the synthetic polyphonic result, and it is
@@ -413,7 +466,7 @@ The frequency axis is then collapsed by concatenating its mean and maximum and
 projected linearly to the model dimension. Sinusoidal positional encodings are
 added --- chosen over a learned table so that a model trained on four-second
 clips transfers to ten-second clips without relearning positions --- and $N$
-pre-norm Transformer encoder layers [30] are applied. A learnable single-query
+pre-norm Transformer encoder layers [49] are applied. A learnable single-query
 attention operator pools over time, yielding both the clip embedding and an
 interpretable per-frame weight, and a linear layer produces the class logits.
 
@@ -507,10 +560,10 @@ shared rate may cost.
 Four configurations were compared, summarised in Table~\ref{tab:configs}.
 Multiply--accumulate counts were obtained by instrumenting every convolution,
 linear layer and attention matrix multiplication in the forward pass, and were
-cross-checked against a hand calculation of the convolutional stack. Latency
-was measured over 40 inferences at batch size one on a single CPU thread,
-timed from raw PCM so that the log-mel front-end is included in the cost, with
-the clock-stability check described in Section~5 applied to every run.
+cross-checked against a hand calculation of the convolutional stack.
+Latency is not reported: CPU timing on the laptop used here varied by up to a
+factor of six between sessions, too much to order configurations, and no
+embedded device was available.
 
 Single-label performance was measured by accuracy and macro-averaged F1;
 multi-label performance by macro- and micro-averaged area under the
@@ -529,16 +582,16 @@ operative statistic.
 
 Two corrections are applied to every comparison. First, cross-validation
 folds share training data, so fold-level differences are not independent and
-the plain paired $t$-test is anti-conservative. Each comparison is therefore
-also tested with the corrected resampled $t$-test of Nadeau and Bengio [31],
+the plain paired $t$-test is anti-conservative [40]. Each comparison is therefore
+also tested with the corrected resampled $t$-test of Nadeau and Bengio [41],
 which replaces the variance of the mean difference, $\sigma^{2}/k$, with
 $(1/k + n_{\mathrm{test}}/n_{\mathrm{train}})\,\sigma^{2}$. Because one fold
 is held out for validation in every split, $n_{\mathrm{test}}/n_{\mathrm{train}}$
 averages 0.125 on UrbanSound8K and 0.333 on ESC-50. Second, $p$-values are
 adjusted within each family of comparisons by the Holm--Bonferroni procedure
-[32]. Uncorrected values are reported beside them for comparability with
+[50]. Uncorrected values are reported beside them for comparability with
 prior work. In place of a post-hoc power analysis, which is a monotone
-function of the observed $p$-value and adds no information to it [33], a
+function of the observed $p$-value and adds no information to it [51], a
 sensitivity analysis reports the smallest difference each design detects at
 80\% power. Because the corrected variance has a floor,
 $(n_{\mathrm{test}}/n_{\mathrm{train}})\,\sigma^{2}$, that no number of
@@ -551,29 +604,22 @@ UrbanSound8K and 1.62 on ESC-50.
 \centering\small
 \caption{Model configurations compared. Parameters and multiply--accumulate
 operations (MACs) are per four-second clip, deterministic and
-hardware-independent, and are the cost axis used throughout this paper.
-Measured CPU latency is reported for completeness only: repeated profiling of
-these same models on this machine returned session means differing by up to a
-factor of six, and within-session standard deviations reaching 23\% of the
-mean, so latency must not be used to order configurations whose MAC counts are
-within a factor of two of each other. The pretrained probe's latency failed the
-clock-stability check of Section~5 outright and is omitted.}
+hardware-independent, and are the cost axis used throughout this paper.}
 \label{tab:configs}
-\begin{tabular}{@{}lrrrR{3.4cm}@{}}
+\begin{tabular}{@{}lrrR{5.0cm}@{}}
 \toprule
 \textbf{Configuration} & \textbf{Params (M)} & \textbf{GMACs} &
-\textbf{Latency (ms)} & \textbf{Role} \\
+\textbf{Role} \\
 \midrule
-CNN baseline      & 4.69 & 8.96 & $1272 \pm 288$ & Convolutional
-reference; no attention \\
-CNN--Transformer  & 3.39 & 6.62 & $924 \pm 205$ & Proposed hybrid \\
-Attention ablated & \textbf{1.28} & \textbf{6.53} & $1034 \pm 54$ & Encoder
-removed; confounds attention with depth \\
-Depth-matched     & 3.39 & 6.62 & $1070 \pm 64$ & Attention replaced by
-identity at equal capacity \\
+CNN baseline      & 4.69 & 8.96 & Convolutional reference; no attention \\
+CNN--Transformer  & 3.39 & 6.62 & Proposed hybrid \\
+Attention ablated & \textbf{1.28} & \textbf{6.53} & Encoder removed;
+confounds attention with depth \\
+Depth-matched     & 3.39 & 6.62 & Attention replaced by identity at equal
+capacity \\
 \midrule
-AST frozen probe  & 86.19 & 103.35 & not measurable & Pretrained reference;
-0.01\,M trainable \\
+AST frozen probe  & 86.19 & 103.35 & Pretrained reference; 0.01\,M
+trainable \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -590,7 +636,7 @@ The hybrid attained the highest mean, with a macro-F1 of
 0.773 $\pm$ 0.049 for the depth-matched control and 0.769 $\pm$ 0.038 for the
 ablated arm. The convolutional baseline reached a mean accuracy of 0.759. The
 reference work reports 0.73 without augmentation and 0.79 with it [5]; because
-the present pipeline applies SpecAugment [34] and mixup [35], the augmented
+the present pipeline applies SpecAugment [52] and mixup [53], the augmented
 figure is the correct comparator, and our baseline sits approximately three
 points below it. Two differences account for the shortfall, and neither affects
 the comparison between architectures. First, the augmentation families differ:
@@ -1047,7 +1093,8 @@ Attention ablated & 0.718 & 0.577 & 0.500 \\
 \label{sec:ast}
 All of the above compares architectures trained from scratch on at most 8732
 clips. To bound what that constraint costs, an Audio Spectrogram Transformer
-[7] pretrained on AudioSet was evaluated as a frozen feature extractor with a
+[7] pretrained on AudioSet, loaded through the transformers library [54],
+was evaluated as a frozen feature extractor with a
 linear classification head --- 0.01\,M trainable parameters against the
 hybrid's 3.39\,M --- over five folds of UrbanSound8K.
 
@@ -1096,11 +1143,13 @@ Three caveats bound the comparison. The probe is a linear read-out of frozen
 features, not a fine-tuned model, so it understates what the pretrained
 backbone can reach: a full fine-tune of the same backbone on fold 1 reached
 0.868 macro-F1 before the run was lost to a machine failure, and that single
-figure is reported as an upper reference rather than as a result. Conversely
-the probe uses the backbone's own 16\,kHz, 128-band front-end and 4-second
-window rather than the front-end shared by the other four arms, so this is a
-comparison of complete pipelines --- pretrained against from-scratch --- and
-not an isolated ablation of pretraining. Finally, the reference is a
+figure is reported as an upper reference rather than as a result. Conversely,
+the probe was fed the 22.05\,kHz log-mel front-end shared by the other four
+arms, rescaled to the backbone's input range, rather than the 16\,kHz
+filterbank on which the backbone was pretrained; that mismatch is more likely
+to understate the probe than to flatter it. This is therefore a comparison of
+complete pipelines --- pretrained against from-scratch --- and not an isolated
+ablation of pretraining. Finally, the reference is a
 pretrained transformer set against from-scratch models, so it does not show
 whether a pretrained convolutional network would gain as much; a frozen probe
 of a pretrained CNN such as CNN14 [6] would separate the contribution of
@@ -1264,8 +1313,9 @@ than uniformly superior representations and suggests that the two families
 should be combined rather than ranked.
 
 These results partially agree with and partially diverge from prior work. They
-agree with [27], which attributed much of the apparent benefit of attention
-architectures to the training recipe; the present study supplies a direct
+agree with [36], which attributed much of the apparent benefit of attention
+architectures to the training recipe, and with the same finding in language
+modelling and metric learning [46], [47]; the present study supplies a direct
 instance, in which the learning rate alone moved the ablated arm by 7.3 and the
 hybrid by 7.1 macro-F1 points within one 20-epoch sweep, more than five times
 the architectural effect on UrbanSound8K, and in which the architectures prefer opposite ends of the learning-rate
@@ -1289,8 +1339,9 @@ is the strongest option by accuracy but not by cost: at 86.2\,M parameters and
 clip, which is the relevant trade-off for a battery- or bandwidth-constrained
 node and is why the accuracy ranking and the deployment ranking need not
 coincide. Third, researchers reporting architectural comparisons in this field
-should report paired differences with confidence intervals, tune each
-architecture independently, and evaluate on more than one benchmark, since a
+should report paired differences with confidence intervals under a test that
+respects fold dependence [41], [40], tune each architecture independently
+[46], and evaluate on more than one benchmark [43], since a
 single benchmark cannot be assumed capable of resolving the comparison it is
 used for.
 
@@ -1314,27 +1365,23 @@ and unequally across arms, as Section~\ref{sec:poly} details.
 US8K-Poly is synthetic: its mixtures lack the reverberation, sensor frequency
 response and correlated background statistics of a real deployment, which is
 the gap SONYC-UST is included to bridge but cannot close from one split. The
-AST comparison is a frozen linear probe with the backbone's own front-end, so
-it compares complete pipelines rather than isolating pretraining, and the
+AST comparison is a frozen linear probe fed the shared front-end rather than
+the backbone's native input, so it compares complete pipelines rather than isolating pretraining, and the
 single interrupted fine-tune at 0.868 macro-F1 is an upper reference and not a
-result. Finally, inference latency on this hardware proved too unstable to
-rank the four from-scratch arms: repeated profiling of the same models returned
-means differing by a factor of six between sessions, and within a single
-session the standard deviation reached 23\% of the mean. Parameter counts and
-multiply--accumulate operations are deterministic and are reported as the cost
-axis instead; the latency figures in Table~\ref{tab:configs} are retained as
-indicative and should not be used to order configurations whose MAC counts are
-within a factor of two of each other. The AST comparison is the exception,
-since its 15-fold MAC difference is far outside that margin. No measurement was
-made on an ARM sensor node, so the real-time criterion of Eq.~(3) is verified
-on an x86 laptop core only.
+result. Finally, no latency is reported. Repeated CPU profiling on this laptop
+returned session means differing by a factor of six and within-session
+standard deviations of up to 23\% of the mean, too unstable to order
+configurations, and no embedded sensor node was available. Cost is therefore
+expressed as parameters and multiply--accumulate operations, which are
+deterministic, and the real-time criterion of Eq.~(3) is not verified on
+deployment hardware.
 
 %=======================================================================
 \section{Conclusion}
 %=======================================================================
 This study reassessed the reported advantage of CNN--Transformer hybrids for
-urban sound event classification under a controlled, paired and cost-aware
-protocol applied to four datasets: all ten folds of UrbanSound8K, all five
+urban sound event classification under a controlled and paired protocol,
+reporting parameters and multiply--accumulate operations, on four datasets: all ten folds of UrbanSound8K, all five
 folds of ESC-50, three seeds of a purpose-built polyphonic benchmark of 8697
 synthesised soundscapes, and SONYC-UST v2.3 acoustic-sensor audio.
 
@@ -1404,8 +1451,9 @@ responsibility for the content of this manuscript.
 model implementations, configuration files and the per-fold metric records
 behind every number reported here are deposited at
 \url{https://github.com/madhurworksphere/urban-sound-tagging}. The benchmark is
-reproducible from the generator and a fixed seed rather than redistributed as
-audio, since its source clips are governed by the UrbanSound8K licence.
+reproducible from the generator and a fixed seed; a deposit of its audio and
+mixing manifest under the CC BY-NC 3.0 licence inherited from UrbanSound8K is
+in preparation.
 
 \noindent\textbf{Author contributions.} Madhur Yadav: conceptualisation,
 methodology, software, validation, formal analysis, investigation, data
@@ -1481,6 +1529,11 @@ J.M.R.S. (2022). Sound classification and processing of urban environments: A
 systematic literature review. \textit{Sensors}, 22(22): 8608.
 https://doi.org/10.3390/s22228608
 
+\bibitem{} Mohaimenuzzaman, M., Bergmeir, C., West, I., Meyer, B. (2023).
+Environmental sound classification on the edge: A pipeline for deep acoustic
+networks on extremely resource-constrained devices. \textit{Pattern
+Recognition}, 133: 109025. https://doi.org/10.1016/j.patcog.2022.109025
+
 \bibitem{} Piczak, K.J. (2015). ESC: Dataset for environmental sound
 classification. In \textit{Proceedings of the 23rd ACM International
 Conference on Multimedia}, Brisbane, Australia, pp. 1015-1018.
@@ -1512,6 +1565,10 @@ https://doi.org/10.1109/TASLP.2021.3133208
 Holistic evaluation of audio representations. In \textit{Proceedings of the
 NeurIPS Competitions and Demonstrations Track}, PMLR 176, pp. 125-145.
 
+\bibitem{} Khandelwal, T., Das, R.K., Chng, E.S. (2024). Sound event detection:
+A journey through DCASE challenge series. \textit{APSIPA Transactions on Signal
+and Information Processing}, 13(1): 1-63. https://doi.org/10.1561/116.00000051
+
 \bibitem{} Hershey, S., Chaudhuri, S., Ellis, D.P.W., Gemmeke, J.F., Jansen,
 A., Moore, R.C., Plakal, M., Platt, D., Saurous, R.A., Seybold, B., Slaney,
 M., Weiss, R.J., Wilson, K. (2017). CNN architectures for large-scale audio
@@ -1537,6 +1594,39 @@ W., Yu, X., Wei, F. (2023). BEATs: Audio pre-training with acoustic
 tokenizers. In \textit{Proceedings of the 40th International Conference on
 Machine Learning}, PMLR 202, pp. 5178-5193.
 
+\bibitem{} Chen, W., Liang, Y., Ma, Z., Zheng, Z., Chen, X. (2024). EAT:
+Self-supervised pre-training with efficient audio transformer. In
+\textit{Proceedings of the Thirty-Third International Joint Conference on
+Artificial Intelligence (IJCAI)}, Jeju, Korea, pp. 3807-3815.
+https://doi.org/10.24963/ijcai.2024/421
+
+\bibitem{} Niizumi, D., Takeuchi, D., Ohishi, Y., Harada, N., Kashino, K.
+(2024). Masked modeling duo: Towards a universal audio pre-training framework.
+\textit{IEEE/ACM Transactions on Audio, Speech, and Language Processing}, 32:
+2391-2406. https://doi.org/10.1109/TASLP.2024.3389636
+
+\bibitem{} Dinkel, H., Wang, Y., Yan, Z., Zhang, J., Wang, Y. (2024). CED:
+Consistent ensemble distillation for audio tagging. In \textit{Proceedings of
+the IEEE International Conference on Acoustics, Speech and Signal Processing
+(ICASSP)}, Seoul, Korea, pp. 291-295.
+https://doi.org/10.1109/ICASSP48485.2024.10446348
+
+\bibitem{} Erol, M.H., Senocak, A., Feng, J., Chung, J.S. (2024). Audio Mamba:
+Bidirectional state space model for audio representation learning.
+\textit{IEEE Signal Processing Letters}, 31: 2975-2979.
+https://doi.org/10.1109/LSP.2024.3483009
+
+\bibitem{} Gulati, A., Qin, J., Chiu, C.C., Parmar, N., Zhang, Y., Yu, J., Han,
+W., Wang, S., Zhang, Z., Wu, Y., Pang, R. (2020). Conformer:
+Convolution-augmented transformer for speech recognition. In
+\textit{Proceedings of Interspeech}, online, pp. 5036-5040.
+https://doi.org/10.21437/Interspeech.2020-3015
+
+\bibitem{} Kong, Q., Xu, Y., Wang, W., Plumbley, M.D. (2020). Sound event
+detection of weakly labelled data with CNN-Transformer and automatic threshold
+optimization. \textit{IEEE/ACM Transactions on Audio, Speech, and Language
+Processing}, 28: 2450-2460. https://doi.org/10.1109/TASLP.2020.3014737
+
 \bibitem{} Nam, H., Kim, S.H., Ko, B.Y., Park, Y.H. (2022). Frequency dynamic
 convolution: Frequency-adaptive pattern recognition for sound event detection.
 In \textit{Proceedings of Interspeech}, Incheon, Korea, pp. 2763-2767.
@@ -1547,10 +1637,20 @@ Whisper-AT: Noise-robust automatic speech recognizers are also strong general
 audio event taggers. In \textit{Proceedings of Interspeech}, Dublin, Ireland,
 pp. 2798-2802. https://doi.org/10.21437/Interspeech.2023-2193
 
+\bibitem{} Guzhov, A., Raue, F., Hees, J., Dengel, A. (2021). ESResNet:
+Environmental sound classification based on visual domain models. In
+\textit{Proceedings of the 25th International Conference on Pattern
+Recognition (ICPR)}, online, pp. 4933-4940.
+https://doi.org/10.1109/ICPR48806.2021.9413035
+
 \bibitem{} Gong, Y., Chung, Y.A., Glass, J. (2021). PSLA: Improving audio
 tagging with pretraining, sampling, labeling, and aggregation. \textit{IEEE/ACM
 Transactions on Audio, Speech, and Language Processing}, 29: 3292-3306.
 https://doi.org/10.1109/TASLP.2021.3120633
+
+\bibitem{} Mydlarz, C., Salamon, J., Bello, J.P. (2017). The implementation of
+low-cost urban acoustic monitoring devices. \textit{Applied Acoustics}, 117:
+207-218. https://doi.org/10.1016/j.apacoust.2016.06.010
 
 \bibitem{} Mesaros, A., Heittola, T., Virtanen, T., Plumbley, M.D. (2021).
 Sound event detection: A tutorial. \textit{IEEE Signal Processing Magazine},
@@ -1560,13 +1660,52 @@ Sound event detection: A tutorial. \textit{IEEE Signal Processing Magazine},
 An interpretable deep learning model for automatic sound classification.
 \textit{Electronics}, 10(7): 850. https://doi.org/10.3390/electronics10070850
 
-\bibitem{} Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L.,
-Gomez, A.N., Kaiser, L., Polosukhin, I. (2017). Attention is all you need. In
-\textit{Advances in Neural Information Processing Systems}, 30: 5998-6008.
+\bibitem{} Dietterich, T.G. (1998). Approximate statistical tests for comparing
+supervised classification learning algorithms. \textit{Neural Computation},
+10(7): 1895-1923. https://doi.org/10.1162/089976698300017197
 
 \bibitem{} Nadeau, C., Bengio, Y. (2003). Inference for the generalization
 error. \textit{Machine Learning}, 52(3): 239-281.
 https://doi.org/10.1023/A:1024068626366
+
+\bibitem{} Bouckaert, R.R., Frank, E. (2004). Evaluating the replicability of
+significance tests for comparing learning algorithms. In \textit{Advances in
+Knowledge Discovery and Data Mining (PAKDD)}, Lecture Notes in Computer
+Science, vol. 3056, Sydney, Australia, pp. 3-12.
+https://doi.org/10.1007/978-3-540-24775-3\_3
+
+\bibitem{} Demšar, J. (2006). Statistical comparisons of classifiers over
+multiple data sets. \textit{Journal of Machine Learning Research}, 7: 1-30.
+
+\bibitem{} Dror, R., Baumer, G., Shlomov, S., Reichart, R. (2018). The
+hitchhiker's guide to testing statistical significance in natural language
+processing. In \textit{Proceedings of the 56th Annual Meeting of the
+Association for Computational Linguistics}, Melbourne, Australia, pp.
+1383-1392. https://doi.org/10.18653/v1/P18-1128
+
+\bibitem{} Bouthillier, X., Delaunay, P., Bronzi, M., Trofimov, A.,
+Nichyporuk, B., Szeto, J., Mohammadi Sepahvand, N., Raff, E., Madan, K.,
+Voleti, V., Ebrahimi Kahou, S., Michalski, V., Arbel, T., Pal, C., Varoquaux,
+G., Vincent, P. (2021). Accounting for variance in machine learning
+benchmarks. \textit{Proceedings of Machine Learning and Systems}, 3: 747-769.
+
+\bibitem{} Melis, G., Dyer, C., Blunsom, P. (2018). On the state of the art of
+evaluation in neural language models. In \textit{Proceedings of the
+International Conference on Learning Representations (ICLR)}, Vancouver,
+Canada.
+
+\bibitem{} Musgrave, K., Belongie, S., Lim, S.N. (2020). A metric learning
+reality check. In \textit{Computer Vision -- ECCV 2020}, Lecture Notes in
+Computer Science, vol. 12370, online, pp. 681-699.
+https://doi.org/10.1007/978-3-030-58595-2\_41
+
+\bibitem{} Lipton, Z.C., Steinhardt, J. (2019). Troubling trends in machine
+learning scholarship. \textit{Queue}, 17(1): 45-77.
+https://doi.org/10.1145/3317287.3328534
+
+\bibitem{} Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L.,
+Gomez, A.N., Kaiser, L., Polosukhin, I. (2017). Attention is all you need. In
+\textit{Advances in Neural Information Processing Systems}, 30: 5998-6008.
 
 \bibitem{} Holm, S. (1979). A simple sequentially rejective multiple test
 procedure. \textit{Scandinavian Journal of Statistics}, 6(2): 65-70.
@@ -1583,6 +1722,14 @@ pp. 2613-2617. https://doi.org/10.21437/Interspeech.2019-2680
 \bibitem{} Zhang, H., Cisse, M., Dauphin, Y.N., Lopez-Paz, D. (2018). mixup:
 Beyond empirical risk minimization. In \textit{Proceedings of the
 International Conference on Learning Representations}, Vancouver, Canada.
+
+\bibitem{} Wolf, T., Debut, L., Sanh, V., Chaumond, J., Delangue, C., Moi, A.,
+Cistac, P., Rault, T., Louf, R., Funtowicz, M., Davison, J., Shleifer, S., von
+Platen, P., Ma, C., Jernite, Y., Plu, J., Xu, C., Le Scao, T., Gugger, S.,
+Drame, M., Lhoest, Q., Rush, A. (2020). Transformers: State-of-the-art natural
+language processing. In \textit{Proceedings of the 2020 Conference on Empirical
+Methods in Natural Language Processing: System Demonstrations}, online, pp.
+38-45. https://doi.org/10.18653/v1/2020.emnlp-demos.6
 
 \end{thebibliography}
 

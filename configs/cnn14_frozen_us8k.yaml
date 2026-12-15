@@ -1,0 +1,17 @@
+inherit: base.yaml
+tag: cnn14frozen
+model: cnn14_frozen
+# Frozen PANNs CNN14 (16 kHz) probe with its own log-mel front-end. Training
+# recipe identical to the AST probes, so the two pretrained families differ
+# only in architecture and pretraining recipe.
+features:
+  sample_rate: 16000
+  clip_seconds: 4.0
+data:
+  name: us8k
+  root: data/UrbanSound8K
+  test_fold: 1
+train:
+  epochs: 20
+  batch_size: 16
+  lr: 0.001

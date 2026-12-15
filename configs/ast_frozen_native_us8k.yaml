@@ -1,0 +1,16 @@
+inherit: base.yaml
+tag: astfrozennative
+model: ast_frozen_native
+# The frozen AST probe with the backbone's own input: 16 kHz Kaldi fbank via the
+# checkpoint's feature extractor. Training recipe identical to ast_frozen_us8k.
+features:
+  sample_rate: 16000
+  clip_seconds: 4.0
+data:
+  name: us8k
+  root: data/UrbanSound8K
+  test_fold: 1
+train:
+  epochs: 20
+  batch_size: 16
+  lr: 0.001

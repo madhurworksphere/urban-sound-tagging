@@ -1,0 +1,17 @@
+inherit: base.yaml
+tag: astftnative
+model: ast_native
+# Full fine-tune of the AudioSet AST with its own 16 kHz input. Recipe of the
+# interrupted fine-tune (15 epochs, lr 1e-5, batch 2 -- the most this 6 GB GPU
+# holds for an 86 M-parameter model), run to completion.
+features:
+  sample_rate: 16000
+  clip_seconds: 4.0
+data:
+  name: us8k
+  root: data/UrbanSound8K
+  test_fold: 1
+train:
+  epochs: 15
+  batch_size: 2
+  lr: 0.00001

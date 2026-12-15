@@ -44,6 +44,12 @@ PRESETS: Dict[str, Dict[str, Any]] = {
     # quality of the pretrained representation rather than full adaptation,
     # which is the weaker claim but one we can actually complete.
     "ast_frozen": {"name": "ast", "freeze_backbone": True},
+    # The same two AST arms fed the backbone's own 16 kHz fbank input, and the
+    # pretrained-CNN probe that pairs with them (features.sample_rate: 16000).
+    "ast_native": {"name": "ast", "native_frontend": True},
+    "ast_frozen_native": {"name": "ast", "freeze_backbone": True, "native_frontend": True},
+    "cnn14_frozen": {"name": "cnn14", "freeze_backbone": True,
+                     "checkpoint": "data/pretrained/Cnn14_16k_mAP=0.438.pth"},
 }
 
 
@@ -62,6 +68,9 @@ def build_model(spec: str | Dict[str, Any], feat: FeatureConfig, n_classes: int)
             spec = base
 
     name = spec.pop("name")
+    if name == "cnn14":
+        from .cnn14_probe import CNN14Probe
+        return CNN14Probe(feat=feat, n_classes=n_classes, **spec)
     if name == "ast":
         from .ast_transfer import ASTTransfer
         return ASTTransfer(feat=feat, n_classes=n_classes, **spec)
