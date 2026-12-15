@@ -89,6 +89,15 @@ and inversely with the hybrid's per-class F1 (r = −0.716): it rescues
 `air_conditioner` (+18.4) and `engine_idling` (+10.9) but *loses* on `drilling`
 (−4.5) and `car_horn` (−4.0). Pretraining does not reduce fold variance.
 
+A frozen pretrained **CNN14** (PANNs, 16 kHz, its own front-end, 0.02 M
+trainable) does better still: **0.8547 ± 0.0397**, +7.33 to +8.91 points over
+the from-scratch arms (uncorrected p = 0.010–0.029, but Holm after fold
+correction 0.096–0.136), and +2.81 over the AST probe (corrected p = 0.354,
+unresolved) at **7.99 GMACs**, a thirteenth of AST's. It does not lose on
+`drilling` or `car_horn`, so the AST probe's losses there belong to that
+pipeline, not to pretraining. Its 80.8 M parameters are 24× the hybrid's.
+Analysis: `scripts/cnn14_analysis.py`.
+
 AST is compared on folds 1–5 only. Those folds are harder than 6–10, so pitting
 an n=5 result against 10-fold means would inflate its margin by about a point.
 
@@ -304,5 +313,6 @@ Not done, and stated as such in the manuscript:
   benchmark.
 - **US8K-Poly is unevenly converged at 30 epochs.** The hybrid had plateaued
   while the other three arms were still rising, which favours the hybrid.
-- **No pretrained CNN probe.** The AST probe is compared against from-scratch
-  models only; a frozen CNN14 probe would isolate pretraining from architecture.
+- **The two pretrained probes differ in front-end as well as architecture.**
+  CNN14 sees its native input and the AST probe the shared 22.05 kHz front-end;
+  a native-input AST probe is queued to separate the two.

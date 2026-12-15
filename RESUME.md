@@ -59,6 +59,14 @@ fold-dependence correction plus Holm (`scripts/fold_corrected_tests.py`).
   Gains correlate with fold difficulty (r = +0.957) and inversely with per-class
   hybrid F1 (r = -0.716): it rescues air_conditioner (+18.4) and engine_idling
   (+10.9) but *loses* on drilling (-4.5) and car_horn (-4.0).
+- **CNN14 frozen probe, US8K folds 1-5 (`results_cnn14`, comment 8).** 0.8547
+  +- 0.0397 (acc 0.8436), 0.02 M trainable, 80.77 M params, 7.99 GMACs. vs arms
+  +7.33..+8.91, p_naive 0.010-0.029, corr 0.024-0.061, Holm 0.096-0.136 (none
+  survives). vs AST +2.81 [-2.95, +8.57], corr 0.354, ahead 4/5 folds. Trails
+  hybrid only on fold 5. Fold r with scratch mean 0.565 (AST 0.957); gain
+  +2.0..+13.9. Per class r = -0.834, air_con +23.2, engine +12.9, drilling
+  +0.2, car_horn -0.2 -> "complementary representations" claim withdrawn. In
+  both manuscripts (Table 3 row, Table 11 block, abstract, Discussion).
 - **Learning-rate sensitivity.** Optimum spreads: cnn 2.3, hybrid 7.1,
   hybrid_ffn 3.3, hybrid_noattn 7.3 points. The hybrid peaks at 1e-4 and
   degrades monotonically; hybrid_noattn peaks at 1e-3; cnn and hybrid_ffn at

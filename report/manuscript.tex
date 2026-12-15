@@ -68,8 +68,8 @@ ablated, and a depth-matched control in which attention alone is removed at
 equal capacity --- were trained over all ten folds of UrbanSound8K, all five
 folds of ESC-50, three seeds of a purpose-built polyphonic benchmark of 8697
 synthesised soundscapes with controlled event overlap, and SONYC-UST v2.3
-sensor audio; a frozen Audio Spectrogram Transformer probe was added as a
-pretrained reference. The central result is that the same architectural
+sensor audio; frozen pretrained transformer and convolutional probes were
+added as references. The central result is that the same architectural
 comparison is resolvable on some benchmarks and not on others. On
 UrbanSound8K no pairwise difference reached significance over ten folds
 (hybrid 0.782 $\pm$ 0.048 against 0.773 $\pm$ 0.053 macro-F1 for the
@@ -88,8 +88,9 @@ audio, where seed variation is 0.7 points, and the hybrid advantage
 replicates on real sensor audio ($+1.9$ macro-AUPRC over the baseline) with
 the depth-matched arm falling below the plain convolutional network. All of
 these effects are smaller than the $+4.7$-point gain of a frozen
-AudioSet-pretrained probe training 0.01\,M parameters, a gain that survives
-both corrections. We conclude that benchmark choice, not architecture,
+AudioSet-pretrained transformer probe training 0.01\,M parameters, a gain
+that survives both corrections; a frozen pretrained convolutional network
+gained $+7.5$ at a thirteenth of the transformer's computation. We conclude that benchmark choice, not architecture,
 determines whether the architecture question is answerable at all, and that
 reported single-benchmark rankings in this field are uninterpretable without
 paired testing that respects fold dependence, independent tuning and an
@@ -189,9 +190,11 @@ every quality figure.
   \item A pretrained upper reference: a frozen AudioSet Audio Spectrogram
         Transformer probe training 0.01\,M parameters exceeds every arm
         trained from scratch by 4.5 to 6.1 macro-F1 points, so what the
-        features were pretrained on outweighs how they are combined. Its
-        gain is shown to concentrate on the classes the from-scratch models
-        fail, and \emph{not} to reduce fold variance.
+        features were pretrained on outweighs how they are combined. A
+        frozen pretrained CNN, CNN14, gains $+7.3$ to $+8.9$ at a thirteenth
+        of the transformer's computation, so the gain belongs to pretraining
+        rather than to the transformer family. Neither probe reduces fold
+        variance.
 \end{enumerate}
 
 The remainder of this paper is organised as follows. Section 2 reviews related
@@ -319,7 +322,7 @@ ESC-50, UrbanSound8K, AudioEvent & Mean $\pm$ s.d., ten runs; bootstrap CIs
 Chen et al.\ (2024) [27] & Self-supervised transformer & AudioSet, ESC-50,
 Speech Commands & Point estimates & Parameters, pre-training time \\
 \midrule
-This work & CNN, hybrid and two controls; frozen pretrained probe &
+This work & CNN, hybrid and two controls; frozen pretrained probes &
 UrbanSound8K (10 folds), ESC-50 (5 folds), US8K-Poly, SONYC-UST & Three
 seeds per fold on ESC-50, three on US8K-Poly; paired tests corrected for fold
 dependence, Holm & Parameters, MACs \\
@@ -635,6 +638,8 @@ Depth-matched     & 3.39 & 6.62 & Attention replaced by identity at equal
 capacity \\
 \midrule
 AST frozen probe  & 86.19 & 103.35 & Pretrained reference; 0.01\,M
+trainable \\
+CNN14 frozen probe & 80.77 & 7.99 & Pretrained CNN reference; 0.02\,M
 trainable \\
 \bottomrule
 \end{tabular}
@@ -1151,7 +1156,11 @@ clips. To bound what that constraint costs, an Audio Spectrogram Transformer
 [7] pretrained on AudioSet, loaded through the transformers library [56],
 was evaluated as a frozen feature extractor with a
 linear classification head --- 0.01\,M trainable parameters against the
-hybrid's 3.39\,M --- over five folds of UrbanSound8K.
+hybrid's 3.39\,M --- over five folds of UrbanSound8K. To tell pretraining
+apart from the transformer family, the same probe was then trained on CNN14
+[6], a convolutional network pretrained on AudioSet, using its own 16\,kHz
+log-mel front-end and the same 20-epoch recipe (0.02\,M trainable
+parameters).
 
 The probe reached 0.827 $\pm$ 0.048 macro-F1. On the same five folds the
 hybrid reached 0.780, the depth-matched control 0.781, the baseline 0.767 and
@@ -1166,11 +1175,25 @@ ten-fold means would have inflated the margin by roughly one point. Wilcoxon
 reads 0.0625 for all four rows, which is again the exact-test floor at
 $n = 5$.
 
+The pretrained CNN went further. CNN14 reached 0.855 $\pm$ 0.040 macro-F1
+(accuracy 0.844), $+7.33$ to $+8.91$ points above the four from-scratch arms,
+ahead of every arm on every fold except the hybrid on fold 5
+(Table~\ref{tab:ast}). Its gains are larger than the transformer probe's but
+less even across folds, so they survive less of the correction: uncorrected
+$p = 0.010$--$0.029$, corrected $p = 0.024$--$0.061$, and after Holm
+adjustment $p = 0.096$--$0.136$, none below 0.05. Against the transformer
+probe CNN14 leads by $+2.81$ points (95\% CI $[-2.95, +8.57]$, corrected
+$p = 0.354$), ahead on four folds of five. That difference is not resolved,
+but its direction is clear enough to rule out the reading that the
+transformer is what the gain requires: a pretrained convolutional network
+matches or exceeds it at 7.99 against 103.35 GMACs, about a thirteenth of the
+computation and 1.2 times the hybrid's.
+
 Three further observations qualify what this gain is and is not.
 
-\emph{It does not reduce fold variance.} The probe's standard deviation across
-folds is 0.048, inside the 0.038--0.063 range spanned by the four from-scratch
-arms. Pretraining raises the mean and leaves the spread essentially untouched,
+\emph{It does not reduce fold variance.} The probes' standard deviations across
+folds are 0.048 (AST) and 0.040 (CNN14), inside the 0.038--0.063 range spanned
+by the four from-scratch arms. Pretraining raises the mean and leaves the spread essentially untouched,
 so the irresolvability documented in Section~\ref{sec:folds} is not a
 deficiency that a stronger representation repairs.
 
@@ -1181,18 +1204,25 @@ constant at between $+3.8$ and $+8.3$ points. The probe does not
 preferentially rescue the hard folds. Fold 3 is difficult for a
 0.01\,M-parameter head on AudioSet features for the same reason it is difficult
 for a convolutional network trained from scratch, which locates the difficulty
-in the fold's composition.
+in the fold's composition. CNN14 qualifies this: fold 3 is again its hardest
+fold, but its gain over the from-scratch mean ranges from $+2.0$ to $+13.9$
+points and the correlation falls to $r = +0.565$, so how much a pretrained
+representation recovers on a hard fold depends on the representation.
 
 \emph{The gain concentrates where the from-scratch models fail.} Pooling
 predictions over the five folds, the correlation between the hybrid's
-per-class F1 and the probe's per-class gain is $r = -0.716$. The probe gains
-most on \textit{air\_conditioner} ($+18.4$ points), \textit{engine\_idling}
+per-class F1 and the transformer probe's per-class gain is $r = -0.716$. It
+gains most on \textit{air\_conditioner} ($+18.4$ points), \textit{engine\_idling}
 ($+10.9$) and \textit{jackhammer} ($+6.6$) --- exactly the stationary
 broadband classes identified in Table~\ref{tab:perclass} --- and \emph{loses}
 on \textit{drilling} ($-4.5$) and \textit{car\_horn} ($-4.0$), the two
-short-transient classes. AudioSet pretraining buys discrimination among
-sustained textures; a task-specific convolutional network remains competitive
-on transients.
+short-transient classes. CNN14 shows the same concentration more strongly
+($r = -0.834$; $+23.2$ on \textit{air\_conditioner}, $+12.9$ on
+\textit{engine\_idling}, $+9.5$ on \textit{jackhammer}) but does not lose on
+the transients ($+0.2$ on \textit{drilling}, $-0.2$ on \textit{car\_horn}).
+AudioSet pretraining therefore buys discrimination among sustained textures,
+and the transformer probe's losses on transients belong to that pipeline, not
+to pretraining.
 
 Three caveats bound the comparison. The probe is a linear read-out of frozen
 features, not a fine-tuned model, so it understates what the pretrained
@@ -1204,21 +1234,23 @@ arms, rescaled to the backbone's input range, rather than the 16\,kHz
 filterbank on which the backbone was pretrained; that mismatch is more likely
 to understate the probe than to flatter it. This is therefore a comparison of
 complete pipelines --- pretrained against from-scratch --- and not an isolated
-ablation of pretraining. Finally, the reference is a
-pretrained transformer set against from-scratch models, so it does not show
-whether a pretrained convolutional network would gain as much; a frozen probe
-of a pretrained CNN such as CNN14 [6] would separate the contribution of
-pretraining from that of the architecture family.
+ablation of pretraining. CNN14, by contrast, saw its native input, so part of
+its 2.8-point lead over the transformer probe may reflect the front-end
+rather than the architecture. Finally, CNN14 has 80.8\,M parameters
+(308\,MB at 32-bit precision) against the hybrid's 3.39\,M, so its similar
+computation does not imply a similar memory footprint on a sensor node.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Frozen AudioSet Audio Spectrogram Transformer probe against the
-from-scratch arms, over UrbanSound8K folds 1--5. $\Delta$ is in macro-F1
+\caption{Frozen AudioSet probes, an Audio Spectrogram Transformer and the
+convolutional CNN14, against the from-scratch arms over UrbanSound8K folds
+1--5. $\Delta$ is in macro-F1
 percentage points and CI is the 95\% confidence interval on the paired
 difference. Corrected $p$ is the resampled $t$-test of Nadeau and Bengio,
-with the Holm-adjusted value across the four comparisons in parentheses; all
-four remain below 0.05. Wilcoxon $p = 0.0625$ throughout is the exact-test
-floor at $n = 5$. The probe trains 0.01\,M parameters.}
+with the Holm-adjusted value across each probe's four comparisons in
+parentheses: all four AST rows remain below 0.05 and no CNN14 row does.
+Wilcoxon $p = 0.0625$ throughout is the exact-test floor at $n = 5$. The
+probes train 0.01\,M (AST) and 0.02\,M (CNN14) parameters.}
 \label{tab:ast}
 \begin{tabular}{@{}lcrrrrr@{}}
 \toprule
@@ -1231,6 +1263,14 @@ Depth-matched     & 0.781 & $+4.52$ & $[+1.51, +7.54]$ & 0.014 & 0.032 (0.047) &
 CNN--Transformer  & 0.780 & $+4.68$ & $[+1.99, +7.37]$ & 0.009 & 0.020 (0.047) & 2.16 \\
 CNN baseline      & 0.767 & $+5.95$ & $[+2.78, +9.12]$ & 0.007 & 0.016 (0.047) & 2.33 \\
 Attention ablated & 0.766 & $+6.10$ & $[+3.87, +8.33]$ & 0.002 & 0.004 (0.017) & 3.40 \\
+\midrule
+\multicolumn{7}{@{}l@{}}{\emph{CNN14 frozen probe: 0.855 $\pm$ 0.040}} \\
+\midrule
+Depth-matched     & 0.781 & $+7.33$ & $[+1.85, +12.81]$ & 0.021 & 0.045 (0.136) & 1.66 \\
+CNN--Transformer  & 0.780 & $+7.49$ & $[+1.50, +13.48]$ & 0.026 & 0.055 (0.136) & 1.55 \\
+CNN baseline      & 0.767 & $+8.76$ & $[+1.48, +16.04]$ & 0.029 & 0.061 (0.136) & 1.49 \\
+Attention ablated & 0.766 & $+8.91$ & $[+3.49, +14.32]$ & 0.010 & 0.024 (0.096) & 2.04 \\
+AST frozen probe  & 0.827 & $+2.81$ & $[-2.95, +8.57]$ & 0.247 & 0.354 & 0.61 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1326,8 +1366,8 @@ Reported differences of one to two points on this benchmark should be read as
 consistent with noise unless accompanied by paired testing. Section~\ref{sec:ast}
 shows further that this is a property of the data rather than a deficiency of
 small models, since fold difficulty correlates at $r = +0.957$ between the
-from-scratch arms and a frozen pretrained probe, and the probe's advantage does
-not concentrate on the hard folds.
+from-scratch arms and a frozen pretrained transformer probe, whose advantage
+does not concentrate on the hard folds.
 
 On the mechanism of the hybrid's gain the depth-matched control settles a
 question the earlier design could not. Removing the encoder entirely costs
@@ -1363,13 +1403,16 @@ attention effect on polyphonic audio, and obtained without training a single
 convolutional filter. What the features were pretrained on outweighs how they
 are combined. This reframes the literature's central question rather than
 answering it: the CNN-versus-Transformer comparison is being conducted in a
-regime where the dominant variable is held fixed and unexamined. Notably the
-probe's gain concentrates on exactly the classes the from-scratch models fail
---- $+18.4$ points on \textit{air\_conditioner}, $+10.9$ on
-\textit{engine\_idling} --- while \emph{losing} on the short-transient classes
-\textit{drilling} and \textit{car\_horn}, which indicates complementary rather
-than uniformly superior representations and suggests that the two families
-should be combined rather than ranked.
+regime where the dominant variable is held fixed and unexamined. The
+pretrained CNN makes the point sharper: CNN14 gains as much as the pretrained
+transformer or more, so within pretrained models the convolution-versus-
+attention question is again unresolved, as it is from scratch. Both probes
+gain most on exactly the classes the from-scratch models fail ---
+\textit{air\_conditioner}, \textit{engine\_idling} --- but only the
+transformer probe loses on the short transients \textit{drilling} and
+\textit{car\_horn}, so that loss is a property of one pipeline rather than
+evidence that pretrained and task-specific representations are
+complementary.
 
 These results partially agree with and partially diverge from prior work. They
 agree with [36], which attributed much of the apparent benefit of attention
@@ -1393,12 +1436,13 @@ rankings on saturated benchmarks and should select on the quality--cost
 frontier instead; in this study the attention-ablated configuration achieved
 statistically indistinguishable quality on UrbanSound8K using 1.28\,M
 parameters against 4.69\,M for the baseline, a 3.7-fold reduction that
-translates directly into node cost at city scale. Second, the pretrained probe
-is the strongest option by accuracy but not by cost: at 86.2\,M parameters and
-103.3 GMACs it requires roughly fifteen times the computation of the hybrid per
-clip, which is the relevant trade-off for a battery- or bandwidth-constrained
-node and is why the accuracy ranking and the deployment ranking need not
-coincide. Third, researchers reporting architectural comparisons in this field
+translates directly into node cost at city scale. Second, pretraining is the
+strongest option by accuracy, and its cost depends on the backbone: the
+transformer probe needs 103.3 GMACs per clip, about fifteen times the hybrid,
+whereas CNN14 needs 7.99, only 1.2 times the hybrid, for a larger gain. Its
+80.8\,M parameters, however, are 24 times the hybrid's, so on a node limited
+by memory rather than by computation the accuracy ranking and the deployment
+ranking still need not coincide. Third, researchers reporting architectural comparisons in this field
 should report paired differences with confidence intervals under a test that
 respects fold dependence [41], [40], tune each architecture independently
 [46], and evaluate on more than one benchmark [43], since a
@@ -1428,7 +1472,9 @@ US8K-Poly is synthetic: its mixtures lack the reverberation, sensor frequency
 response and correlated background statistics of a real deployment, which is
 the gap SONYC-UST is included to bridge but cannot close from one split. The
 AST comparison is a frozen linear probe fed the shared front-end rather than
-the backbone's native input, so it compares complete pipelines rather than isolating pretraining, and the
+the backbone's native input, so it compares complete pipelines rather than
+isolating pretraining, and the two probes differ in front-end as well as in
+architecture; the
 single interrupted fine-tune at 0.868 macro-F1 is an upper reference and not a
 result. Finally, no latency is reported. Repeated CPU profiling on this laptop
 returned session means differing by a factor of six and within-session
@@ -1471,9 +1517,12 @@ a capacity effect. The hybrid's polyphonic advantage nevertheless showed no
 dependence on event overlap, remaining between $+2.4$ and $+2.5$ points across
 every subset while the pooling attention stayed close to uniform at a
 normalised entropy of 0.9953. All of these effects were smaller than the
-$4.5$--$6.1$-point gain of a frozen AudioSet probe training 0.01\,M parameters,
-whose advantage concentrated on precisely the stationary-texture classes the
-from-scratch models fail and which did not reduce fold variance.
+$4.5$--$6.1$-point gain of a frozen AudioSet transformer probe training
+0.01\,M parameters, whose advantage concentrated on precisely the
+stationary-texture classes the from-scratch models fail and which did not
+reduce fold variance; a frozen pretrained CNN gained $7.3$--$8.9$ points at a
+thirteenth of its computation, so the gain belongs to pretraining, not to the
+transformer.
 
 This work contributes a reproducible polyphonic benchmark with controlled
 overlap, a depth-matched control that separates attention from capacity, and
@@ -1481,11 +1530,8 @@ evidence that architecture comparisons in this field require paired testing,
 independent tuning and more than one benchmark to be interpretable. Future
 work will run three seeds per fold on UrbanSound8K; select learning rates per
 architecture on every dataset and extend the polyphonic budget until every arm
-has converged; add a pretrained convolutional probe beside the pretrained
-transformer; complete the interrupted full fine-tune of the pretrained
-backbone so that the probe's result can be placed against its ceiling; test
-whether the complementary per-class behaviour of pretrained and from-scratch
-models can be combined rather than ranked; and measure inference latency on a
+has converged; complete the interrupted full fine-tune of the pretrained
+backbone so that the probe's result can be placed against its ceiling; and measure inference latency on a
 fixed-clock embedded device to verify the real-time constraint on deployment
 hardware.
 

@@ -202,7 +202,7 @@ proposes measuring it on an embedded device.
 
 ### 8. Unfair pretraining comparison
 
-Done. Two pretrained references are now compared with the from-scratch arms on
+Partly complete; the remaining runs are queued. Two pretrained references are now compared with the from-scratch arms on
 the same five UrbanSound8K folds:
 
 - a frozen probe of **PANNs CNN14** [6] (the 16 kHz checkpoint), a pretrained
@@ -218,7 +218,47 @@ input they were trained on.
 The interrupted AST fine-tune (0.868 on fold 1) is being rerun to completion
 with native input on all five folds, so that it can be reported as a result.
 
-*[pending: CNN14 and native-AST probe results]*
+**CNN14 probe (complete: folds 1–5).** The frozen CNN14 reached 0.855 ± 0.040
+macro-F1 (accuracy 0.844) with 0.02 M trainable parameters, using its own
+16 kHz log-mel front-end and the same 20-epoch probe recipe as AST.
+
+| CNN14 probe vs | Δ (points) | 95% CI | Uncorrected p | Corrected p (Holm) |
+|---|---|---|---|---|
+| Depth-matched | +7.33 | [+1.85, +12.81] | 0.021 | 0.045 (0.136) |
+| CNN–Transformer | +7.49 | [+1.50, +13.48] | 0.026 | 0.055 (0.136) |
+| CNN baseline | +8.76 | [+1.48, +16.04] | 0.029 | 0.061 (0.136) |
+| Attention ablated | +8.91 | [+3.49, +14.32] | 0.010 | 0.024 (0.096) |
+| AST probe (shared front-end) | +2.81 | [−2.95, +8.57] | 0.247 | 0.354 |
+
+What this changes in the paper:
+
+- **The gain belongs to pretraining, not to the transformer.** A pretrained
+  CNN gains at least as much as the pretrained transformer. It does so at
+  7.99 GMACs against AST's 103.35, about a thirteenth of the computation and
+  1.2 times the hybrid's. The CNN14–AST difference is not resolved at five
+  folds.
+- **CNN14's gains are larger but less even across folds.** It trails the hybrid
+  only on fold 5, and its gain ranges from +2.0 to +13.9 points. None survives
+  Holm adjustment, whereas all four AST comparisons do. Its fold spread (0.040)
+  is again inside the from-scratch range, so neither probe reduces fold
+  variance.
+- **We withdrew one claim.** The original text read AST's losses on *drilling*
+  and *car_horn* as evidence that pretrained and from-scratch representations
+  are complementary. CNN14 does not lose on either class (+0.2, −0.2), while
+  gaining even more on the stationary classes (+23.2 on *air_conditioner*;
+  per-class correlation r = −0.834). Those losses therefore belong to the AST
+  pipeline, not to pretraining. The claim is removed from §4.6, the Discussion
+  and the Conclusion, and from the future-work list.
+- **Memory is a separate constraint.** CNN14 has 80.8 M parameters, 24 times
+  the hybrid's. The deployment paragraph now says that a node limited by memory
+  rather than computation would still rank the models differently.
+
+§4.6, Table 3 (new row), Table 11 (new CNN14 block), the abstract,
+contribution (v), the Discussion and the Conclusion are updated. The analysis is
+`scripts/cnn14_analysis.py`, and its output is `results_cnn14/cnn14_analysis.json`.
+
+*[pending: native-input AST probe, which tests whether CNN14's 2.8-point lead
+over the AST probe comes from AST's mismatched front-end]*
 *[pending: AST fine-tune results]*
 
 ---
