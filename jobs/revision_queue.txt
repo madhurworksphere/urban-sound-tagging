@@ -1,25 +1,25 @@
 # Reviewer-revision experiments, in priority order. Edit freely while the queue
 # runs: the file is re-read before every job. Format: name | ENV | run_queue args
 #
-# Major comment 5: three seeds per fold (42 already exists; add 1 and 2).
+# Ordered so that each reviewer comment completes as a block.
+# Major comment 5 (ESC-50): three seeds per fold (42 already exists; add 1 and 2).
 esc50_seeds   |  | --config configs/esc50_hybrid.yaml --models hybrid cnn hybrid_ffn hybrid_noattn --folds 1 2 3 4 5 --seeds 1 2 --epochs 30 --lr 0.0003 --out results_esc50_seeds
-# Disclosed bias: the ablated arm at its own selected rate (1e-3), 30 epochs.
+# Major comment 6, part 1: the ablated arm at its own selected rate (1e-3).
 esc50_noattn_lr1e3 |  | --config configs/esc50_hybrid.yaml --models hybrid_noattn --folds 1 2 3 4 5 --seeds 42 1 2 --epochs 30 --lr 0.001 --out results_esc50_lr
-# Major comment 8: pretrained probes, each backbone fed its own 16 kHz input.
-ast_probe_native | DISABLE_KERNEL_MAPPING=1,HF_HUB_OFFLINE=1 | --config configs/ast_frozen_native_us8k.yaml --models ast_frozen_native --folds 1 2 3 4 5 --epochs 20 --lr 0.001 --out results_ast_native
-cnn14_probe   |  | --config configs/cnn14_frozen_us8k.yaml --models cnn14_frozen --folds 1 2 3 4 5 --epochs 20 --lr 0.001 --out results_cnn14
-# Major comment 6: a doubled budget, everything else unchanged.
-esc50_e60     |  | --config configs/esc50_hybrid.yaml --models hybrid cnn hybrid_ffn hybrid_noattn --folds 1 2 3 4 5 --seeds 42 1 2 --epochs 60 --lr 0.0003 --out results_esc50_e60
 poly_noattn_lr1e3 |  | --config configs/poly_gpu.yaml --models hybrid_noattn --seeds 42 1 2 --epochs 30 --lr 0.001 --out results_poly_lr
+sonyc_noattn_lr1e3 |  | --config configs/sonyc_hybrid.yaml --models hybrid_noattn --epochs 30 --lr 0.001 --out results_sonyc_lr
+# Major comment 8, part 1: pretrained probes, each backbone fed its own 16 kHz input.
+cnn14_probe   |  | --config configs/cnn14_frozen_us8k.yaml --models cnn14_frozen --folds 1 2 3 4 5 --epochs 20 --lr 0.001 --out results_cnn14
+ast_probe_native | DISABLE_KERNEL_MAPPING=1,HF_HUB_OFFLINE=1 | --config configs/ast_frozen_native_us8k.yaml --models ast_frozen_native --folds 1 2 3 4 5 --epochs 20 --lr 0.001 --out results_ast_native
+# Major comment 6, part 2: a doubled budget, everything else unchanged.
+esc50_e60     |  | --config configs/esc50_hybrid.yaml --models hybrid cnn hybrid_ffn hybrid_noattn --folds 1 2 3 4 5 --seeds 42 1 2 --epochs 60 --lr 0.0003 --out results_esc50_e60
 poly_e60      |  | --config configs/poly_gpu.yaml --models hybrid cnn hybrid_ffn hybrid_noattn --seeds 42 1 2 --epochs 60 --out results_poly_e60
 us8k_e60_f1   |  | --config configs/us8k_gpu.yaml --models hybrid cnn hybrid_ffn --folds 1 --epochs 60 --lr 0.0003 --out results_5fold_e60
 us8k_e60_f1_noattn |  | --config configs/us8k_gpu.yaml --models hybrid_noattn --folds 1 --epochs 60 --lr 0.001 --out results_5fold_e60
-# Major comment 8: the interrupted AST fine-tune, run to completion (fold 1).
-ast_ft_native_f1 | DISABLE_KERNEL_MAPPING=1,HF_HUB_OFFLINE=1 | --config configs/ast_ft_native_us8k.yaml --models ast_native --folds 1 --epochs 15 --lr 0.00001 --out results_ast_ft
-sonyc_noattn_lr1e3 |  | --config configs/sonyc_hybrid.yaml --models hybrid_noattn --epochs 30 --lr 0.001 --out results_sonyc_lr
 sonyc_e60     |  | --config configs/sonyc_hybrid.yaml --models hybrid cnn hybrid_ffn hybrid_noattn --epochs 60 --lr 0.0003 --out results_sonyc_e60
-# Major comment 5, UrbanSound8K: each arm at the rate it was selected at.
+# Major comment 8, part 2: the interrupted AST fine-tune, run to completion.
+ast_ft_native_f1 | DISABLE_KERNEL_MAPPING=1,HF_HUB_OFFLINE=1 | --config configs/ast_ft_native_us8k.yaml --models ast_native --folds 1 --epochs 15 --lr 0.00001 --out results_ast_ft
+ast_ft_native_f2_5 | DISABLE_KERNEL_MAPPING=1,HF_HUB_OFFLINE=1 | --config configs/ast_ft_native_us8k.yaml --models ast_native --folds 2 3 4 5 --epochs 15 --lr 0.00001 --out results_ast_ft
+# Major comment 5 (UrbanSound8K): each arm at the rate it was selected at.
 us8k_seeds    |  | --config configs/us8k_gpu.yaml --models hybrid cnn hybrid_ffn --folds 1 2 3 4 5 6 7 8 9 10 --seeds 1 2 --epochs 30 --lr 0.0003 --out results_5fold_seeds
 us8k_seeds_noattn |  | --config configs/us8k_gpu.yaml --models hybrid_noattn --folds 1 2 3 4 5 6 7 8 9 10 --seeds 1 2 --epochs 30 --lr 0.001 --out results_5fold_seeds
-# Major comment 8, extended: the fine-tune on the probe's other four folds.
-ast_ft_native_f2_5 | DISABLE_KERNEL_MAPPING=1,HF_HUB_OFFLINE=1 | --config configs/ast_ft_native_us8k.yaml --models ast_native --folds 2 3 4 5 --epochs 15 --lr 0.00001 --out results_ast_ft
