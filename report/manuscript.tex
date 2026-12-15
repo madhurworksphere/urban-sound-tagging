@@ -393,8 +393,11 @@ folds were used as the test fold in turn.
 \textbf{US8K-Poly}, introduced here, supplies the polyphonic condition. Each
 soundscape is ten seconds long and mixes between one and four events drawn
 from UrbanSound8K at signal-to-noise ratios sampled uniformly from 0 to
-20\,dB over a pink-noise background. The construction follows the soundscape
-synthesis procedure used for sound-event-detection challenges. Source clips
+20\,dB over a pink-noise background. The construction follows the
+soundscape-synthesis procedure of Scaper [49], which produces the synthetic
+training data of the DCASE domestic sound-event-detection task [50]. It is
+reimplemented here as a standalone generator, released with the benchmark, so
+that every mixing decision is recorded in its annotations. Source clips
 were partitioned by UrbanSound8K fold \emph{before} mixing: soundscapes for
 training, validation and test draw from folds 1--8, fold 9 and fold 10
 respectively, so no source recording is heard in more than one split.
@@ -469,7 +472,7 @@ The frequency axis is then collapsed by concatenating its mean and maximum and
 projected linearly to the model dimension. Sinusoidal positional encodings are
 added --- chosen over a learned table so that a model trained on four-second
 clips transfers to ten-second clips without relearning positions --- and $N$
-pre-norm Transformer encoder layers [49] are applied. A learnable single-query
+pre-norm Transformer encoder layers [51] are applied. A learnable single-query
 attention operator pools over time, yielding both the clip embedding and an
 interpretable per-frame weight, and a linear layer produces the class logits.
 
@@ -592,9 +595,9 @@ $(1/k + n_{\mathrm{test}}/n_{\mathrm{train}})\,\sigma^{2}$. Because one fold
 is held out for validation in every split, $n_{\mathrm{test}}/n_{\mathrm{train}}$
 averages 0.125 on UrbanSound8K and 0.333 on ESC-50. Second, $p$-values are
 adjusted within each family of comparisons by the Holm--Bonferroni procedure
-[50]. Uncorrected values are reported beside them for comparability with
+[52]. Uncorrected values are reported beside them for comparability with
 prior work. In place of a post-hoc power analysis, which is a monotone
-function of the observed $p$-value and adds no information to it [51], a
+function of the observed $p$-value and adds no information to it [53], a
 sensitivity analysis reports the smallest difference each design detects at
 80\% power. Because the corrected variance has a floor,
 $(n_{\mathrm{test}}/n_{\mathrm{train}})\,\sigma^{2}$, that no number of
@@ -639,7 +642,7 @@ The hybrid attained the highest mean, with a macro-F1 of
 0.773 $\pm$ 0.049 for the depth-matched control and 0.769 $\pm$ 0.038 for the
 ablated arm. The convolutional baseline reached a mean accuracy of 0.759. The
 reference work reports 0.73 without augmentation and 0.79 with it [5]; because
-the present pipeline applies SpecAugment [52] and mixup [53], the augmented
+the present pipeline applies SpecAugment [54] and mixup [55], the augmented
 figure is the correct comparator, and our baseline sits approximately three
 points below it. Two differences account for the shortfall, and neither affects
 the comparison between architectures. First, the augmentation families differ:
@@ -1096,7 +1099,7 @@ Attention ablated & 0.718 & 0.577 & 0.500 \\
 \label{sec:ast}
 All of the above compares architectures trained from scratch on at most 8732
 clips. To bound what that constraint costs, an Audio Spectrogram Transformer
-[7] pretrained on AudioSet, loaded through the transformers library [54],
+[7] pretrained on AudioSet, loaded through the transformers library [56],
 was evaluated as a frozen feature extractor with a
 linear classification head --- 0.01\,M trainable parameters against the
 hybrid's 3.39\,M --- over five folds of UrbanSound8K.
@@ -1705,6 +1708,18 @@ https://doi.org/10.1007/978-3-030-58595-2\_41
 \bibitem{} Lipton, Z.C., Steinhardt, J. (2019). Troubling trends in machine
 learning scholarship. \textit{Queue}, 17(1): 45-77.
 https://doi.org/10.1145/3317287.3328534
+
+\bibitem{} Salamon, J., MacConnell, D., Cartwright, M., Li, P., Bello, J.P.
+(2017). Scaper: A library for soundscape synthesis and augmentation. In
+\textit{Proceedings of the IEEE Workshop on Applications of Signal Processing
+to Audio and Acoustics (WASPAA)}, New Paltz, USA, pp. 344-348.
+https://doi.org/10.1109/WASPAA.2017.8170052
+
+\bibitem{} Turpault, N., Serizel, R., Salamon, J., Shah, A.P. (2019). Sound
+event detection in domestic environments with weakly labeled data and
+soundscape synthesis. In \textit{Proceedings of the Detection and
+Classification of Acoustic Scenes and Events Workshop (DCASE)}, New York,
+USA, pp. 253-257. https://doi.org/10.33682/006b-jx26
 
 \bibitem{} Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L.,
 Gomez, A.N., Kaiser, L., Polosukhin, I. (2017). Attention is all you need. In

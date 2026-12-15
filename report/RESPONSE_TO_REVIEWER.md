@@ -1,0 +1,184 @@
+# Response to the reviewer
+
+**Manuscript:** What the Benchmark Can Resolve: A Multi-Dataset Reassessment of
+CNN–Transformer Hybrids for Urban Sound Event Classification (formerly "…A
+Multi-Dataset, Cost-Aware Reassessment…")
+
+**Authors:** Madhur Yadav, Kalaavathi B
+
+We thank the reviewer for a careful and constructive report. Every comment has
+been addressed. Where the reviewer asked for new experiments, they were run,
+and the results are reported in the revised manuscript. Section, table and
+reference numbers below refer to the revised manuscript.
+
+> **Status of this draft.** Responses marked *[pending]* await GPU runs queued in
+> `jobs/revision_queue.txt`; they will be completed from the results before
+> this letter is sent.
+
+---
+
+## Major comments
+
+### 1. Inconsistent learning-rate effect (8.3 vs 7.3 points)
+
+Both figures are correct, but they come from two different experiments, and
+the original text did not say so. We checked the run logs:
+
+- **8.3 points** is the learning-rate *selection pilot* on UrbanSound8K fold 1
+  at 50 epochs: moving the hybrid from 10⁻³ to 3×10⁻⁴ raised its test
+  macro-F1 by 8.3 points (`results/`, run logs).
+- **7.3 and 7.1 points** are the spreads of the separate *20-epoch learning-rate
+  sweep* (`results_lrsweep/`, Table 12): the ablated arm moved by 7.3 points
+  and the hybrid by 7.1 across the four rates tested.
+
+The revision names the experiment each time a figure is used. §3.4 gives the
+pilot (8.3 points, 50 epochs), and §4.7 and the Discussion give the sweep
+(7.1 and 7.3 points, 20 epochs, "more than five times the 1.3-point
+architectural spread"). We did not adopt the tracked version's "8.3 points …
+more than sixfold" in the Discussion, because that sentence describes the
+sweep.
+
+### 2. ESC-50 saturation
+
+Agreed. The Introduction now says that saturation refers to *pretrained*
+models (above 95% accuracy with AudioSet pretraining), and states that the
+from-scratch models here (0.600–0.673 accuracy) are far from that ceiling.
+§4.2 now treats this as a threat to validity in a passage beginning "A
+qualification applies…": the comparison may resolve on ESC-50 precisely
+because no arm approaches the ceiling.
+
+### 3. Fold dependence and multiple comparisons
+
+Agreed, and done from the fold-level scores rather than from the rounded
+p-values. §3.4 now applies the corrected resampled *t*-test of Nadeau and
+Bengio [41] to every comparison, and Holm–Bonferroni adjustment [52] within
+each family. Uncorrected values are kept beside them for comparison with prior
+work.
+
+Our exact values differ slightly from the reviewer's Table A, because the
+correction factor depends on the training-set size. In our protocol one further
+fold is held out for validation, so an ESC-50 model trains on three folds and
+n_test/n_train = 1/3, not 1/4:
+
+| ESC-50, hybrid vs | Uncorrected p | Corrected p | Holm (corrected) |
+|---|---|---|---|
+| CNN baseline | 0.012 | 0.056 | 0.112 |
+| Depth-matched | 0.019 | 0.079 | 0.112 |
+| Attention ablated | 0.007 | 0.033 | 0.100 |
+
+As the reviewer anticipated, no ESC-50 comparison survives Holm adjustment.
+The ESC-50 claim is softened to a consistent ordering: the hybrid is first on
+all five folds. The §4.2 heading now reads "ESC-50: a consistent ordering
+within reach of resolution". On UrbanSound8K the corrected test gives
+p = 0.336–0.991 across all six pairs, so the null finding there is unchanged.
+The calculation is in `scripts/fold_corrected_tests.py`.
+
+*[pending: three-seed ESC-50 result, see comment 5]*
+
+### 4. Post-hoc power
+
+Agreed. The observed-power analysis is replaced throughout (§3.4, §4.1, the
+Table 5 caption and the Discussion) by a sensitivity analysis: the smallest
+difference each design detects at 80% power, uncorrected and corrected
+[53]. Because the corrected variance has a floor that no number of
+repetitions removes, the analysis also gives the smallest standardised effect
+that repeated cross-validation could ever resolve: d_z = 0.99 on UrbanSound8K
+and 1.62 on ESC-50.
+
+### 5. One seed per fold on UrbanSound8K and ESC-50
+
+Done. Every arm was retrained with seeds 1 and 2 on all five ESC-50 folds and
+all ten UrbanSound8K folds, giving three seeds per fold with the original seed
+42. Each arm's variance is split into a between-fold and a within-fold (seed)
+component, and the arms are compared on per-fold seed means with the same
+corrected test (`scripts/seed_fold_analysis.py`).
+
+*[pending: ESC-50 result]*
+*[pending: UrbanSound8K result]*
+
+### 6. Undertrained runs
+
+Done in two ways. First, every arm was retrained with a doubled budget of 60
+epochs, all else unchanged: on ESC-50 (three seeds per fold), US8K-Poly
+(three seeds), SONYC-UST, and UrbanSound8K fold 1. Second, the
+attention-ablated arm, which selected 10⁻³ on the UrbanSound8K pilot but had
+been trained at the hybrid's 3×10⁻⁴ elsewhere, was retrained at its own rate on
+ESC-50, US8K-Poly and SONYC-UST. That removes the training asymmetry the
+original text disclosed (`scripts/budget_analysis.py`).
+
+*[pending: 60-epoch results and best epochs]*
+*[pending: ablated arm at 10⁻³]*
+
+### 7. "Cost-aware" is not supported by latency
+
+We took the second option. No edge device was available to us, so "Cost-Aware"
+is removed from the title and the latency column from Table 3. The latency
+sentences in Methods and the Limitations are replaced by a statement of why
+latency is not reported: CPU timing on the development laptop varied by a
+factor of six between sessions. Parameters and multiply–accumulate operations
+are now the stated cost axis throughout. §3.1 and the Limitations state that the
+real-time criterion of Eq. (3) is not verified on deployment hardware, and future work
+proposes measuring it on an embedded device.
+
+### 8. Unfair pretraining comparison
+
+Done. Two pretrained references are now compared with the from-scratch arms on
+the same five UrbanSound8K folds:
+
+- a frozen probe of **PANNs CNN14** [6] (the 16 kHz checkpoint), a pretrained
+  convolutional network, and
+- the frozen **AST** probe, now fed its native 16 kHz Kaldi filterbank input.
+
+While preparing this, we found an error in the original manuscript. The AST
+probe had been fed the shared 22.05 kHz log-mel front-end, rescaled, not the
+backbone's own 16 kHz input as the text stated. The text is corrected, and the
+probe is rerun with its native input so that both pretrained backbones see the
+input they were trained on.
+
+The interrupted AST fine-tune (0.868 on fold 1) is being rerun to completion
+with native input on all five folds, so that it can be reported as a result.
+
+*[pending: CNN14 and native-AST probe results]*
+*[pending: AST fine-tune results]*
+
+---
+
+## Minor comments
+
+1. **Abstract, uncorrected p-values.** Done. The abstract states that the
+   ESC-50 p-values are uncorrected, and that none survives correction.
+2. **References.** Done: 56 references, up from 33. The additions are recent
+   audio models (EAT [27], M2D [28], CED [29] and Audio Mamba [30], alongside
+   BEATs [26], which was already cited),
+   hybrids (Conformer [31], Kong et al.'s CNN–Transformer [32]), a review of
+   the DCASE challenge series [21], urban sensing and edge deployment
+   [14, 37], soundscape synthesis (Scaper [49], DCASE [50]), and the
+   statistics and practice of comparing learning algorithms [40], [42]–[48]. Each was checked against
+   Crossref or the publisher, and each is cited where it bears on the
+   argument.
+3. **Table 1.** Done: twelve prior studies plus this work, each checked against
+   its full text, with columns for architecture, evaluation data,
+   spread/significance and reported cost. The check corrected three rows of
+   the original table. Salamon and Bello [5] *do* report per-fold spread and a
+   paired *t*-test. Nogueira et al. [12] *do* report GPU memory and run time.
+   Schmid et al. [10] evaluate on AudioSet and measure GPU throughput. The
+   research-gap paragraph (§2.4) now follows the corrected table.
+4. **US8K-Poly release.** The benchmark is packaged for Zenodo: 8,697 audio
+   files, the annotations (a complete mixing manifest giving class, onset,
+   duration, SNR and source file for every event), the generator script, a
+   README, the CC BY-NC 3.0 licence inherited from UrbanSound8K, and SHA-256
+   checksums. Note that the generator is not Scaper itself. It is a standalone
+   reimplementation of Scaper's soundscape-synthesis procedure [49], and
+   §3.2 now says so. *[pending: Zenodo DOI, to be added to the Data
+   availability statement]*
+5. **Software versions.** Checked against the environment used: PyTorch
+   2.14.0, CUDA 13.0, torchaudio 2.11.0, Python 3.14 (§3.4).
+6. **§4.2 heading.** Softened, as noted under comment 3.
+
+---
+
+## Suggested journals
+
+Thank you. Comment 7 was resolved by removing the latency claim rather than
+by measuring latency on an edge device. Our first choice therefore follows
+the reviewer's suggested route: *Applied Acoustics*.

@@ -40,6 +40,9 @@ clips. Each class is present in between 2,107 and 2,246 soundscapes.
 
 ## Construction
 
+The generator follows the soundscape-synthesis procedure of Scaper (Salamon et
+al., 2017, <https://doi.org/10.1109/WASPAA.2017.8170052>), reimplemented as a
+standalone script so that every mixing decision is written to the annotations.
 For each soundscape the generator draws the number of events uniformly from
 1 to 4. It then picks that many distinct classes, and one source clip per
 class from that split's folds. The background is 1/f (pink) noise at a fixed
