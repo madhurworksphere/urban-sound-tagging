@@ -299,8 +299,9 @@ Not done, and stated as such in the manuscript:
 - **Learning rate was tuned per architecture on UrbanSound8K only.** ESC-50
   now runs every arm at its selected rate. On US8K-Poly the ablated arm at
   1e-3 gains only +0.56 macro-AUPRC (within seed noise), so the decomposition
-  stands. SONYC-UST ran every arm at 3e-4 (ablated-arm rerun queued); on
-  ESC-50 the shared rate cost that arm 6.2 pts.
+  stands. On SONYC-UST it gains +0.62 micro-AUPRC (0.7243) and stays last. Only
+  on ESC-50 did the shared rate matter (6.2 pts). Rates were not retuned per
+  benchmark.
 - **US8K-Poly is unevenly converged at 30 epochs.** The hybrid had plateaued
   while the other three arms were still rising, which favours the hybrid.
 - **No pretrained CNN probe.** The AST probe is compared against from-scratch

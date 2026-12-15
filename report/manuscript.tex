@@ -562,10 +562,11 @@ effect measured on UrbanSound8K, so a single shared rate would have
 confounded the comparison there. Per-architecture selection was, however,
 performed on UrbanSound8K only. On ESC-50, US8K-Poly and SONYC-UST all four
 arms were first trained at $3\times10^{-4}$, which departs from the selected
-rate for the ablated arm alone. On ESC-50 that arm was retrained at its
-selected rate, and the comparison is reported with every arm at its selected
-rate (Section~\ref{sec:esc50}); Sections~\ref{sec:poly} and~5 examine what
-the shared rate may cost elsewhere.
+rate for the ablated arm alone. That arm was therefore retrained at its
+selected rate on all three. On ESC-50 the comparison is reported with every
+arm at its selected rate (Section~\ref{sec:esc50}); on US8K-Poly and
+SONYC-UST the retrained arm moved by less than one point and is reported
+beside the shared-rate run (Sections~\ref{sec:poly} and~\ref{sec:sonyc}).
 
 Four configurations were compared, summarised in Table~\ref{tab:configs}.
 Multiply--accumulate counts were obtained by instrumenting every convolution,
@@ -1097,7 +1098,9 @@ actually recorded by city sensors. It does, and with the same ordering
 0.738 for the convolutional baseline, 0.727 for the depth-matched control and
 0.718 for the ablated arm; on macro-AUPRC, which weights the rare classes
 equally, the margins widen to $+1.93$, $+3.23$ and $+5.22$ points
-respectively.
+respectively. Retrained at its own selected rate of $10^{-3}$, the ablated arm
+reached 0.724 micro-AUPRC ($+0.62$) and 0.582 macro-AUPRC ($+0.50$), with
+macro-F1 0.66 points lower; it remains last, and the ordering is unchanged.
 
 One feature of this table carries more weight than the margins themselves.
 \emph{The depth-matched control falls below the plain convolutional baseline}
@@ -1124,7 +1127,8 @@ comparison is therefore not limited by the training budget.
 (13\,538 train / 538 validation / 664 test). No paired statistics are
 available from a single split; the table is reported as a replication of the
 ordering in Section~\ref{sec:poly}. Note that the depth-matched control falls
-\emph{below} the plain CNN baseline.}
+\emph{below} the plain CNN baseline. The last row retrains the ablated arm at
+its selected learning rate of $10^{-3}$; the others are at $3\times10^{-4}$.}
 \label{tab:sonyc}
 \begin{tabular}{@{}lccc@{}}
 \toprule
@@ -1135,6 +1139,7 @@ CNN--Transformer  & \textbf{0.746} & \textbf{0.629} & \textbf{0.542} \\
 CNN baseline      & 0.738 & 0.609 & 0.515 \\
 Depth-matched     & 0.727 & 0.596 & 0.491 \\
 Attention ablated & 0.718 & 0.577 & 0.500 \\
+\emph{Ablated, $10^{-3}$} & 0.724 & 0.582 & 0.493 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1253,16 +1258,17 @@ are test-fold preferences; the validation fold orders the rates differently
 for the hybrid and the depth-matched control, a further sign that
 single-fold learning-rate preferences are noisy. Any
 single shared learning rate therefore handicaps at least one architecture, and
-a comparison conducted at one rate --- as the US8K-Poly and SONYC-UST
-comparisons in this paper were, and as most published comparisons are ---
-carries a bias whose sign depends on which rate was chosen. ESC-50 shows its
-size: at the hybrid's rate rather than its own, the ablated arm lost 6.2
-macro-F1 points, enough to make a non-significant difference appear
-significant (Section~\ref{sec:esc50}). This does not invalidate the results above, since the
-shared rate was fixed before the comparison and the reported effects are
-smaller than the tuning spread in any case; it does mean that no
-single-learning-rate comparison in this literature, including this one, should
-be read as establishing an architecture's ceiling.
+a comparison conducted at one rate --- as most published comparisons are ---
+carries a bias whose sign depends on which rate was chosen, and whose size
+depends on the benchmark. At the hybrid's rate rather than its own, the
+ablated arm lost 6.2 macro-F1 points on ESC-50, enough to make a
+non-significant difference appear significant (Section~\ref{sec:esc50}), but
+only 0.56 macro-AUPRC points on US8K-Poly and 0.62 micro-AUPRC points on
+SONYC-UST, where no conclusion changes. Every comparison involving that arm is
+therefore reported at its selected rate as well. Because the rates were
+selected on one fold of one benchmark, however, no single-learning-rate
+comparison in this literature, including this one, should be read as
+establishing an architecture's ceiling.
 
 \begin{table}[htbp]
 \centering\small
@@ -1406,11 +1412,11 @@ and on US8K-Poly, where seed variation is 0.67 points pooled. Seeds do not add
 folds: on ESC-50 the five-fold partition, not the number of runs, is the
 binding constraint, and differences below 4.3 to 7.3 points remain beyond
 the design's resolution. Per-architecture learning-rate
-selection was performed on UrbanSound8K only. ESC-50 is reported with every
-arm at its selected rate, but on US8K-Poly and SONYC-UST the ablated arm ran at
-the shared rate, which on ESC-50 cost it 6.2 points; this biases every
-comparison involving that arm, including the depth term of the
-decomposition. The Wilcoxon signed-rank test is uninformative at $n \le 5$
+selection was performed on UrbanSound8K only, and the rates selected there
+were carried to the other benchmarks without retuning. Retraining the ablated
+arm at its selected rate moved it by 6.2 points on ESC-50 but by less than one
+point on US8K-Poly and SONYC-UST, so the decomposition holds at either rate;
+whether rates tuned on each benchmark would change the ordering is untested. The Wilcoxon signed-rank test is uninformative at $n \le 5$
 because its smallest attainable two-sided $p$ is 0.0625 at $n = 5$ and 0.125 at
 $n = 4$, so every ESC-50 and AST comparison relies on the $t$-test and its
 normality assumption. SONYC-UST provides a single official split, so its

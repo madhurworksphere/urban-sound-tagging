@@ -49,6 +49,8 @@ fold-dependence correction plus Holm (`scripts/fold_corrected_tests.py`).
   ffn +0.49 were still rising.
 - **SONYC-UST v2.3, 13,538 / 538 / 664.** hybrid micro-AUPRC 0.7460, macro
   0.6287, macro-F1 0.5421; cnn 0.7383; hybrid_ffn 0.7269; hybrid_noattn 0.7181.
+  Ablated arm at its own 1e-3 (`results_sonyc_lr`): micro 0.7243 (+0.62), macro
+  0.5815, macro-F1 0.4933; still last, in both manuscripts (Table 10 row).
   Note the ordering: the depth-matched arm falls *below* the plain CNN while the
   hybrid sits above it, so the real-audio advantage is not a capacity effect.
 - **AST frozen probe, US8K folds 1-5.** 0.8266 +- 0.0480 macro-F1 at 0.01 M

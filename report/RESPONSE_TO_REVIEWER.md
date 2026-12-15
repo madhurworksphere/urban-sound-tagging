@@ -175,7 +175,19 @@ attention term (+3.54) is unaffected, and the depth term becomes +7.97 instead
 of +8.53, so the ablation alone would overstate attention 3.3-fold instead of
 3.4-fold. §4.4 and Table 8 report both rates.
 
-*[pending: the ablated arm at 10⁻³ on SONYC-UST]*
+**Ablated arm at its own rate, SONYC-UST (complete: one run, as for every arm
+there).** Again a small change: 0.724 micro-AUPRC at 10⁻³ against 0.718 at the
+shared rate (+0.62), macro-AUPRC 0.582 against 0.577, macro-F1 0.493 against
+0.500. The arm stays last, and the ordering hybrid > CNN > depth-matched >
+ablated is unchanged. §4.5 and Table 10 report both rates.
+
+**What changed across the paper.** The shared rate cost the ablated arm 6.2
+points on ESC-50 and under one point on the two multi-label benchmarks. Methods
+now say that the arm was retrained at its selected rate on every benchmark. §4.7
+states that the bias of a single shared rate varies in size by benchmark, with
+the three measured values. The limitation that the ablated arm ran only at the
+shared rate is replaced by the measured result. It also says what remains
+untested: rates tuned separately on each benchmark.
 
 ### 7. "Cost-aware" is not supported by latency
 
