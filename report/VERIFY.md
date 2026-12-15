@@ -58,10 +58,9 @@ sets `latency_trustworthy: false` when the ratio leaves `[0.8, 1.25]`.
 **How this was resolved.** No fixed-clock target was obtained, so the cost axis
 in the manuscript is **parameters and MACs**, which are deterministic and
 hardware-independent and were verified against a hand calculation of the
-convolutional stack. Table 4 still prints a latency column for completeness,
-captioned so that it must not be used to order configurations whose MAC counts
-are within a factor of two of each other; the frozen AST failed the stability
-check outright and its entry reads "not measurable". **No real-time factor is
+convolutional stack. The manuscript reports no latency: the latency column was
+removed from the configurations table in response to the December reviewer
+report, and "Cost-Aware" was dropped from the title. **No real-time factor is
 claimed anywhere in the study**, and the "RTF 5.13" figure that appeared in
 working notes is withdrawn. The limitation is stated in the manuscript's
 Discussion and listed as future work.

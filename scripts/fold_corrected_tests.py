@@ -24,7 +24,7 @@ def load(group, metric='macro_f1'):
     d = {}
     for p in glob.glob(os.path.join(ROOT, group, '*', 'metrics.json')):
         n = os.path.basename(os.path.dirname(p))
-        m = re.match(r'^(?:us8k|esc50|astfrozen)_(.+?)_seed42_fold(\d+)$', n)
+        m = re.match(r'^(?:us8k|esc50|astfrozen|astfrozennative|cnn14frozen|astftnative)_(.+?)_seed42_fold(\d+)$', n)
         if not m: continue
         d.setdefault(m.group(1), {})[int(m.group(2))] = json.load(open(p))['test'][metric]
     return d
@@ -80,6 +80,20 @@ out['esc50'] = family('ESC-50, hybrid vs others', [('hybrid', a) for a in arms[1
 out['esc50_all6'] = family('ESC-50, all six pairs', list(itertools.combinations(arms, 2)), es, list(range(1, 6)), 0.3333)
 both = {**us, 'ast_frozen': ast['ast_frozen']}
 out['ast'] = family('AST frozen probe vs arms, US8K folds 1-5', [('ast_frozen', a) for a in arms], both, list(range(1, 6)), 0.1338)
+# Pretrained references added for the reviewer: each backbone fed its own 16 kHz
+# input, as a frozen probe, plus the full AST fine-tune. Reported when complete.
+for group, model, title in [('results_cnn14', 'cnn14_frozen', 'CNN14 frozen probe'),
+                            ('results_ast_native', 'ast_frozen_native', 'AST frozen probe, native input'),
+                            ('results_ast_ft', 'ast_native', 'AST fine-tuned, native input')]:
+    got = load(group).get(model, {})
+    if sorted(got) != list(range(1, 6)):
+        print('\n%s: folds %s of 1-5 present; skipped' % (title, sorted(got)))
+        continue
+    both[model] = got
+    out[model] = family('%s vs arms, US8K folds 1-5' % title, [(model, a) for a in arms], both, list(range(1, 6)), 0.1338)
+    print('  %s mean %.4f sd %.4f' % (model, np.mean([got[f] for f in range(1, 6)]), np.std([got[f] for f in range(1, 6)], ddof=1)))
+if all(m in both for m in ('cnn14_frozen', 'ast_frozen_native')):
+    out['probes'] = family('Pretrained CNN vs pretrained transformer, frozen probes', [('ast_frozen_native', 'cnn14_frozen'), ('ast_frozen_native', 'ast_frozen')], both, list(range(1, 6)), 0.1338)
 # ESC-50 per-fold ordering
 print('\nESC-50 per fold:'); 
 for f in range(1, 6): print('  fold', f, ' '.join('%s=%.3f' % (a, es[a][f]) for a in arms), ' hybrid first:', max(arms, key=lambda a: es[a][f]) == 'hybrid')

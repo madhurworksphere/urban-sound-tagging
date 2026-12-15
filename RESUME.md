@@ -82,12 +82,10 @@ Earlier committed figures were also internally inconsistent (hybrid 1057 ms at
 with +-23% s.d. Parameters and MACs are deterministic and are the reported cost
 axis.
 
-The manuscript's Table 4 does still print a latency column, for completeness,
-with a caption stating that it must not be used to order configurations whose
-MAC counts are within a factor of two of each other; the frozen AST failed the
-stability check outright and its entry reads "not measurable". That is the only
-place latency appears. No real-time factor is claimed, and the "RTF 5.13" figure
-that appeared in earlier notes is withdrawn.
+Following the December reviewer report, the manuscript reports no latency at
+all: the latency column is gone from the configurations table and "Cost-Aware"
+from the title. No real-time factor is claimed, and the "RTF 5.13" figure that
+appeared in earlier notes is withdrawn.
 
 Cost at 4 s, from `report/tables/cost_4s.json`: cnn 4.69 M / 8.96 GMACs;
 hybrid 3.39 / 6.62; hybrid_ffn 3.39 / 6.62; hybrid_noattn 1.28 / 6.53;
@@ -146,12 +144,19 @@ consecutive python-free minutes via `tasklist` instead.
   effect is the 50-epoch pilot; the 7.1/7.3-point spreads are the 20-epoch sweep.
   They are different experiments, not an inconsistency.
 - SONYC-UST is not undertrained: best epochs 23-29 and flat curves.
-- Requested by the December reviewer report and not yet done (need GPU time or
-  a decision): 3 seeds per fold on US8K and ESC-50; per-arm LR tuning on the
-  other three datasets; longer US8K-Poly budget; a frozen CNN14 probe; finish
-  or drop the interrupted AST fine-tune (0.868, fold 1); edge-device latency or
-  dropping "cost-aware" from the title; Table 1 expanded to 10-15 studies;
-  US8K-Poly on Zenodo with a DOI.
+- December reviewer report. Done in the text: "Cost-Aware" dropped and latency
+  removed; Table 1 rebuilt with 12 checked studies; 54 references; the AST
+  front-end statement corrected (the probe was fed the shared 22.05 kHz
+  front-end, not its native 16 kHz input). Queued on the GPU
+  (`jobs/revision_queue.txt`, run by `scripts/job_queue.py`, log in
+  `revision_queue.log`): seeds 1 and 2 on every fold of ESC-50 and US8K;
+  the ablated arm at its own rate (1e-3) on ESC-50, US8K-Poly and SONYC; a
+  60-epoch budget on ESC-50, US8K-Poly, US8K fold 1 and SONYC; frozen CNN14
+  and native-input AST probes on US8K folds 1-5; the AST fine-tune with native
+  input on folds 1-5. Analysis: `scripts/seed_fold_analysis.py`,
+  `scripts/fold_corrected_tests.py`. US8K-Poly is packaged for Zenodo by
+  `scripts/package_us8k_poly.py` (deposit files in `release/us8k-poly/`); the
+  deposit itself needs the user's Zenodo account.
 - `report/main.tex`, `report/review1_body.tex` and the two slide decks are
   earlier submitted deliverables. Their figures have been brought in line with
   the manuscript, so the regenerated PDFs no longer match what was submitted at

@@ -101,10 +101,11 @@ means for the same models differ by up to 6×, within-session s.d. reaches 23% o
 the mean, and one re-profiling run returned 4002 ± 5481 ms at a drift ratio of
 0.4, which the profiler's detector rejects. The manuscript tabulates measured
 latency for completeness with an explicit warning that it must not be used to
-order configurations whose MACs are within a factor of two; the frozen AST failed
-the stability check outright and its latency is omitted. **No real-time factor is
-claimed anywhere**, and the "RTF 5.13" figure that circulated in earlier notes is
-withdrawn.
+The
+manuscript reports no latency at all; following the December reviewer report the
+latency column was removed and "Cost-Aware" dropped from the title. **No
+real-time factor is claimed anywhere**, and the "RTF 5.13" figure that
+circulated in earlier notes is withdrawn.
 
 | Arm | Params (M) | GMACs / 4 s clip |
 |---|---:|---:|
@@ -269,15 +270,16 @@ references; one pre-existing 1.48 pt overfull hbox remains.
 
 ## Status
 
-All planned training is complete: 98 metric-bearing runs across four datasets,
-plus 8 early single-fold exploratory runs in `results/`. Nothing is queued.
-See `RESUME.md` for canonical numbers and the environment gotchas.
+The original study comprises 98 metric-bearing runs across four datasets, plus 8
+early single-fold exploratory runs in `results/`. The runs requested by the
+December reviewer report are queued in `jobs/revision_queue.txt` and run by
+`scripts/job_queue.py`; see `RESUME.md` for their status, the canonical numbers
+and the environment gotchas.
 
 Not done, and stated as such in the manuscript:
 
-- **No trustworthy latency.** No fixed-clock target was obtained, so the cost
-  axis is parameters and MACs; the latency column in the manuscript carries a
-  caveat that it cannot order similar-MAC configurations.
+- **No latency.** No fixed-clock target or embedded device was available, so
+  the cost axis is parameters and MACs and the manuscript reports no latency.
 - **SONYC-UST is a single run per arm**, not a seed sweep, so its 2.8-point
   spread carries no variance estimate.
 - **US8K-Poly polyphony breakdowns are single-seed**, and captioned as such.
