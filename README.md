@@ -25,14 +25,21 @@ The same four arms, the same front-end, the same protocol:
 |---|---:|---:|
 | Fold-difficulty spread | **15.4** pts | **8.4** pts |
 | Architectural spread | 1.3 pts | 8.8 pts |
-| Comparison resolves? | **no** (p = 0.162–0.987) | **yes** (p = 0.007–0.019) |
+| Significant, uncorrected paired *t* | no (p = 0.162–0.987) | yes (p = 0.007–0.019) |
+| Significant, fold-corrected + Holm | no (p = 1.00) | **no** (p = 0.10–0.11) |
+| Resolvable by adding seeds? | **no** — power capped at 27% | **yes** — 3 seeds/fold ≈ 82–93% power |
 
 On UrbanSound8K the benchmark's own variance is about twelve times the effect
-being measured, and between 34 and more than 263,000 folds would be needed for
-80% power against the ten it provides. On ESC-50 the inequality reverses and the
-hybrid leads on every individual fold. Nothing methodological differed between
-those two runs. A field that draws architectural conclusions one benchmark at a
-time can obtain opposite answers with no one making a mistake.
+being measured. Once the test accounts for the training data that
+cross-validation folds share (Nadeau–Bengio corrected resampled *t*-test), no
+number of repeated runs could lift power above 27%: every observed effect
+(d_z ≤ 0.48) sits below the floor of 0.99 that repetition cannot cross. On
+ESC-50 the inequality reverses and the hybrid leads on every individual fold,
+but at five folds that lead is significant only before correction. Its effect
+sizes (d_z 1.71–2.33) sit above ESC-50's floor of 1.62, so three seeds per fold
+would be expected to confirm it. A field that draws architectural conclusions
+one benchmark at a time, with the uncorrected tests that are standard practice,
+can obtain opposite answers to the same question.
 
 Two further results follow from the design:
 
@@ -163,6 +170,7 @@ scripts/
   run_queue.py        serialised run queue, --skip-existing on by default
   lr_sweep.py         learning-rate sensitivity sweep
   significance.py     paired tests, CIs, effect sizes, post-hoc power
+  fold_corrected_tests.py  Nadeau–Bengio corrected t-test, Holm, sensitivity (MDE)
   make_report_tables.py  results/*.json -> LaTeX tables + figures
   check_tex.py        report structure + citation + recency audit
   ast_folds.sh        one AST fold per process, 3 attempts each
@@ -273,3 +281,12 @@ Not done, and stated as such in the manuscript:
 - **SONYC-UST is a single run per arm**, not a seed sweep, so its 2.8-point
   spread carries no variance estimate.
 - **US8K-Poly polyphony breakdowns are single-seed**, and captioned as such.
+- **One seed per fold on UrbanSound8K and ESC-50.** On ESC-50 this is the
+  binding constraint: three seeds per fold are what the corrected test needs.
+- **Learning rate was tuned per architecture on UrbanSound8K only.** ESC-50,
+  US8K-Poly and SONYC-UST ran every arm at 3e-4, which handicaps the ablated arm
+  (selected 1e-3) and may inflate the depth term of the decomposition by ~2 pts.
+- **US8K-Poly is unevenly converged at 30 epochs.** The hybrid had plateaued
+  while the other three arms were still rising, which favours the hybrid.
+- **No pretrained CNN probe.** The AST probe is compared against from-scratch
+  models only; a frozen CNN14 probe would isolate pretraining from architecture.

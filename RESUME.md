@@ -9,23 +9,34 @@ nothing is mid-flight. The deliverable of record is `report/manuscript.pdf`
 
 The thesis is **benchmark choice determines whether the architecture question is
 answerable at all**, not that architecture is irrelevant. The identical
-four-arm comparison is irresolvable on one benchmark and separates cleanly on
-another, with no methodological difference between the two runs.
+four-arm comparison cannot be resolved on one benchmark however many runs are
+added, and is consistently ordered, within reach of resolution, on another.
+Significance is reported both uncorrected and with the Nadeau–Bengio
+fold-dependence correction plus Holm (`scripts/fold_corrected_tests.py`).
 
 - **UrbanSound8K, 10 folds.** cnn 0.7725 +- 0.0528, hybrid 0.7820 +- 0.0481,
   hybrid_ffn 0.7727 +- 0.0489, hybrid_noattn 0.7688 +- 0.0383 (macro-F1).
   Fold difficulty spans **15.4 points** against a **1.3-point** architectural
-  spread, about 12x. All six pairs non-significant, p = 0.162-0.987;
-  n_80 ranges from 34 folds to 263,699 against the ten the benchmark provides.
+  spread, about 12x. All six pairs non-significant, p = 0.162-0.987
+  (corrected 0.336-0.991, Holm 1.00). Sensitivity: corrected MDE 3.5-5.1 pts;
+  observed d_z <= 0.48 is below the 0.99 floor, so power can never exceed 27%
+  however many repeats are run. (The old post-hoc n_80 figures are retired.)
 - **ESC-50, 5 folds.** hybrid 0.6598 +- 0.0221, cnn 0.6152 +- 0.0357,
   hybrid_ffn 0.5896 +- 0.0565, hybrid_noattn 0.5721 +- 0.0473. Fold spread
-  **8.4** is *below* the architectural spread **8.8**, so the comparison
-  resolves: t-test p = 0.007-0.019, and the hybrid leads on every single fold.
+  **8.4** is *below* the architectural spread **8.8**, and the hybrid leads on
+  every single fold. Uncorrected t-test p = 0.007-0.019; corrected 0.033-0.079;
+  corrected + Holm 0.100-0.112, so **not significant**. d_z 1.71-2.33 is above
+  the 1.62 floor: 3 seeds/fold would give ~82% (vs cnn) to 93% (vs ablated)
+  power if the fold-level effects hold.
 - **US8K-Poly, 3 seeds, macro-AUPRC.** hybrid 0.8477 +- 0.0107,
   cnn 0.8223 +- 0.0046, hybrid_ffn 0.8123 +- 0.0027, hybrid_noattn
   0.7270 +- 0.0089. The depth-matched control decomposes the 12.07-point total
   into **+8.53 depth** and **+3.54 attention**; an ablation that removes both
   therefore overstates attention by about 3.4x. Pooled seed s.d. 0.67.
+  Two biases: the ablated arm ran at 3e-4 not its selected 1e-3 (depth term may
+  be ~2 pts high; attention term unaffected), and at 30 epochs the hybrid had
+  plateaued (-0.15 pts over the last 5 epochs) while cnn +1.28, noattn +0.79,
+  ffn +0.49 were still rising.
 - **SONYC-UST v2.3, 13,538 / 538 / 664.** hybrid micro-AUPRC 0.7460, macro
   0.6287, macro-F1 0.5421; cnn 0.7383; hybrid_ffn 0.7269; hybrid_noattn 0.7181.
   Note the ordering: the depth-matched arm falls *below* the plain CNN while the
@@ -130,6 +141,17 @@ consecutive python-free minutes via `tasklist` instead.
 
 - One overfull hbox of 1.48 pt in `manuscript.tex`. Pre-existing, verified
   against the backup; harmless.
+- Epoch budgets differ by experiment: main runs 30, the learning-rate selection
+  pilot in `results/` 50, the sweep in `results_lrsweep/` 20. The 8.3-point LR
+  effect is the 50-epoch pilot; the 7.1/7.3-point spreads are the 20-epoch sweep.
+  They are different experiments, not an inconsistency.
+- SONYC-UST is not undertrained: best epochs 23-29 and flat curves.
+- Requested by the December reviewer report and not yet done (need GPU time or
+  a decision): 3 seeds per fold on US8K and ESC-50; per-arm LR tuning on the
+  other three datasets; longer US8K-Poly budget; a frozen CNN14 probe; finish
+  or drop the interrupted AST fine-tune (0.868, fold 1); edge-device latency or
+  dropping "cost-aware" from the title; Table 1 expanded to 10-15 studies;
+  US8K-Poly on Zenodo with a DOI.
 - `report/main.tex`, `report/review1_body.tex` and the two slide decks are
   earlier submitted deliverables. Their figures have been brought in line with
   the manuscript, so the regenerated PDFs no longer match what was submitted at

@@ -129,10 +129,23 @@ Three things are easy to get wrong when quoting this work:
 1. **The Wilcoxon floor.** The exact two-sided test cannot return significance
    at n ≤ 5; its smallest attainable p is 2/2ⁿ, so 0.0625 at n=5. Every ESC-50
    and AST comparison sits at that floor by construction. Quote the paired
-   *t*-test there, and never present 0.0625 as evidence of a real null.
+   *t*-test there (uncorrected and fold-corrected), and never present 0.0625
+   as evidence of a real null.
 2. **AST is folds 1–5 only.** Folds 1–5 are harder than 6–10. Comparing the
    n=5 probe against the in-house arms' 10-fold means inflates its margin by
    roughly a point.
 3. **Attention is +3.54, not +12.07.** The 12.07-point gap over the naive
    ablation includes +8.53 from encoder depth. Quoting the ablation gap as the
    attention effect overstates it by about 3.4×.
+4. **ESC-50 is not significant after correction.** Uncorrected paired *t*
+   gives p = 0.007–0.019, but the Nadeau–Bengio corrected test with Holm gives
+   0.100–0.112. Quote it as a consistent ordering (hybrid first on all five
+   folds) that three seeds per fold could confirm, never as "significant".
+   The AST probe advantage does survive correction (Holm p = 0.017–0.047).
+5. **Do not quote post-hoc n₈₀.** It was replaced by a sensitivity analysis
+   (MDE at 80% power, and the d_z floor that repetition cannot cross: 0.99 on
+   UrbanSound8K, 1.62 on ESC-50).
+6. **The learning rate was tuned per architecture on UrbanSound8K only.** The
+   other three datasets ran every arm at 3e-4. The 8.3-point LR effect is a
+   50-epoch pilot; the 7.1/7.3-point spreads are a 20-epoch sweep; the main
+   runs are 30 epochs.
