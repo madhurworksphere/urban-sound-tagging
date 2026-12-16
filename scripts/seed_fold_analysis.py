@@ -32,7 +32,8 @@ DESIGN = {   # result groups, folds, n_test/n_train (see fold_corrected_tests.py
                   extra={'hybrid_noattn@1e-3': ('results_esc50_lr', 'hybrid_noattn')},
                   selected={'hybrid_noattn': 'hybrid_noattn@1e-3'}, primary='hybrid'),
     'esc50_e60': dict(groups=['results_esc50_e60'], folds=range(1, 6), ratio=0.3333,
-                      extra={}, primary='hybrid'),   # 60-epoch budget, every arm at 3e-4 (comment 6)
+                      extra={'hybrid_noattn@1e-3': ('results_esc50_e60_lr', 'hybrid_noattn')},
+                      selected={'hybrid_noattn': 'hybrid_noattn@1e-3'}, primary='hybrid'),   # 60-epoch budget, every arm at 3e-4 (comment 6)
     'us8k': dict(groups=['results_5fold', 'results_5fold_seeds'], folds=range(1, 11), ratio=0.1251,
                  extra={}, primary=None),
 }

@@ -14,6 +14,7 @@ ast_probe_native | DISABLE_KERNEL_MAPPING=1,HF_HUB_OFFLINE=1 | --config configs/
 # Major comment 6, part 2: a doubled budget, everything else unchanged.
 esc50_e60     |  | --config configs/esc50_hybrid.yaml --models hybrid cnn hybrid_ffn hybrid_noattn --folds 1 2 3 4 5 --seeds 42 1 2 --epochs 60 --lr 0.0003 --out results_esc50_e60
 poly_e60      |  | --config configs/poly_gpu.yaml --models hybrid cnn hybrid_ffn hybrid_noattn --seeds 42 1 2 --epochs 60 --out results_poly_e60
+esc50_e60_noattn_lr1e3 |  | --config configs/esc50_hybrid.yaml --models hybrid_noattn --folds 1 2 3 4 5 --seeds 42 1 2 --epochs 60 --lr 0.001 --out results_esc50_e60_lr
 us8k_e60_f1   |  | --config configs/us8k_gpu.yaml --models hybrid cnn hybrid_ffn --folds 1 --epochs 60 --lr 0.0003 --out results_5fold_e60
 us8k_e60_f1_noattn |  | --config configs/us8k_gpu.yaml --models hybrid_noattn --folds 1 --epochs 60 --lr 0.001 --out results_5fold_e60
 sonyc_e60     |  | --config configs/sonyc_hybrid.yaml --models hybrid cnn hybrid_ffn hybrid_noattn --epochs 60 --lr 0.0003 --out results_sonyc_e60
