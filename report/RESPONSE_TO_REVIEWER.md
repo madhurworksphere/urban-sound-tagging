@@ -320,14 +320,14 @@ updated. The analysis is `scripts/ast_native_analysis.py`, and its output is
    paired *t*-test. Nogueira et al. [12] *do* report GPU memory and run time.
    Schmid et al. [10] evaluate on AudioSet and measure GPU throughput. The
    research-gap paragraph (§2.4) now follows the corrected table.
-4. **US8K-Poly release.** The benchmark is packaged for Zenodo: 8,697 audio
+4. **US8K-Poly release.** The benchmark is deposited on Zenodo at
+   https://doi.org/10.5281/zenodo.25285684: 8,697 audio
    files, the annotations (a complete mixing manifest giving class, onset,
    duration, SNR and source file for every event), the generator script, a
    README, the CC BY-NC 3.0 licence inherited from UrbanSound8K, and SHA-256
    checksums. Note that the generator is not Scaper itself. It is a standalone
    reimplementation of Scaper's soundscape-synthesis procedure [49], and
-   §3.2 now says so. *[pending: Zenodo DOI, to be added to the Data
-   availability statement]*
+   §3.2 now says so. The DOI is given in the Data availability statement.
 5. **Software versions.** Checked against the environment used: PyTorch
    2.14.0, CUDA 13.0, torchaudio 2.11.0, Python 3.14 (§3.4).
 6. **§4.2 heading.** Softened, as noted under comment 3.

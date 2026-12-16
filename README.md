@@ -151,7 +151,7 @@ circulated in earlier notes is withdrawn.
 | UrbanSound8K | 10-class single-label, 10 official folds | Zenodo record 1203745 → `data/UrbanSound8K` |
 | ESC-50 | 50-class single-label, 5 official folds | `karolpiczak/ESC-50` → `data/ESC-50` |
 | SONYC-UST v2.3 | 8 coarse multi-label, real sensor audio | Zenodo record 3966543 → `data/sonyc-ust` |
-| US8K-Poly | 10-class multi-label, controlled polyphony | generated locally → `data/us8k-poly` |
+| US8K-Poly | 10-class multi-label, controlled polyphony | [doi:10.5281/zenodo.25285684](https://doi.org/10.5281/zenodo.25285684), or generate locally → `data/us8k-poly` |
 
 ```bash
 python scripts/download_data.py --dataset us8k  --yes
