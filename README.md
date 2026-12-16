@@ -98,6 +98,14 @@ unresolved) at **7.99 GMACs**, a thirteenth of AST's. It does not lose on
 pipeline, not to pretraining. Its 80.8 M parameters are 24× the hybrid's.
 Analysis: `scripts/cnn14_analysis.py`.
 
+Fed its **native 16 kHz filterbank**, the AST probe reaches **0.8526 ± 0.0552**:
++2.60 over the shared front-end (ahead on 5/5 folds, corrected p = 0.059),
++7.12 to +8.69 over the from-scratch arms (Holm after fold correction
+0.002–0.011), and −0.21 against CNN14 (corrected p = 0.935). CNN14's lead was
+the front-end; on their own inputs the two backbones are level, CNN14 at a
+thirteenth of the computation. The AST losses on `drilling` (−1.2) and
+`car_horn` (−2.8) shrink but persist. Analysis: `scripts/ast_native_analysis.py`.
+
 AST is compared on folds 1–5 only. Those folds are harder than 6–10, so pitting
 an n=5 result against 10-fold means would inflate its margin by about a point.
 
@@ -313,6 +321,5 @@ Not done, and stated as such in the manuscript:
   benchmark.
 - **US8K-Poly is unevenly converged at 30 epochs.** The hybrid had plateaued
   while the other three arms were still rising, which favours the hybrid.
-- **The two pretrained probes differ in front-end as well as architecture.**
-  CNN14 sees its native input and the AST probe the shared 22.05 kHz front-end;
-  a native-input AST probe is queued to separate the two.
+- **The main AST rows use the shared 22.05 kHz front-end,** which understates
+  that probe by 2.6 points; the native-input rerun is reported beside them.

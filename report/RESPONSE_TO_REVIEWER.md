@@ -202,7 +202,7 @@ proposes measuring it on an embedded device.
 
 ### 8. Unfair pretraining comparison
 
-Partly complete; the remaining runs are queued. Two pretrained references are now compared with the from-scratch arms on
+Both probes are complete; the AST fine-tune is still running. Two pretrained references are now compared with the from-scratch arms on
 the same five UrbanSound8K folds:
 
 - a frozen probe of **PANNs CNN14** [6] (the 16 kHz checkpoint), a pretrained
@@ -257,8 +257,45 @@ What this changes in the paper:
 contribution (v), the Discussion and the Conclusion are updated. The analysis is
 `scripts/cnn14_analysis.py`, and its output is `results_cnn14/cnn14_analysis.json`.
 
-*[pending: native-input AST probe, which tests whether CNN14's 2.8-point lead
-over the AST probe comes from AST's mismatched front-end]*
+**Native-input AST probe (complete: folds 1–5).** Fed its own 16 kHz filterbank,
+the frozen AST probe reached 0.853 ± 0.055 macro-F1 (accuracy 0.845), with the
+same 0.01 M trainable parameters and 20-epoch recipe.
+
+| Native AST probe vs | Δ (points) | 95% CI | Uncorrected p | Corrected p (Holm) |
+|---|---|---|---|---|
+| Depth-matched | +7.12 | [+4.40, +9.84] | 0.002 | 0.005 (0.010) |
+| CNN–Transformer | +7.28 | [+5.86, +8.70] | <0.001 | <0.001 (0.002) |
+| CNN baseline | +8.55 | [+4.49, +12.60] | 0.004 | 0.011 (0.011) |
+| Attention ablated | +8.69 | [+5.89, +11.50] | 0.001 | 0.003 (0.008) |
+| AST probe, shared front-end | +2.60 | [+0.46, +4.73] | 0.028 | 0.059 |
+| CNN14 probe | −0.21 | [−5.49, +5.07] | 0.917 | 0.935 |
+
+What this changes in the paper:
+
+- **CNN14's lead came from the front-end.** On their own inputs the two
+  pretrained backbones are level (0.853 against 0.855, corrected p = 0.935).
+  The convolutional one gets there at a thirteenth of the computation, so the
+  gain belongs to pretraining, not to the transformer.
+- **The shared front-end understated the original AST probe by 2.6 points.**
+  The native-input probe is ahead on all five folds (corrected p = 0.059). With
+  native input every comparison with the from-scratch arms survives Holm
+  adjustment, and the gains rise from 4.5–6.1 to 7.1–8.7 points. The original
+  rows are kept in Table 11 as a comparison of complete pipelines and labelled
+  as such.
+- **The transient losses persist on native input but are smaller.** *drilling*
+  moves from −4.5 to −1.2 and *car_horn* from −4.0 to −2.8 against the hybrid.
+  CNN14 does not lose on either class, so the losses belong to the AST backbone,
+  not to its front-end or to pretraining.
+- **Fold behaviour is unchanged.** The fold spread is 0.055, again inside the
+  from-scratch range, and fold difficulty correlates with the from-scratch mean
+  at r = +0.946.
+
+§4.6, Table 3 (new row), Table 11 (new native-input block), the abstract,
+contribution (v), the Discussion, the Limitations and the Conclusion are
+updated. The analysis is `scripts/ast_native_analysis.py`, and its output is
+`results_ast_native/ast_native_analysis.json`; the paired tests are also in the
+"probes" family of `scripts/fold_corrected_tests.py`.
+
 *[pending: AST fine-tune results]*
 
 ---

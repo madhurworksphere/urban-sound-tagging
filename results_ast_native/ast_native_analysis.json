@@ -1,0 +1,278 @@
+{
+ "folds": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "per_class": {
+  "air_conditioner": {
+   "native": 0.7001,
+   "ast": 0.7078,
+   "cnn14": 0.7552,
+   "hybrid": 0.5237
+  },
+  "car_horn": {
+   "native": 0.8306,
+   "ast": 0.8187,
+   "cnn14": 0.856,
+   "hybrid": 0.8582
+  },
+  "children_playing": {
+   "native": 0.9277,
+   "ast": 0.8989,
+   "cnn14": 0.9167,
+   "hybrid": 0.8273
+  },
+  "dog_bark": {
+   "native": 0.9447,
+   "ast": 0.9032,
+   "cnn14": 0.9206,
+   "hybrid": 0.8887
+  },
+  "drilling": {
+   "native": 0.7815,
+   "ast": 0.749,
+   "cnn14": 0.7954,
+   "hybrid": 0.7938
+  },
+  "engine_idling": {
+   "native": 0.8018,
+   "ast": 0.7472,
+   "cnn14": 0.7668,
+   "hybrid": 0.6383
+  },
+  "gun_shot": {
+   "native": 0.973,
+   "ast": 0.9756,
+   "cnn14": 0.9755,
+   "hybrid": 0.9482
+  },
+  "jackhammer": {
+   "native": 0.7411,
+   "ast": 0.7009,
+   "cnn14": 0.7301,
+   "hybrid": 0.6349
+  },
+  "siren": {
+   "native": 0.9709,
+   "ast": 0.9309,
+   "cnn14": 0.9331,
+   "hybrid": 0.8521
+  },
+  "street_music": {
+   "native": 0.8599,
+   "ast": 0.8524,
+   "cnn14": 0.8825,
+   "hybrid": 0.8435
+  }
+ },
+ "per_class_gain_native_over_hybrid": {
+  "air_conditioner": 17.6,
+  "car_horn": -2.8,
+  "children_playing": 10.0,
+  "dog_bark": 5.6,
+  "drilling": -1.2,
+  "engine_idling": 16.4,
+  "gun_shot": 2.5,
+  "jackhammer": 10.6,
+  "siren": 11.9,
+  "street_music": 1.6
+ },
+ "per_class_gain_native_over_ast": {
+  "air_conditioner": -0.8,
+  "car_horn": 1.2,
+  "children_playing": 2.9,
+  "dog_bark": 4.1,
+  "drilling": 3.2,
+  "engine_idling": 5.5,
+  "gun_shot": -0.3,
+  "jackhammer": 4.0,
+  "siren": 4.0,
+  "street_music": 0.8
+ },
+ "r_hybridF1_gain_native": -0.713,
+ "per_fold": {
+  "native": [
+   0.8592,
+   0.8296,
+   0.7967,
+   0.8345,
+   0.943
+  ],
+  "cnn14": [
+   0.897,
+   0.8692,
+   0.8097,
+   0.8157,
+   0.882
+  ],
+  "ast": [
+   0.807,
+   0.8125,
+   0.7897,
+   0.8132,
+   0.9107
+  ],
+  "hybrid": [
+   0.781,
+   0.7644,
+   0.7165,
+   0.7508,
+   0.8864
+  ],
+  "cnn": [
+   0.7251,
+   0.7833,
+   0.6998,
+   0.7629,
+   0.8646
+  ],
+  "hybrid_ffn": [
+   0.7737,
+   0.7882,
+   0.704,
+   0.7794,
+   0.8617
+  ],
+  "hybrid_noattn": [
+   0.7507,
+   0.7627,
+   0.7079,
+   0.7734,
+   0.8336
+  ]
+ },
+ "best_epoch_native": [
+  5,
+  1,
+  14,
+  2,
+  3
+ ],
+ "r_fold_scratch_native": 0.946,
+ "native_gain_over_scratch_per_fold": [
+  10.15,
+  5.5,
+  8.97,
+  6.79,
+  8.14
+ ],
+ "native_mean": 0.8526,
+ "native_fold_sd": 0.0552,
+ "native_accuracy": 0.8447,
+ "native_params_m": 86.19,
+ "native_gmacs": 103.35,
+ "vs": {
+  "ast": {
+   "a": "native",
+   "b": "ast",
+   "a_mean": 0.8526,
+   "b_mean": 0.8266,
+   "diff": 2.6,
+   "ci": [
+    0.46,
+    4.73
+   ],
+   "p_naive": 0.0279,
+   "p_corr": 0.0593,
+   "dz": 1.51,
+   "folds_ahead": 5
+  },
+  "cnn14": {
+   "a": "native",
+   "b": "cnn14",
+   "a_mean": 0.8526,
+   "b_mean": 0.8547,
+   "diff": -0.21,
+   "ci": [
+    -5.49,
+    5.07
+   ],
+   "p_naive": 0.9166,
+   "p_corr": 0.9354,
+   "dz": -0.05,
+   "folds_ahead": 2
+  },
+  "hybrid": {
+   "a": "native",
+   "b": "hybrid",
+   "a_mean": 0.8526,
+   "b_mean": 0.7798,
+   "diff": 7.28,
+   "ci": [
+    5.86,
+    8.7
+   ],
+   "p_naive": 0.0001,
+   "p_corr": 0.0004,
+   "dz": 6.37,
+   "folds_ahead": 5,
+   "holm_corr": 0.0016
+  },
+  "hybrid_ffn": {
+   "a": "native",
+   "b": "hybrid_ffn",
+   "a_mean": 0.8526,
+   "b_mean": 0.7814,
+   "diff": 7.12,
+   "ci": [
+    4.4,
+    9.84
+   ],
+   "p_naive": 0.0019,
+   "p_corr": 0.0049,
+   "dz": 3.26,
+   "folds_ahead": 5,
+   "holm_corr": 0.0098
+  },
+  "cnn": {
+   "a": "native",
+   "b": "cnn",
+   "a_mean": 0.8526,
+   "b_mean": 0.7671,
+   "diff": 8.55,
+   "ci": [
+    4.49,
+    12.6
+   ],
+   "p_naive": 0.0043,
+   "p_corr": 0.0106,
+   "dz": 2.62,
+   "folds_ahead": 5,
+   "holm_corr": 0.0106
+  },
+  "hybrid_noattn": {
+   "a": "native",
+   "b": "hybrid_noattn",
+   "a_mean": 0.8526,
+   "b_mean": 0.7657,
+   "diff": 8.69,
+   "ci": [
+    5.89,
+    11.5
+   ],
+   "p_naive": 0.001,
+   "p_corr": 0.0026,
+   "dz": 3.85,
+   "folds_ahead": 5,
+   "holm_corr": 0.0078
+  },
+  "cnn14_minus_native": {
+   "a": "cnn14",
+   "b": "native",
+   "a_mean": 0.8547,
+   "b_mean": 0.8526,
+   "diff": 0.21,
+   "ci": [
+    -5.07,
+    5.49
+   ],
+   "p_naive": 0.9166,
+   "p_corr": 0.9354,
+   "dz": 0.05,
+   "folds_ahead": 3
+  }
+ }
+}

@@ -67,6 +67,14 @@ fold-dependence correction plus Holm (`scripts/fold_corrected_tests.py`).
   +2.0..+13.9. Per class r = -0.834, air_con +23.2, engine +12.9, drilling
   +0.2, car_horn -0.2 -> "complementary representations" claim withdrawn. In
   both manuscripts (Table 3 row, Table 11 block, abstract, Discussion).
+- **Native-input AST probe, US8K folds 1-5 (`results_ast_native`, comment 8).**
+  0.8526 +- 0.0552 (acc 0.8447); per fold 0.859 0.830 0.797 0.835 0.943, best
+  epochs 5 1 14 2 3. vs shared-front-end AST +2.60 [+0.46, +4.73], corr 0.059,
+  ahead 5/5. vs CNN14 -0.21, corr 0.935 -> CNN14's lead was the front-end. vs
+  arms +7.12..+8.69, Holm(corr) 0.002-0.011, all survive. Per class drilling
+  -1.2, car_horn -2.8 vs hybrid (shrink, persist). Fold r 0.946. In both
+  manuscripts (Table 3 row, Table 11 block, abstract, contribution, 4.6,
+  Discussion, Limitations, Conclusion). Analysis `scripts/ast_native_analysis.py`.
 - **Learning-rate sensitivity.** Optimum spreads: cnn 2.3, hybrid 7.1,
   hybrid_ffn 3.3, hybrid_noattn 7.3 points. The hybrid peaks at 1e-4 and
   degrades monotonically; hybrid_noattn peaks at 1e-3; cnn and hybrid_ffn at
