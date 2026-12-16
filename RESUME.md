@@ -205,3 +205,8 @@ consecutive python-free minutes via `tasklist` instead.
   earlier submitted deliverables. Their figures have been brought in line with
   the manuscript, so the regenerated PDFs no longer match what was submitted at
   the time.
+- **Queue restart, 17 Dec 04:14.** The queue (PID 25720) died at 03:28 when the
+  desktop app updated itself; only poly_e60 run 1 (epoch 7) was lost. Restarted
+  outside the app's process tree via `Invoke-CimMethod Win32_Process Create`
+  running `cmd /c python -u scripts\job_queue.py jobs\revision_queue.txt >>
+  revision_queue.log 2>&1` in the repo; new queue PID 36872.
