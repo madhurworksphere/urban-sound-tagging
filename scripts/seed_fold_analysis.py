@@ -19,7 +19,7 @@ Two families are tested when the data exist: every arm at the shared rate
 (3e-4), and every arm at the rate selected for it on UrbanSound8K validation,
 which moves the ablated arm to 1e-3 (results_esc50_lr).
 
-Usage:  python scripts/seed_fold_analysis.py {esc50|us8k} [--json out.json]
+Usage:  python scripts/seed_fold_analysis.py {esc50|esc50_e60|us8k} [--json out.json]
 """
 import argparse, glob, itertools, json, os, re, sys
 import numpy as np
@@ -31,6 +31,8 @@ DESIGN = {   # result groups, folds, n_test/n_train (see fold_corrected_tests.py
     'esc50': dict(groups=['results_esc50', 'results_esc50_seeds'], folds=range(1, 6), ratio=0.3333,
                   extra={'hybrid_noattn@1e-3': ('results_esc50_lr', 'hybrid_noattn')},
                   selected={'hybrid_noattn': 'hybrid_noattn@1e-3'}, primary='hybrid'),
+    'esc50_e60': dict(groups=['results_esc50_e60'], folds=range(1, 6), ratio=0.3333,
+                      extra={}, primary='hybrid'),   # 60-epoch budget, every arm at 3e-4 (comment 6)
     'us8k': dict(groups=['results_5fold', 'results_5fold_seeds'], folds=range(1, 11), ratio=0.1251,
                  extra={}, primary=None),
 }

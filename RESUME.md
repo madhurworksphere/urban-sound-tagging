@@ -67,6 +67,21 @@ fold-dependence correction plus Holm (`scripts/fold_corrected_tests.py`).
   +2.0..+13.9. Per class r = -0.834, air_con +23.2, engine +12.9, drilling
   +0.2, car_horn -0.2 -> "complementary representations" claim withdrawn. In
   both manuscripts (Table 3 row, Table 11 block, abstract, Discussion).
+- **ESC-50 at 60 epochs (`results_esc50_e60`, comment 6), all arms at 3e-4,
+  3 seeds x 5 folds.** Every arm gains: hybrid +6.1, cnn +10.9, ffn +12.8,
+  noattn +15.2 (30 -> 60 ep, matched cells). Means 0.7133 / 0.7190 / 0.7226 /
+  0.7151 -> spread 0.92 pts against fold spread 9.31. Ranking reverses:
+  ffn > cnn > noattn > hybrid; the hybrid is first on no fold (was first on
+  every fold at 30 ep). Only resolved pair: ffn - hybrid +0.92, ahead 5/5,
+  p_corr 0.003, Holm 0.010 (primary) / 0.020 (six pairs); all else p_corr >=
+  0.59. Convergence: OneCycle anneals to the end, so best epochs 44-60 are
+  expected; validation gain over the last ~10 epochs 1.1 pts at 60 ep against
+  7.8 at 30 ep -> 30 ep was undertrained, 60 ep is near plateau. Reading: the
+  30-epoch ESC-50 ordering was convergence speed. Also the ablated arm at 3e-4
+  / 60 ep (0.715) exceeds it at 1e-3 / 30 ep (0.625), so the 6.2-pt rate
+  effect was largely speed too. Manuscripts NOT yet rewritten: waiting for
+  US8K-Poly / US8K fold 1 / SONYC at 60 ep to frame comment 6 once.
+  Analysis: `seed_fold_analysis.py esc50_e60`, `budget_analysis.py`.
 - **Native-input AST probe, US8K folds 1-5 (`results_ast_native`, comment 8).**
   0.8526 +- 0.0552 (acc 0.8447); per fold 0.859 0.830 0.797 0.835 0.943, best
   epochs 5 1 14 2 3. vs shared-front-end AST +2.60 [+0.46, +4.73], corr 0.059,
