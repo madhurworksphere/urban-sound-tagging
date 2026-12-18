@@ -210,3 +210,20 @@ consecutive python-free minutes via `tasklist` instead.
   outside the app's process tree via `Invoke-CimMethod Win32_Process Create`
   running `cmd /c python -u scripts\job_queue.py jobs\revision_queue.txt >>
   revision_queue.log 2>&1` in the repo; new queue PID 36872.
+- **Queue restart, 17 Dec 08:47.** The CIM-launched queue (PID 36872) was
+  killed again at 08:44 when the desktop app restarted; poly_e60 run 3 was
+  lost at epoch 37. Relaunched with a scratch launcher that starts
+  `python -u scripts\job_queue.py jobs\revision_queue.txt` via
+  `subprocess.Popen` with DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP |
+  CREATE_BREAKAWAY_FROM_JOB, stdout appended to `revision_queue.log`; queue
+  PID 25720.
+- **US8K-Poly at 60 epochs (done 18 Dec 07:29, 12 runs, seeds 1/2/42).**
+  Macro-AUPRC 30 -> 60: hybrid 0.848 -> 0.851 (early-stopped at 39-53, best
+  27-41), CNN 0.822 -> 0.859 (best 43-57), depth-matched 0.812 -> 0.839,
+  ablated 0.727 -> 0.787. The CNN now leads the hybrid on every seed
+  (-0.84 macro, -1.53 micro, -0.92 macro-F1). Decomposition shrinks: depth
+  8.53 -> 5.24 (3/3 seeds, paired t p 0.007), attention 3.54 -> 1.17 (3/3,
+  p 0.072; macro-F1 +0.23, p 0.60). Ablation-only overstatement of attention
+  becomes 6.41/1.17 = 5.5x. Pooled seed sd 0.73. The 30-epoch hybrid lead on
+  US8K-Poly was a convergence-speed artefact, as on ESC-50; depth stays the
+  majority contributor. `results_poly_e60/budget_analysis.json`.
