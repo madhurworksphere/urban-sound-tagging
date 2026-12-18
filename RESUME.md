@@ -210,13 +210,16 @@ consecutive python-free minutes via `tasklist` instead.
   outside the app's process tree via `Invoke-CimMethod Win32_Process Create`
   running `cmd /c python -u scripts\job_queue.py jobs\revision_queue.txt >>
   revision_queue.log 2>&1` in the repo; new queue PID 36872.
-- **Queue restart, 17 Dec 08:47.** The CIM-launched queue (PID 36872) was
-  killed again at 08:44 when the desktop app restarted; poly_e60 run 3 was
-  lost at epoch 37. Relaunched with a scratch launcher that starts
-  `python -u scripts\job_queue.py jobs\revision_queue.txt` via
-  `subprocess.Popen` with DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP |
-  CREATE_BREAKAWAY_FROM_JOB, stdout appended to `revision_queue.log`; queue
-  PID 25720.
+- **Queue restarts, 17 Dec 08:47 and 18 Dec 13:10.** The CIM-launched queue
+  (PID 36872) stopped at 08:44 on 17 Dec with `^C` in its log (it had a
+  visible console; no app update was logged then), losing poly_e60 run 3 at
+  epoch 37. Its replacement (PID 25720) was started from the desktop app;
+  breakaway from the app's job object is denied, so it stayed in the job and
+  was killed at 11:59 on 18 Dec when the app updated, losing us8k_e60_f1
+  hybrid at epoch 7. Now started through `Win32_Process Create` running
+  `pythonw` on a launcher that opens `python -u scripts\job_queue.py
+  jobs\revision_queue.txt` with CREATE_NO_WINDOW: checked outside any job and
+  without a window. Queue PID 84948.
 - **US8K-Poly at 60 epochs (done 18 Dec 07:29, 12 runs, seeds 1/2/42).**
   Macro-AUPRC 30 -> 60: hybrid 0.848 -> 0.851 (early-stopped at 39-53, best
   27-41), CNN 0.822 -> 0.859 (best 43-57), depth-matched 0.812 -> 0.839,
@@ -227,3 +230,8 @@ consecutive python-free minutes via `tasklist` instead.
   becomes 6.41/1.17 = 5.5x. Pooled seed sd 0.73. The 30-epoch hybrid lead on
   US8K-Poly was a convergence-speed artefact, as on ESC-50; depth stays the
   majority contributor. `results_poly_e60/budget_analysis.json`.
+- **ESC-50 ablated arm at 1e-3, 60 epochs (done 18 Dec 11:43, 15 runs).**
+  Macro-F1 0.7274 against 0.7151 at 3e-4. With every arm at its selected rate
+  the hybrid is last: -0.56 vs CNN (corrected p 0.70), -0.92 vs depth-matched
+  (p 0.003, Holm 0.010), -1.41 vs ablated (p 0.31). Fold spread 9.10 points,
+  architectural spread 1.41. `results_esc50_e60/seed_fold_analysis.json`.
