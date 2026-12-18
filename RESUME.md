@@ -75,12 +75,10 @@ fold-dependence correction plus Holm (`scripts/fold_corrected_tests.py`).
   every fold at 30 ep). Only resolved pair: ffn - hybrid +0.92, ahead 5/5,
   p_corr 0.003, Holm 0.010 (primary) / 0.020 (six pairs); all else p_corr >=
   0.59. Convergence: OneCycle anneals to the end, so best epochs 44-60 are
-  expected; validation gain over the last ~10 epochs 1.1 pts at 60 ep against
-  7.8 at 30 ep -> 30 ep was undertrained, 60 ep is near plateau. Reading: the
+  expected; validation gain over the last 10 epochs 0.5-1.1 pts at 60 ep against 4.5-8.2 at 30 ep -> 30 ep was undertrained, 60 ep is near plateau. Reading: the
   30-epoch ESC-50 ordering was convergence speed. Also the ablated arm at 3e-4
   / 60 ep (0.715) exceeds it at 1e-3 / 30 ep (0.625), so the 6.2-pt rate
-  effect was largely speed too. Manuscripts NOT yet rewritten: waiting for
-  US8K-Poly / US8K fold 1 / SONYC at 60 ep to frame comment 6 once.
+  effect was largely speed too. Written into both manuscripts 18 Dec.
   Analysis: `seed_fold_analysis.py esc50_e60`, `budget_analysis.py`.
 - **Native-input AST probe, US8K folds 1-5 (`results_ast_native`, comment 8).**
   0.8526 +- 0.0552 (acc 0.8447); per fold 0.859 0.830 0.797 0.835 0.943, best
@@ -235,3 +233,14 @@ consecutive python-free minutes via `tasklist` instead.
   the hybrid is last: -0.56 vs CNN (corrected p 0.70), -0.92 vs depth-matched
   (p 0.003, Holm 0.010), -1.41 vs ablated (p 0.31). Fold spread 9.10 points,
   architectural spread 1.41. `results_esc50_e60/seed_fold_analysis.json`.
+- **US8K fold 1 at 60 epochs (done 18 Dec 18:05, seed 42).** Macro-F1 30 -> 60:
+  hybrid 0.781 -> 0.778, CNN 0.725 -> 0.763, depth-matched 0.774 -> 0.770,
+  ablated 0.751 -> 0.737. Hybrid lead over CNN 5.6 -> 1.4 points.
+- **Comment 6 rewrite (18 Dec), both manuscripts, letter, README.** Shared text
+  in `rr_scripts/e60_text.py`. Overlap breakdown now three seeds at both budgets
+  (`scripts/poly_overlap_budget.py`): hybrid - CNN narrows with overlap. The old
+  "pooled seed s.d. 0.67" was a mean of s.d.s; pooled is 0.74. Word build
+  sources are backed up in `docx_build_backup/` (git-excluded) because Windows
+  cleared part of the scratch folder. STILL TO DO when sonyc_e60 finishes: §4.5,
+  Table 10, the sentence "not limited by the training budget", abstract
+  (LaTeX), letter comment 6.

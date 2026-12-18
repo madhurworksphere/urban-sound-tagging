@@ -42,11 +42,9 @@ sweep.
 
 Agreed. The Introduction now says that saturation refers to *pretrained*
 models (above 95% accuracy with AudioSet pretraining), and states that the
-from-scratch models here (0.593–0.666 mean accuracy over three seeds per
-fold) are far from that ceiling.
-§4.2 now treats this as a threat to validity in a passage beginning "A
-qualification applies…": the comparison may resolve on ESC-50 precisely
-because no arm approaches the ceiling.
+from-scratch models here (0.59–0.67 mean accuracy at 30 epochs and 0.72–0.74 at 60) are far from that
+ceiling. §4.2 now closes on this point: the arms converge at 60 epochs although
+none has approached the benchmark's ceiling.
 
 ### 3. Fold dependence and multiple comparisons
 
@@ -68,9 +66,10 @@ n_test/n_train = 1/3, not 1/4:
 | Attention ablated | 0.007 | 0.033 | 0.100 |
 
 As the reviewer anticipated, no ESC-50 comparison survives Holm adjustment.
-The ESC-50 claim is softened to a consistent ordering: the hybrid is first on
-all five folds. The §4.2 heading now reads "ESC-50: a consistent ordering
-within reach of resolution". On UrbanSound8K the corrected test gives
+The ESC-50 claim was first softened to a consistent ordering. The longer runs
+requested in comment 6 then showed that the ordering itself depends on the
+training budget, and the §4.2 heading now reads "ESC-50: an ordering that
+depends on the training budget". On UrbanSound8K the corrected test gives
 p = 0.336–0.991 across all six pairs, so the null finding there is unchanged.
 The calculation is in `scripts/fold_corrected_tests.py`.
 
@@ -142,7 +141,52 @@ been trained at the hybrid's 3×10⁻⁴ elsewhere, was retrained at its own rat
 ESC-50, US8K-Poly and SONYC-UST. That removes the training asymmetry the
 original text disclosed (`scripts/budget_analysis.py`).
 
-*[pending: 60-epoch results and best epochs]*
+**60-epoch results: the reviewer's concern changes the paper's conclusion.**
+SONYC-UST at 60 epochs is still running *[pending: SONYC-UST 60-epoch result]*.
+On the other three benchmarks:
+
+| Benchmark (metric, runs per arm) | Arm | 30 epochs | 60 epochs | Best epoch, 60-epoch runs |
+|---|---|---|---|---|
+| ESC-50 (macro-F1, 15) | Hybrid | 0.652 | 0.713 | 44–60 |
+| | CNN baseline | 0.610 | 0.719 | 45–60 |
+| | Depth-matched | 0.595 | 0.723 | 46–60 |
+| | Ablated (10⁻³) | 0.625 | 0.727 | 46–60 |
+| US8K-Poly (macro-AUPRC, 3) | Hybrid | 0.848 | 0.851 | 27–41 |
+| | CNN baseline | 0.822 | 0.859 | 43–57 |
+| | Depth-matched | 0.812 | 0.839 | 47–50 |
+| | Ablated (3×10⁻⁴) | 0.727 | 0.787 | 42–58 |
+| UrbanSound8K fold 1 (macro-F1, 1) | Hybrid | 0.781 | 0.778 | 17 |
+| | CNN baseline | 0.725 | 0.763 | 20 |
+| | Depth-matched | 0.774 | 0.770 | 39 |
+| | Ablated (10⁻³) | 0.751 | 0.737 | 34 |
+
+- **ESC-50.** The hybrid was first on every fold at 30 epochs. At 60 it is
+  first on none and has the lowest mean. The architectural spread falls from
+  5.7 points to 1.4. One difference survives correction, the depth-matched
+  control over the hybrid (+0.92 points, Holm-adjusted p = 0.010); §4.2
+  explains why we do not read it as an established advantage.
+- **US8K-Poly.** The baseline overtakes the hybrid on every seed (+0.84
+  macro-AUPRC, +1.53 micro-AUPRC). The decomposition becomes 5.24 points for
+  depth and 1.17 for attention, from 8.53 and 3.54. The attention term is
+  positive on all three seeds but not significant (p = 0.072).
+- **UrbanSound8K fold 1.** The hybrid stays first, but its lead over the
+  baseline falls from 5.6 to 1.4 points. This is one fold and one seed.
+- **Convergence.** On ESC-50, validation macro-F1 rose 4.5–8.2 points over the
+  last ten of 30 epochs and 0.5–1.1 points over the last ten of 60. Best epochs
+  near the end are expected there, because the one-cycle schedule anneals the
+  learning rate to the last epoch.
+
+The hybrid's lead at 30 epochs was therefore one of convergence speed. The
+abstract, contributions, §4.2, §4.4, the Discussion, the Limitations and the
+Conclusion are rewritten accordingly, Tables 6, 8 and 9 and Figures 3 and 5
+report both budgets, and the early-stopping rule is now stated in §3.4. The
+overlap analysis now averages three seeds rather than one, and shows the
+hybrid's margin over the baseline narrowing with overlap where the original
+text called it flat.
+
+While doing this we corrected an error of our own: the "pooled" US8K-Poly seed
+standard deviation of 0.67 was an arithmetic mean of the four arms' values. The
+pooled value is 0.74, and the manuscript now gives it.
 
 **Ablated arm at its own rate, ESC-50 (complete: 15 runs, three seeds per
 fold).** The reviewer's concern was well founded. At 10⁻³ the ablated arm
@@ -159,7 +203,8 @@ architectural spread at the selected rates (5.7 points).
 
 At the shared rate, the hybrid's margin over the ablated arm survived
 correction. At the arm's own rate it shrinks to 2.67 points and does not.
-§4.2 and Table 6 now report every arm at its selected rate, with the
+At 60 epochs the same change of rate costs 1.2 points and changes no
+conclusion. §4.2 and Table 6 now report every arm at its selected rate, with the
 shared-rate row kept for comparison. The abstract and conclusion no longer
 describe any ESC-50 difference as significant, and §4.7 cites this as a
 direct instance of the tuning bias. At its own rate the ablated arm also
@@ -170,7 +215,7 @@ without attention does not help.
 **Ablated arm at its own rate, US8K-Poly (complete: 3 seeds).** Here the rate
 mattered little. At 10⁻³ the arm reached 0.733 ± 0.016 macro-AUPRC against
 0.727 ± 0.009 at the shared rate, +0.56 points and not consistent in sign
-across seeds (+1.53, −0.84, +0.98). The decomposition therefore stands: the
+across seeds (+1.53, −0.84, +0.98). These are 30-epoch values; the check was not repeated at 60 epochs. The
 attention term (+3.54) is unaffected, and the depth term becomes +7.97 instead
 of +8.53, so the ablation alone would overstate attention 3.3-fold instead of
 3.4-fold. §4.4 and Table 8 report both rates.
@@ -330,7 +375,7 @@ updated. The analysis is `scripts/ast_native_analysis.py`, and its output is
    §3.2 now says so. The DOI is given in the Data availability statement.
 5. **Software versions.** Checked against the environment used: PyTorch
    2.14.0, CUDA 13.0, torchaudio 2.11.0, Python 3.14 (§3.4).
-6. **§4.2 heading.** Softened, as noted under comment 3.
+6. **§4.2 heading.** Replaced, as noted under comment 3.
 
 ---
 

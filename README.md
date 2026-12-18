@@ -16,12 +16,12 @@ The deliverable of record is **`report/manuscript.pdf`**.
 The assigned catalogue entry proposes a CNN–Transformer hybrid evaluated by
 accuracy on UrbanSound8K/ESC-50 against a plain CNN. Run as specified, that
 comparison does not return an interpretable answer — but not because the
-architectures are equivalent. **Benchmark choice determines whether the
-architecture question is answerable at all.**
+architectures are equivalent. **The answer depends on the benchmark and on the
+training budget more than on the architecture.**
 
 The same four arms, the same front-end, the same protocol:
 
-Each arm at its selected learning rate (ESC-50: 3 seeds per fold):
+Each arm at its selected learning rate, 30 epochs (ESC-50: 3 seeds per fold):
 
 | | UrbanSound8K (10 folds) | ESC-50 (5 folds × 3 seeds) |
 |---|---:|---:|
@@ -32,33 +32,45 @@ Each arm at its selected learning rate (ESC-50: 3 seeds per fold):
 | Significant, fold-corrected + Holm | no (p = 1.00) | **no** (p = 0.09–0.16) |
 | Hybrid first on | — | every fold; 14 of 15 runs |
 
+**Trained for 60 epochs instead of 30, the hybrid's lead disappears:**
+
+| | 30 epochs | 60 epochs |
+|---|---|---|
+| ESC-50 macro-F1, hybrid / CNN | **0.652** / 0.610 | 0.713 / **0.719** |
+| ESC-50 folds the hybrid wins | 5 of 5 | 0 of 5 |
+| ESC-50 architectural spread | 5.7 pts | 1.4 pts |
+| US8K-Poly macro-AUPRC, hybrid / CNN | **0.848** / 0.822 | 0.851 / **0.859** |
+| US8K-Poly seeds the hybrid beats the CNN | 3 of 3 | 0 of 3 |
+| UrbanSound8K fold 1 macro-F1, hybrid / CNN (1 run) | **0.781** / 0.725 | **0.778** / 0.763 |
+
+The hybrid converges sooner, not higher.
+
 On UrbanSound8K the benchmark's own variance is about twelve times the effect
 being measured. Once the test accounts for the training data that
 cross-validation folds share (Nadeau–Bengio corrected resampled *t*-test), no
 number of repeated runs could lift power above 27%: every observed effect
 (d_z ≤ 0.48) sits below the floor of 0.99 that repetition cannot cross. On
-ESC-50 the hybrid leads on every fold with standardised effects 3–5× larger,
-but at five folds nothing survives correction. Seeds average out the seed
-noise (1.4–2.2 pts) but add no folds, so differences below 4.3–7.3 points stay
-out of reach. The learning rate is a bigger lever than the architecture: run
-at the hybrid's rate instead of its own, the ablated arm loses 6.2 points and
-*appears* significantly worse (Holm p = 0.043). A field that draws architectural conclusions
-one benchmark at a time, with the uncorrected tests that are standard practice,
-can obtain opposite answers to the same question.
+ESC-50 at 30 epochs the hybrid leads on every fold with standardised effects
+3–5× larger, but nothing survives correction, and at 60 epochs the lead is gone.
+Tuning matters too: at 30 epochs, run at the hybrid's rate instead of its own,
+the ablated arm loses 6.2 points and *appears* significantly worse (Holm
+p = 0.043); at 60 epochs the same change costs 1.2. One benchmark at one budget
+can support opposite answers to the same question.
 
 Two further results follow from the design:
 
-- **Attention is real, but smaller than an ablation implies.** A depth-matched
+- **Attention contributes far less than an ablation implies.** A depth-matched
   control (`hybrid_ffn`) keeps the encoder stack and its parameter count and
   replaces only the attention sublayer with the identity. On the polyphonic
-  benchmark it splits the hybrid's 12.07-point lead over the naive ablation into
-  **+8.53 for depth** and **+3.54 for attention** (pooled seed s.d. 0.67). An
-  ablation that removes both overstates attention by about 3.4×. Retraining the
-  ablated arm at its own rate (1e-3) moves it only +0.56 points (0.7326), so the
-  split becomes +7.97 / +3.54 and the overstatement 3.3×.
+  benchmark at 60 epochs it splits the hybrid's 6.41-point lead over the naive
+  ablation into **+5.24 for depth** and **+1.17 for attention** (pooled seed
+  s.d. 0.73; attention p = 0.072 over three seeds). An ablation that removes
+  both overstates attention about 5.5×. At 30 epochs the split was +8.53 / +3.54
+  (+7.97 / +3.54 with the ablated arm at its own rate).
 - **Real sensor audio orders the arms differently.** On SONYC-UST the
   depth-matched arm falls *below* the plain CNN while the full hybrid sits above
-  it, so the hybrid's advantage there is not a capacity effect. The synthetic and
+  it, so the hybrid's advantage there is not a capacity effect (one 30-epoch
+  run per arm). The synthetic and
   real benchmarks disagree about the mechanism — which is itself the argument
   against reporting either alone.
 
@@ -68,7 +80,7 @@ SDG linkage: **SDG 11** (Target 11.6) and **SDG 3** (Target 3.9).
 
 ## Results
 
-Macro-F1 over official folds (UrbanSound8K; ESC-50 with 3 seeds per fold),
+All at the main 30-epoch budget. Macro-F1 over official folds (UrbanSound8K; ESC-50 with 3 seeds per fold),
 macro-AUPRC over 3 seeds (US8K-Poly), micro-AUPRC on the verified evaluation
 split (SONYC-UST, 1 run). ESC-50 ± is the s.d. across folds of the per-fold
 seed means; every arm there is at its selected rate (`hybrid_noattn` 1e-3,
@@ -309,17 +321,16 @@ Not done, and stated as such in the manuscript:
   the cost axis is parameters and MACs and the manuscript reports no latency.
 - **SONYC-UST is a single run per arm**, not a seed sweep, so its 2.8-point
   spread carries no variance estimate.
-- **US8K-Poly polyphony breakdowns are single-seed**, and captioned as such.
+- **The 60-epoch check on UrbanSound8K covers fold 1 only**, so the ten-fold
+  means may understate the CNN baseline.
+
 - **One seed per fold on UrbanSound8K** (three seeds per fold queued). ESC-50
   now has three seeds per fold; there the five-fold partition, not the number
   of runs, is the binding constraint.
 - **Learning rate was tuned per architecture on UrbanSound8K only.** ESC-50
   now runs every arm at its selected rate. On US8K-Poly the ablated arm at
-  1e-3 gains only +0.56 macro-AUPRC (within seed noise), so the decomposition
-  stands. On SONYC-UST it gains +0.62 micro-AUPRC (0.7243) and stays last. Only
+  1e-3 gains only +0.56 macro-AUPRC (within seed noise, 30 epochs). On SONYC-UST it gains +0.62 micro-AUPRC (0.7243) and stays last. Only
   on ESC-50 did the shared rate matter (6.2 pts). Rates were not retuned per
   benchmark.
-- **US8K-Poly is unevenly converged at 30 epochs.** The hybrid had plateaued
-  while the other three arms were still rising, which favours the hybrid.
 - **The main AST rows use the shared 22.05 kHz front-end,** which understates
   that probe by 2.6 points; the native-input rerun is reported beside them.
