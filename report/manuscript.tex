@@ -84,8 +84,8 @@ points at 30 epochs and trailed it by 0.8 at 60, so its advantage was one of
 convergence speed. At 60 epochs the depth-matched control attributes 1.2
 points to attention and 5.2 to encoder depth, against a seed variation of 0.7
 points, so an ablation of the whole encoder overstates attention fivefold. On
-real sensor audio, in one 30-epoch run per arm, the hybrid led the baseline by
-1.9 macro-AUPRC points.
+real sensor audio, with one run per arm, the hybrid and the baseline could not
+be separated at either budget.
 A frozen AudioSet-pretrained transformer probe training 0.01\,M parameters
 gained 4.7 macro-F1 points over the hybrid on UrbanSound8K, a gain that
 survives both corrections; fed its native input, it gained 7.3, and a frozen pretrained
@@ -547,7 +547,7 @@ with two frequency masks of up to 24 bands and two time masks of up to 48
 frames, together with mixup at $\alpha = 0.3$ applied in the spectrogram
 domain. The main budget is 30 epochs. To test convergence, every arm was
 retrained for 60 epochs, all else unchanged, on every ESC-50 fold and seed, on
-US8K-Poly with three seeds and on UrbanSound8K fold 1. Training stopped early
+US8K-Poly with three seeds, on SONYC-UST and on UrbanSound8K fold 1. Training stopped early
 after 15 epochs without validation improvement on UrbanSound8K, 12 on US8K-Poly
 and 20 elsewhere. Every arm was trained with seeds 1, 2 and 42 on every ESC-50
 fold and on US8K-Poly; elsewhere the seed was 42.
@@ -1104,50 +1104,58 @@ Attention ablated & 0.787 $\pm$ 0.009 & 0.794 $\pm$ 0.008 & 0.698 $\pm$ 0.008 \\
 \subsection{Real sensor audio: SONYC-UST}
 \label{sec:sonyc}
 SONYC-UST v2.3 tests the comparison on audio that was actually recorded by
-city sensors. At 30 epochs it gives the ordering that US8K-Poly gave at the
-same budget (Table~\ref{tab:sonyc}). The hybrid reached a micro-AUPRC of 0.746
-against 0.738 for the convolutional baseline, 0.727 for the depth-matched
-control and 0.718 for the ablated arm; on macro-AUPRC, which weights the rare
-classes equally, the margins widen to $+1.93$, $+3.23$ and $+5.22$ points
-respectively. At its selected rate of $10^{-3}$ the ablated arm reached 0.724
-($+0.62$), still last.
+city sensors, with one run per arm at each budget (Table~\ref{tab:sonyc}). At
+30 epochs the arms fell in the order that US8K-Poly gave at that budget, and
+the hybrid led the baseline by 0.78 micro-AUPRC and 1.93 macro-AUPRC points.
+At 60 epochs the depth-matched control gained 1.2 micro-AUPRC points and the
+other three arms 3.3 to 3.4; the hybrid then leads the baseline by 0.67 points
+on micro-AUPRC and trails it by 0.38 on macro-AUPRC. A paired bootstrap over
+the 664 test clips (5000 draws) places zero inside the 95\% interval of this
+comparison on both metrics at both budgets, at 60 epochs [$-0.76$, $+2.02$]
+and [$-3.58$, $+2.03$]. The hybrid and the baseline cannot be separated here.
 
-One feature of this table carries more weight than the margins themselves.
-\emph{The depth-matched control falls below the plain convolutional baseline}
-on every metric --- 0.727 against 0.738 micro-AUPRC --- while the full hybrid
-sits above it. Additional encoder capacity without attention is therefore not
-merely less useful than attention on this corpus; it is actively worse than not
-having the encoder at all. In this run the hybrid's advantage cannot be
-explained as a capacity effect.
+A second feature of the table is stable across budgets. \emph{The
+depth-matched control falls below the plain convolutional baseline} on every
+metric, and the hybrid does not share that deficit: at 60 epochs it leads the
+control by 4.02 micro-AUPRC points ([$+2.68$, $+5.41$]), though on macro-AUPRC
+the interval includes zero ($+2.73$, [$-0.50$, $+5.82$]). On this corpus,
+unlike US8K-Poly, encoder depth without attention appears to hurt and
+attention to recover the loss, without lifting the hybrid clearly above a
+plain convolutional network. The intervals cover the sampling of test clips
+only. Clips from one sensor are not independent and each arm was trained once,
+so they understate the uncertainty.
 
-Per-class average precision spans an extreme range: \textit{human-voice}
-0.939 and \textit{engine} 0.888 at one end, \textit{powered-saw} 0.219 and
-\textit{machinery-impact} 0.374 at the other. The two weakest classes are
-supported by eleven and forty-two positive test clips respectively, so their
-values are reported for completeness and should not be treated as stable.
-The hybrid's best validation epoch was 29 of 30, but its validation score had
-stayed between 0.780 and 0.797 over the final ten epochs, and the curves of the
-other three arms were similarly flat, whose best epochs fell between 23 and 25; the SONYC
-comparison is therefore not limited by the training budget.
+Per-class average precision of the hybrid at 60 epochs spans an extreme range:
+\textit{human-voice} 0.941 and \textit{engine} 0.900 at one end,
+\textit{powered-saw} 0.144 and \textit{machinery-impact} 0.424 at the other. The
+two weakest classes are supported by eleven and forty-two positive test clips
+respectively, so their values should not be treated as stable.
 
 \begin{table}[htbp]
 \centering\small
-\caption{SONYC-UST v2.3, one run per architecture on the official split
-(13\,538 train / 538 validation / 664 test). No paired statistics are
-available from a single split. All runs use 30 epochs. Note that the depth-matched control falls
-\emph{below} the plain CNN baseline. The last row retrains the ablated arm at
-its selected learning rate of $10^{-3}$; the others are at $3\times10^{-4}$.}
+\caption{SONYC-UST v2.3 at two training budgets, one run per architecture on
+the official split (13\,538 train / 538 validation / 664 test). The
+depth-matched control falls \emph{below} the plain CNN baseline at both. All
+arms were trained at $3\times10^{-4}$; the italic row is the ablated arm
+retrained at its own selected rate.}
 \label{tab:sonyc}
 \begin{tabular}{@{}lccc@{}}
 \toprule
 \textbf{Method} & \textbf{Micro-AUPRC} & \textbf{Macro-AUPRC} &
 \textbf{Macro-F1} \\
 \midrule
+\multicolumn{4}{@{}l@{}}{\emph{30 epochs}} \\
 CNN--Transformer  & \textbf{0.746} & \textbf{0.629} & \textbf{0.542} \\
 CNN baseline      & 0.738 & 0.609 & 0.515 \\
 Depth-matched     & 0.727 & 0.596 & 0.491 \\
-Attention ablated & 0.718 & 0.577 & 0.500 \\
+Attention ablated & 0.718 & 0.576 & 0.500 \\
 \emph{Ablated, $10^{-3}$} & 0.724 & 0.582 & 0.493 \\
+\midrule
+\multicolumn{4}{@{}l@{}}{\emph{60 epochs}} \\
+CNN--Transformer  & \textbf{0.779} & 0.631 & \textbf{0.549} \\
+CNN baseline      & 0.773 & \textbf{0.634} & 0.542 \\
+Depth-matched     & 0.739 & 0.603 & 0.512 \\
+Attention ablated & 0.752 & 0.593 & 0.512 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1391,10 +1399,10 @@ depth and feed-forward capacity and only 1.17 to self-attention. An ablation
 that removes attention and depth together, the design used in much of this
 literature and in the first version of this study, would have overstated
 attention 5.5-fold. Self-attention is at most a minority contributor, and over
-three seeds its share cannot be distinguished from zero. SONYC-UST differs:
-there, at 30 epochs, the depth-matched arm falls \emph{below} the plain
-convolutional baseline while the full hybrid sits above it, so in that single
-run the hybrid's advantage is not a capacity effect.
+three seeds its share cannot be distinguished from zero. SONYC-UST differs: there the depth-matched arm falls \emph{below} the plain
+convolutional baseline at both budgets and the full hybrid recovers the loss,
+so in those single runs attention matters and depth alone does not help, yet
+the hybrid still cannot be separated from the baseline.
 
 The polyphonic results also diverge from the stated rationale for hybrids. If
 self-attention helped by resolving temporally overlapping sources, the
@@ -1472,7 +1480,7 @@ point on US8K-Poly and SONYC-UST; whether rates tuned on each benchmark would ch
 because its smallest attainable two-sided $p$ is 0.0625 at $n = 5$ and 0.125 at
 $n = 4$, so every ESC-50 and AST comparison relies on the $t$-test and its
 normality assumption. SONYC-UST provides a single official split, so its
-result carries no paired statistic, and its two rarest classes are supported by
+result rests on one run per arm, and its two rarest classes are supported by
 eleven and forty-two positive test clips.
 US8K-Poly is synthetic: its mixtures lack the reverberation, sensor frequency
 response and correlated background statistics of a real deployment, which is
@@ -1515,8 +1523,8 @@ equal capacity, attributed $+1.17$ macro-AUPRC points to attention and $+5.24$
 to encoder depth, against a pooled seed standard deviation of 0.73; an ablation
 removing both would have overstated attention's contribution by a factor of
 5.5. The hybrid's margin did not widen with event overlap at either budget. On
-real sensor audio, in one 30-epoch run per arm, the hybrid led the baseline by
-1.93 macro-AUPRC points while the depth-matched arm fell below it.
+real sensor audio, with one run per arm, the hybrid and the baseline could not
+be separated at either budget, while the depth-matched arm fell below both.
 
 A frozen AudioSet transformer probe training 0.01\,M parameters gained 4.5 to
 6.1 macro-F1 points over the from-scratch arms on UrbanSound8K, concentrated on

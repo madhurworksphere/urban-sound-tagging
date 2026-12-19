@@ -42,6 +42,8 @@ Each arm at its selected learning rate, 30 epochs (ESC-50: 3 seeds per fold):
 | US8K-Poly macro-AUPRC, hybrid / CNN | **0.848** / 0.822 | 0.851 / **0.859** |
 | US8K-Poly seeds the hybrid beats the CNN | 3 of 3 | 0 of 3 |
 | UrbanSound8K fold 1 macro-F1, hybrid / CNN (1 run) | **0.781** / 0.725 | **0.778** / 0.763 |
+| SONYC-UST micro-AUPRC, hybrid / CNN (1 run) | **0.746** / 0.738 | **0.779** / 0.773 |
+| SONYC-UST macro-AUPRC, hybrid / CNN (1 run) | **0.629** / 0.609 | 0.631 / **0.634** |
 
 The hybrid converges sooner, not higher.
 
@@ -67,12 +69,11 @@ Two further results follow from the design:
   s.d. 0.73; attention p = 0.072 over three seeds). An ablation that removes
   both overstates attention about 5.5×. At 30 epochs the split was +8.53 / +3.54
   (+7.97 / +3.54 with the ablated arm at its own rate).
-- **Real sensor audio orders the arms differently.** On SONYC-UST the
-  depth-matched arm falls *below* the plain CNN while the full hybrid sits above
-  it, so the hybrid's advantage there is not a capacity effect (one 30-epoch
-  run per arm). The synthetic and
-  real benchmarks disagree about the mechanism — which is itself the argument
-  against reporting either alone.
+- **Real sensor audio cannot separate the hybrid from the CNN.** On SONYC-UST a
+  paired bootstrap over test clips puts zero inside the 95% interval on both
+  metrics at both budgets. The depth-matched arm falls *below* the plain CNN at
+  both budgets, so depth alone does not help there, unlike on US8K-Poly. One run
+  per arm. Analysis: `scripts/sonyc_bootstrap.py`.
 
 SDG linkage: **SDG 11** (Target 11.6) and **SDG 3** (Target 3.9).
 

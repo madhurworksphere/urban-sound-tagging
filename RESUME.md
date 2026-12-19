@@ -184,7 +184,8 @@ consecutive python-free minutes via `tasklist` instead.
   pilot in `results/` 50, the sweep in `results_lrsweep/` 20. The 8.3-point LR
   effect is the 50-epoch pilot; the 7.1/7.3-point spreads are the 20-epoch sweep.
   They are different experiments, not an inconsistency.
-- SONYC-UST is not undertrained: best epochs 23-29 and flat curves.
+- SONYC-UST WAS undertrained at 30 epochs (earlier note here said otherwise):
+  three arms gained 3.3-3.4 micro-AUPRC points at 60.
 - December reviewer report. Done in the text: "Cost-Aware" dropped and latency
   removed; Table 1 rebuilt with 12 checked studies; 54 references; the AST
   front-end statement corrected (the probe was fed the shared 22.05 kHz
@@ -241,6 +242,10 @@ consecutive python-free minutes via `tasklist` instead.
   (`scripts/poly_overlap_budget.py`): hybrid - CNN narrows with overlap. The old
   "pooled seed s.d. 0.67" was a mean of s.d.s; pooled is 0.74. Word build
   sources are backed up in `docx_build_backup/` (git-excluded) because Windows
-  cleared part of the scratch folder. STILL TO DO when sonyc_e60 finishes: §4.5,
-  Table 10, the sentence "not limited by the training budget", abstract
-  (LaTeX), letter comment 6.
+  cleared part of the scratch folder.
+- **SONYC-UST at 60 epochs (done 19 Dec 10:52, seed 42).** Micro-AUPRC 30 -> 60:
+  hybrid 0.746 -> 0.779, CNN 0.738 -> 0.773, depth-matched 0.727 -> 0.739,
+  ablated 0.718 -> 0.752. Macro: hybrid 0.631, CNN 0.634. Clip bootstrap
+  (`scripts/sonyc_bootstrap.py`): hybrid - CNN includes zero on both metrics at
+  both budgets; hybrid - depth-matched micro +4.02 [+2.68, +5.41]. In both
+  manuscripts and the letter; comment 6 is complete.

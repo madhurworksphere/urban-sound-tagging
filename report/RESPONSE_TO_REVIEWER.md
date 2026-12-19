@@ -142,8 +142,7 @@ ESC-50, US8K-Poly and SONYC-UST. That removes the training asymmetry the
 original text disclosed (`scripts/budget_analysis.py`).
 
 **60-epoch results: the reviewer's concern changes the paper's conclusion.**
-SONYC-UST at 60 epochs is still running *[pending: SONYC-UST 60-epoch result]*.
-On the other three benchmarks:
+All four benchmarks are complete:
 
 | Benchmark (metric, runs per arm) | Arm | 30 epochs | 60 epochs | Best epoch, 60-epoch runs |
 |---|---|---|---|---|
@@ -159,6 +158,10 @@ On the other three benchmarks:
 | | CNN baseline | 0.725 | 0.763 | 20 |
 | | Depth-matched | 0.774 | 0.770 | 39 |
 | | Ablated (10⁻³) | 0.751 | 0.737 | 34 |
+| SONYC-UST (micro-AUPRC, 1) | Hybrid | 0.746 | 0.779 | 39 |
+| | CNN baseline | 0.738 | 0.773 | 44 |
+| | Depth-matched | 0.727 | 0.739 | 50 |
+| | Ablated (3×10⁻⁴) | 0.718 | 0.752 | 31 |
 
 - **ESC-50.** The hybrid was first on every fold at 30 epochs. At 60 it is
   first on none and has the lowest mean. The architectural spread falls from
@@ -171,14 +174,22 @@ On the other three benchmarks:
   positive on all three seeds but not significant (p = 0.072).
 - **UrbanSound8K fold 1.** The hybrid stays first, but its lead over the
   baseline falls from 5.6 to 1.4 points. This is one fold and one seed.
+- **SONYC-UST.** Three arms gain 3.3–3.4 points, so our earlier statement that
+  this comparison was not limited by the training budget was wrong and is
+  removed. The hybrid leads the baseline by 0.67 points on micro-AUPRC and
+  trails it by 0.38 on macro-AUPRC. We added a paired bootstrap over the test
+  clips (`scripts/sonyc_bootstrap.py`): the 95% interval of this comparison
+  contains zero on both metrics at both budgets. The depth-matched control
+  stays below the baseline on every metric at both budgets. Each arm was
+  trained once, and §4.5 says that the intervals omit training variation.
 - **Convergence.** On ESC-50, validation macro-F1 rose 4.5–8.2 points over the
   last ten of 30 epochs and 0.5–1.1 points over the last ten of 60. Best epochs
   near the end are expected there, because the one-cycle schedule anneals the
   learning rate to the last epoch.
 
 The hybrid's lead at 30 epochs was therefore one of convergence speed. The
-abstract, contributions, §4.2, §4.4, the Discussion, the Limitations and the
-Conclusion are rewritten accordingly, Tables 6, 8 and 9 and Figures 3 and 5
+abstract, contributions, §4.2, §4.4, §4.5, the Discussion, the Limitations and
+the Conclusion are rewritten accordingly, Tables 6, 8, 9 and 10 and Figures 3 and 5
 report both budgets, and the early-stopping rule is now stated in §3.4. The
 overlap analysis now averages three seeds rather than one, and shows the
 hybrid's margin over the baseline narrowing with overlap where the original
@@ -222,9 +233,9 @@ of +8.53, so the ablation alone would overstate attention 3.3-fold instead of
 
 **Ablated arm at its own rate, SONYC-UST (complete: one run, as for every arm
 there).** Again a small change: 0.724 micro-AUPRC at 10⁻³ against 0.718 at the
-shared rate (+0.62), macro-AUPRC 0.582 against 0.577, macro-F1 0.493 against
-0.500. The arm stays last, and the ordering hybrid > CNN > depth-matched >
-ablated is unchanged. §4.5 and Table 10 report both rates.
+shared rate (+0.62), macro-AUPRC 0.582 against 0.576, macro-F1 0.493 against
+0.500. These are 30-epoch values. The arm stays last there, and the ordering hybrid >
+CNN > depth-matched > ablated is unchanged. §4.5 and Table 10 report both rates.
 
 **What changed across the paper.** The shared rate cost the ablated arm 6.2
 points on ESC-50 and under one point on the two multi-label benchmarks. Methods
