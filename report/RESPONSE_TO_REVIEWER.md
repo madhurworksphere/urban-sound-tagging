@@ -258,12 +258,13 @@ proposes measuring it on an embedded device.
 
 ### 8. Unfair pretraining comparison
 
-Both probes are complete; the AST fine-tune is still running. Two pretrained references are now compared with the from-scratch arms on
+Done. Three pretrained references are now compared with the from-scratch arms on
 the same five UrbanSound8K folds:
 
 - a frozen probe of **PANNs CNN14** [6] (the 16 kHz checkpoint), a pretrained
-  convolutional network, and
-- the frozen **AST** probe, now fed its native 16 kHz Kaldi filterbank input.
+  convolutional network;
+- the frozen **AST** probe, now fed its native 16 kHz Kaldi filterbank input; and
+- the same AST with native input, **fully fine-tuned**.
 
 While preparing this, we found an error in the original manuscript. The AST
 probe had been fed the shared 22.05 kHz log-mel front-end, rescaled, not the
@@ -271,8 +272,9 @@ backbone's own 16 kHz input as the text stated. The text is corrected, and the
 probe is rerun with its native input so that both pretrained backbones see the
 input they were trained on.
 
-The interrupted AST fine-tune (0.868 on fold 1) is being rerun to completion
-with native input on all five folds, so that it can be reported as a result.
+The interrupted AST fine-tune (0.868 on fold 1) was rerun to completion with
+native input on all five folds and is now reported as a result. The single
+interrupted figure is removed from the paper.
 
 **CNN14 probe (complete: folds 1–5).** The frozen CNN14 reached 0.855 ± 0.040
 macro-F1 (accuracy 0.844) with 0.02 M trainable parameters, using its own
@@ -296,8 +298,8 @@ What this changes in the paper:
 - **CNN14's gains are larger but less even across folds.** It trails the hybrid
   only on fold 5, and its gain ranges from +2.0 to +13.9 points. None survives
   Holm adjustment, whereas all four AST comparisons do. Its fold spread (0.040)
-  is again inside the from-scratch range, so neither probe reduces fold
-  variance.
+  is just below the from-scratch range on the same folds (0.045–0.064), but no
+  paired test of equal variance separates them (see the correction below).
 - **We withdrew one claim.** The original text read AST's losses on *drilling*
   and *car_horn* as evidence that pretrained and from-scratch representations
   are complementary. CNN14 does not lose on either class (+0.2, −0.2), while
@@ -352,7 +354,45 @@ updated. The analysis is `scripts/ast_native_analysis.py`, and its output is
 `results_ast_native/ast_native_analysis.json`; the paired tests are also in the
 "probes" family of `scripts/fold_corrected_tests.py`.
 
-*[pending: AST fine-tune results]*
+**AST fine-tune (complete: folds 1–5).** All 86.19 M parameters were trained on
+the native input for 15 epochs at 10⁻⁵ and batch size 2, the largest our GPU
+holds. It reached 0.872 ± 0.047 macro-F1 (accuracy 0.862).
+
+| Fine-tuned AST vs | Δ (points) | 95% CI | Uncorrected p | Corrected p (Holm) |
+|---|---|---|---|---|
+| Depth-matched | +9.08 | [+7.52, +10.65] | <0.001 | <0.001 (<0.001) |
+| CNN–Transformer | +9.24 | [+5.39, +13.09] | 0.003 | 0.007 (0.007) |
+| CNN baseline | +10.51 | [+6.81, +14.21] | 0.001 | 0.004 (0.007) |
+| Attention ablated | +10.66 | [+9.30, +12.01] | <0.001 | <0.001 (<0.001) |
+| AST probe, native input | +1.96 | [−1.10, +5.02] | 0.150 | 0.241 |
+| CNN14 probe | +1.75 | [−3.13, +6.63] | 0.375 | 0.484 |
+
+What this changes in the paper:
+
+- **The gain from pretraining is confirmed and slightly larger.** The fine-tuned
+  model beats every from-scratch arm on every fold, and all four comparisons
+  survive Holm adjustment.
+- **The frozen probe was a fair reference.** Training the whole backbone adds
+  2.0 points, which five folds cannot resolve, and the result is level with a
+  frozen CNN14.
+- **The reading of the transient losses is narrowed.** We had attributed the AST
+  losses on *drilling* and *car_horn* to the backbone. After fine-tuning
+  *car_horn* becomes a gain (+5.1) while *drilling* stays behind (−2.2), so the
+  text now says only that they are not a cost of pretraining itself.
+- **Limits.** The fine-tune used one recipe that was not tuned, with one seed per
+  fold. The paper calls it a reference, not a ceiling.
+
+**A correction we made ourselves.** The manuscript said that the probes' fold
+standard deviations lie inside a 0.038–0.063 range of the from-scratch arms. That
+range mixed ten-fold and five-fold values. On folds 1–5 it is 0.045–0.064, and
+CNN14 (0.040) lies just below it. Pitman–Morgan tests separate no pretrained
+model from any from-scratch arm (p ≥ 0.119), so the text now says that
+pretraining does not *measurably* reduce fold variance.
+
+§4.6, Tables 1, 3 and 11 (new fine-tune block), contribution (v), the
+Discussion, the Limitations and the Conclusion are updated. The analysis is
+`scripts/ast_ft_analysis.py`, and its output is
+`results_ast_ft/ast_ft_analysis.json`.
 
 ---
 

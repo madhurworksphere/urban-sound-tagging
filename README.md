@@ -100,7 +100,8 @@ ahead of every arm trained here by 4.52–6.10 points (p = 0.002–0.014) at rou
 fifteen times the MACs. Its gain correlates with fold difficulty (r = +0.957)
 and inversely with the hybrid's per-class F1 (r = −0.716): it rescues
 `air_conditioner` (+18.4) and `engine_idling` (+10.9) but *loses* on `drilling`
-(−4.5) and `car_horn` (−4.0). Pretraining does not reduce fold variance.
+(−4.5) and `car_horn` (−4.0). Pretraining does not
+measurably reduce fold variance (Pitman–Morgan p ≥ 0.119 on folds 1–5).
 
 A frozen pretrained **CNN14** (PANNs, 16 kHz, its own front-end, 0.02 M
 trainable) does better still: **0.8547 ± 0.0397**, +7.33 to +8.91 points over
@@ -118,6 +119,14 @@ Fed its **native 16 kHz filterbank**, the AST probe reaches **0.8526 ± 0.0552**
 the front-end; on their own inputs the two backbones are level, CNN14 at a
 thirteenth of the computation. The AST losses on `drilling` (−1.2) and
 `car_horn` (−2.8) shrink but persist. Analysis: `scripts/ast_native_analysis.py`.
+
+**Fully fine-tuned** on that native input (86.19 M trainable, 15 epochs, lr 1e-5,
+batch 2), the AST reaches **0.8722 ± 0.0472**: +9.08 to +10.66 over the
+from-scratch arms (Holm after fold correction ≤ 0.007), but only +1.96 over its
+own frozen probe (corrected p = 0.241) and +1.75 over CNN14 (p = 0.484), neither
+resolved. `car_horn` becomes a gain (+5.1 over the hybrid); `drilling` does not
+(−2.2). Config `configs/ast_ft_native_us8k.yaml`; analysis
+`scripts/ast_ft_analysis.py`.
 
 AST is compared on folds 1–5 only. Those folds are harder than 6–10, so pitting
 an n=5 result against 10-fold means would inflate its margin by about a point.

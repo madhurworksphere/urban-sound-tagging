@@ -88,6 +88,16 @@ fold-dependence correction plus Holm (`scripts/fold_corrected_tests.py`).
   -1.2, car_horn -2.8 vs hybrid (shrink, persist). Fold r 0.946. In both
   manuscripts (Table 3 row, Table 11 block, abstract, contribution, 4.6,
   Discussion, Limitations, Conclusion). Analysis `scripts/ast_native_analysis.py`.
+- **AST fine-tune, native input, US8K folds 1-5 (`results_ast_ft`, comment 8, done
+  20 Dec).** 0.8722 +- 0.0472 (acc 0.8623); per fold 0.873 0.873 0.801 0.882
+  0.934; best epochs 2 2 6 1 8. vs arms +9.08..+10.66, Holm(corr) <= 0.007. vs own
+  frozen probe +1.96 [-1.10, +5.02], corr 0.241; vs CNN14 +1.75, corr 0.484.
+  car_horn +5.1, drilling -2.2 vs hybrid. Replaces the interrupted 0.868 run. In
+  both manuscripts. Analysis `scripts/ast_ft_analysis.py`. Fold s.d. range of the
+  from-scratch arms on folds 1-5 is 0.045-0.064; the old "0.038-0.063" mixed in
+  ten-fold values and is corrected.
+- **Queue killed by a laptop shutdown, 19 Dec 18:04.** Fine-tune fold 2 restarted
+  from epoch 1 at 18:06; queue PID 5660. US8K seeds started 20 Dec 13:21.
 - **Learning-rate sensitivity.** Optimum spreads: cnn 2.3, hybrid 7.1,
   hybrid_ffn 3.3, hybrid_noattn 7.3 points. The hybrid peaks at 1e-4 and
   degrades monotonically; hybrid_noattn peaks at 1e-3; cnn and hybrid_ffn at

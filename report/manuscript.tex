@@ -89,7 +89,9 @@ be separated at either budget.
 A frozen AudioSet-pretrained transformer probe training 0.01\,M parameters
 gained 4.7 macro-F1 points over the hybrid on UrbanSound8K, a gain that
 survives both corrections; fed its native input, it gained 7.3, and a frozen pretrained
-convolutional network matched it at a thirteenth of the computation. We conclude that the benchmark and the training budget,
+convolutional network matched it at a thirteenth of the
+computation, while fine-tuning the whole transformer added a further 2.0 points
+that five folds could not resolve. We conclude that the benchmark and the training budget,
 more than the architecture, determine the ranking obtained, and that
 single-benchmark rankings in this field are uninterpretable without paired
 testing that respects fold dependence, independent tuning, training to
@@ -190,8 +192,9 @@ every quality figure.
         its native input the transformer gains 7.1 to 8.7, and a frozen
         pretrained CNN, CNN14, matches it at a thirteenth of the computation,
         so the gain belongs to pretraining rather than to the transformer
-        family. Neither probe reduces fold
-        variance.
+        family. Fine-tuning all of the transformer adds a further 2.0
+        points that five folds cannot resolve, and no pretrained model
+        measurably reduces fold variance.
 \end{enumerate}
 
 The remainder of this paper is organised as follows. Section 2 reviews related
@@ -319,7 +322,8 @@ ESC-50, UrbanSound8K, AudioEvent & Mean $\pm$ s.d., ten runs; bootstrap CIs
 Chen et al.\ (2024) [27] & Self-supervised transformer & AudioSet, ESC-50,
 Speech Commands & Point estimates & Parameters, pre-training time \\
 \midrule
-This work & CNN, hybrid and two controls; frozen pretrained probes &
+This work & CNN, hybrid and two controls; frozen and fine-tuned pretrained
+references &
 UrbanSound8K (10 folds), ESC-50 (5 folds), US8K-Poly, SONYC-UST & Three
 seeds per fold on ESC-50, three on US8K-Poly; paired tests corrected for fold
 dependence, Holm & Parameters, MACs \\
@@ -642,6 +646,8 @@ AST frozen probe  & 86.19 & 103.35 & Pretrained reference; 0.01\,M
 trainable \\
 AST probe, native input & 86.19 & 103.35 & Own 16\,kHz filterbank; 0.01\,M
 trainable \\
+AST fine-tuned, native input & 86.19 & 103.35 & Own 16\,kHz filterbank;
+86.19\,M trainable \\
 CNN14 frozen probe & 80.77 & 7.99 & Pretrained CNN reference; 0.02\,M
 trainable \\
 \bottomrule
@@ -1171,8 +1177,8 @@ hybrid's 3.39\,M --- over five folds of UrbanSound8K. To tell pretraining
 apart from the transformer family, the same probe was then trained on CNN14
 [6], a convolutional network pretrained on AudioSet, using its own 16\,kHz
 log-mel front-end and the same 20-epoch recipe (0.02\,M trainable
-parameters), and the transformer probe was rerun on its own 16\,kHz
-filterbank input.
+parameters), the transformer probe was rerun on its own 16\,kHz
+filterbank input, and the whole transformer was then fine-tuned on that input.
 
 The probe reached 0.827 $\pm$ 0.048 macro-F1. On the same five folds the
 hybrid reached 0.780, the depth-matched control 0.781, the baseline 0.767 and
@@ -1211,17 +1217,33 @@ $-0.21$ points (corrected $p = 0.935$). On their own inputs the two pretrained
 architectures are level, and the convolutional one gets there at a
 thirteenth of the computation.
 
+Fine-tuning adds little that these folds can resolve. With all 86.19\,M
+parameters trained on the native input for 15 epochs at a learning rate of
+$10^{-5}$ and batch size 2, the largest this GPU holds, the transformer reached
+0.872 $\pm$ 0.047 macro-F1 (accuracy 0.862). That is $+9.08$ to $+10.66$ points
+above the from-scratch arms, ahead on every fold, and every comparison survives
+Holm adjustment ($p \leq 0.007$). Against its own frozen probe the gain is
+$+1.96$ points (95\% CI $[-1.10, +5.02]$, ahead on four folds of five,
+corrected $p = 0.241$), and against CNN14 $+1.75$ (corrected $p = 0.484$). The
+frozen features already carry most of the gain. Validation macro-F1 peaked
+between the first and eighth epoch, so the 15-epoch budget did not limit the
+result.
+
 Three further observations qualify what this gain is and is not.
 
-\emph{It does not reduce fold variance.} The probes' standard deviations across
-folds are 0.048 (AST), 0.055 (AST, native input) and 0.040 (CNN14), inside the 0.038--0.063 range spanned
-by the four from-scratch arms. Pretraining raises the mean and leaves the spread essentially untouched,
-so the irresolvability documented in Section~\ref{sec:folds} is not a
-deficiency that a stronger representation repairs.
+\emph{It does not measurably reduce fold variance.} The standard deviations
+across folds are 0.048 (AST probe), 0.055 (AST probe, native input), 0.047 (AST
+fine-tuned) and 0.040 (CNN14), against 0.045--0.064 for the four from-scratch
+arms on the same five folds. CNN14 lies just below that range, but no paired
+test of equal variance separates any pretrained model from any from-scratch arm
+(Pitman--Morgan $p \geq 0.119$). Pretraining raises the mean, and the
+irresolvability documented in Section~\ref{sec:folds} is not a deficiency that a
+stronger representation has been shown to repair.
 
 \emph{Fold difficulty is a property of the data, not the model.} The
 correlation between each fold's from-scratch mean and the probe's score on that
-fold is $r = +0.957$ over five folds ($+0.946$ on its native input), and the probe's per-fold gain is nearly
+fold is $r = +0.957$ over five folds ($+0.946$ on its native
+input and $+0.954$ when fine-tuned), and the probe's per-fold gain is nearly
 constant at between $+3.8$ and $+8.3$ points. The probe does not
 preferentially rescue the hard folds. Fold 3 is difficult for a
 0.01\,M-parameter head on AudioSet features for the same reason it is difficult
@@ -1243,16 +1265,13 @@ short-transient classes. CNN14 shows the same concentration more strongly
 \textit{engine\_idling}, $+9.5$ on \textit{jackhammer}) but does not lose on
 the transients ($+0.2$ on \textit{drilling}, $-0.2$ on \textit{car\_horn}).
 On its native input the transformer probe's transient losses shrink to
-$-1.2$ and $-2.8$ but persist. AudioSet pretraining therefore buys
-discrimination among sustained textures, and the losses on transients belong
-to the transformer backbone, not to its front-end or to pretraining.
+$-1.2$ and $-2.8$, and fine-tuning turns \textit{car\_horn} into a gain
+($+5.1$) while \textit{drilling} stays behind ($-2.2$). AudioSet pretraining
+therefore buys discrimination among sustained textures, and the losses on
+transients are not a cost of pretraining itself.
 
-Three caveats bound the comparison. The probe is a linear read-out of frozen
-features, not a fine-tuned model, so it understates what the pretrained
-backbone can reach: a full fine-tune of the same backbone on fold 1 reached
-0.868 macro-F1 before the run was lost to a machine failure, and that single
-figure is reported as an upper reference rather than as a result. Conversely,
-the main transformer probe was fed the 22.05\,kHz log-mel front-end shared by
+Three caveats bound the comparison. The fine-tune used a single recipe that was
+not tuned, so it is a reference and not a ceiling. The main transformer probe was fed the 22.05\,kHz log-mel front-end shared by
 the other four arms, rescaled to the backbone's input range; the native-input
 rerun shows that this understated it by 2.6 points. Its rows are therefore a
 comparison of complete pipelines --- pretrained against from-scratch --- and
@@ -1263,16 +1282,16 @@ computation does not imply a similar memory footprint on a sensor node.
 \begin{table}[htbp]
 \centering\small
 \caption{Frozen AudioSet probes, an Audio Spectrogram Transformer and the
-convolutional CNN14, against the from-scratch arms over UrbanSound8K folds
+convolutional CNN14, and the fine-tuned transformer against the from-scratch arms over UrbanSound8K folds
 1--5. $\Delta$ is in macro-F1
 percentage points and CI is the 95\% confidence interval on the paired
 difference. Corrected $p$ is the resampled $t$-test of Nadeau and Bengio,
-with the Holm-adjusted value across each probe's four comparisons in
-parentheses: every AST row on either input remains below 0.05 and no CNN14
-row does.
-Wilcoxon $p = 0.0625$ throughout is the exact-test floor at $n = 5$. The
+with the Holm-adjusted value across each model's four from-scratch comparisons
+in parentheses: all remain below 0.05 for AST and none does for CNN14.
+Wilcoxon $p$ never falls below 0.0625, the exact-test floor at $n = 5$. The
 probes train 0.01\,M (AST) and 0.02\,M (CNN14) parameters.}
 \label{tab:ast}
+\setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}lcrrrrr@{}}
 \toprule
 \textbf{Compared arm} & \textbf{Macro-F1} & \textbf{$\Delta$} &
@@ -1301,6 +1320,15 @@ CNN baseline      & 0.767 & $+8.55$ & $[+4.49, +12.60]$ & 0.004 & 0.011 (0.011) 
 Attention ablated & 0.766 & $+8.69$ & $[+5.89, +11.50]$ & 0.001 & 0.003 (0.008) & 3.85 \\
 AST, shared front-end & 0.827 & $+2.60$ & $[+0.46, +4.73]$ & 0.028 & 0.059 & 1.51 \\
 CNN14 frozen probe & 0.855 & $-0.21$ & $[-5.49, +5.07]$ & 0.917 & 0.935 & $-0.05$ \\
+\midrule
+\multicolumn{7}{@{}l@{}}{\emph{AST fine-tuned, native 16\,kHz input: 0.872 $\pm$ 0.047}} \\
+\midrule
+Depth-matched     & 0.781 & $+9.08$ & $[+7.52, +10.65]$ & $<$0.001 & $<$0.001 ($<$0.001) & 7.21 \\
+CNN--Transformer  & 0.780 & $+9.24$ & $[+5.39, +13.09]$ & 0.003 & 0.007 (0.007) & 2.98 \\
+CNN baseline      & 0.767 & $+10.51$ & $[+6.81, +14.21]$ & 0.001 & 0.004 (0.007) & 3.53 \\
+Attention ablated & 0.766 & $+10.66$ & $[+9.30, +12.01]$ & $<$0.001 & $<$0.001 ($<$0.001) & 9.75 \\
+AST probe, native input & 0.853 & $+1.96$ & $[-1.10, +5.02]$ & 0.150 & 0.241 & 0.80 \\
+CNN14 frozen probe & 0.855 & $+1.75$ & $[-3.13, +6.63]$ & 0.375 & 0.484 & 0.45 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1422,14 +1450,14 @@ are combined. This reframes the literature's central question rather than
 answering it: the CNN-versus-Transformer comparison is being conducted in a
 regime where the dominant variable is held fixed and unexamined. The
 pretrained CNN makes the point sharper: CNN14 and the transformer fed its native
-input reach the same score (0.855 and 0.853), so within pretrained models the convolution-versus-
+input reach the same score (0.855 and 0.853), and fine-tuning the latter adds no
+resolvable gain, so within pretrained models the convolution-versus-
 attention question is again unresolved, as it is from scratch. Both probes
 gain most on exactly the classes the from-scratch models fail ---
 \textit{air\_conditioner}, \textit{engine\_idling} --- but only the
-transformer probe loses on the short transients \textit{drilling} and
-\textit{car\_horn}, on either input, so that loss is a property of one backbone rather than
-evidence that pretrained and task-specific representations are
-complementary.
+frozen transformer loses on both short transients, \textit{drilling} and
+\textit{car\_horn}, and fine-tuning recovers the second, so this is not
+evidence that pretrained and task-specific representations are complementary.
 
 These results partially agree with and partially diverge from prior work. They
 agree with [36], which attributed much of the apparent benefit of attention
@@ -1470,7 +1498,7 @@ Several limitations qualify these conclusions. On UrbanSound8K there is one
 seed per fold, so fold variance and seed variance are separately estimated
 only on ESC-50 and US8K-Poly. Its ten-fold comparison uses 30 epochs; the
 60-epoch check covers one fold, where it favoured the baseline, so margins over
-the baseline there, including the pretrained probes', may be overstated. Seeds
+the baseline there, including the pretrained models', may be overstated. Seeds
 do not add folds: on ESC-50 the five-fold partition, not the number of runs, is
 the binding constraint. Per-architecture learning-rate
 selection was performed on UrbanSound8K only, and the rates selected there
@@ -1485,11 +1513,9 @@ eleven and forty-two positive test clips.
 US8K-Poly is synthetic: its mixtures lack the reverberation, sensor frequency
 response and correlated background statistics of a real deployment, which is
 the gap SONYC-UST is included to bridge but cannot close from one split. The
-pretrained comparisons are frozen linear probes at one seed per fold, and the
-main AST rows use the shared front-end, which understated that probe by 2.6
-points; the
-single interrupted fine-tune at 0.868 macro-F1 is an upper reference and not a
-result. Finally, no latency is reported. Repeated CPU profiling on this laptop
+pretrained comparisons use one seed per fold, the main AST rows use the shared
+front-end, which understated that probe by 2.6 points, and the fine-tune used a
+single recipe that was not tuned. Finally, no latency is reported. Repeated CPU profiling on this laptop
 returned session means differing by a factor of six and within-session
 standard deviations of up to 23\% of the mean, too unstable to order
 configurations, and no embedded sensor node was available. Cost is therefore
@@ -1528,10 +1554,11 @@ be separated at either budget, while the depth-matched arm fell below both.
 
 A frozen AudioSet transformer probe training 0.01\,M parameters gained 4.5 to
 6.1 macro-F1 points over the from-scratch arms on UrbanSound8K, concentrated on
-the stationary-texture classes those models fail, without reducing fold
-variance. Fed its native input it gained 7.1 to 8.7, and a frozen pretrained
+the stationary-texture classes those models fail, without measurably reducing
+fold variance. Fed its native input it gained 7.1 to 8.7, and a frozen pretrained
 CNN matched it at a thirteenth of its computation, so the gain belongs to
-pretraining, not to the transformer.
+pretraining, not to the transformer. Fine-tuning the whole transformer added a
+further 2.0 points over its frozen probe that five folds could not resolve.
 
 This work contributes a reproducible polyphonic benchmark with controlled
 overlap, a depth-matched control that separates attention from capacity, and
@@ -1539,8 +1566,8 @@ evidence that architecture comparisons in this field require paired testing,
 independent tuning, training to convergence and more than one benchmark to be
 interpretable. Future
 work will run three seeds per fold on UrbanSound8K and extend its budget on
-every fold; select learning rates per architecture on every dataset; complete the interrupted full fine-tune of the pretrained
-backbone so that the probe's result can be placed against its ceiling; and measure inference latency on a
+every fold; select learning rates per architecture on every
+dataset; and measure inference latency on a
 fixed-clock embedded device to verify the real-time constraint on deployment
 hardware.
 
