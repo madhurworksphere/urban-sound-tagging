@@ -229,7 +229,7 @@ without attention does not help.
 mattered little. At 10⁻³ the arm reached 0.733 ± 0.016 macro-AUPRC against
 0.727 ± 0.009 at the shared rate, +0.56 points and not consistent in sign
 across seeds (+1.53, −0.84, +0.98). These are 30-epoch values; the check was not repeated at 60 epochs. The
-attention term (+3.54) is unaffected, and the depth term becomes +7.97 instead
+attention term (+3.54) is unaffected, and the depth term becomes +7.98 instead
 of +8.53, so the ablation alone would overstate attention 3.3-fold instead of
 3.4-fold. §4.4 and Table 8 report both rates.
 
@@ -444,8 +444,8 @@ Discussion, the Limitations and the Conclusion are updated. The analysis is
 ## Corrections made during revision
 
 A final check of both manuscripts against the data and the cited papers found
-four statements that were wrong or imprecise. None changes a main result, and
-each is corrected in both versions of the manuscript.
+the errors below. None changes a main result, and each is corrected in both
+versions of the manuscript.
 
 1. **Overlap in US8K-Poly.** The manuscript called the number of events in a
    soundscape the number of *simultaneous* events. Onsets are random, so the
@@ -484,8 +484,29 @@ each is corrected in both versions of the manuscript.
    where an AudioSet-pretrained CNN matches the pretrained transformer.
 4. **Fold and architectural spread.** Two sentences described the factor of
    twelve as a ratio of fold variance or standard deviation to the
-   architectural effect. It is the ratio of the ranges, 15.4 against 1.3
+   architectural effect. It is the ratio of the ranges, 15.5 against 1.3
    points, and the sentences now say spread.
+5. **Values recomputed from the run records.** Every table was recomputed
+   from the per-run metric files. Fifteen cells were mis-rounded or used a
+   different spread definition. Table 4's accuracy standard deviations are
+   0.059, 0.043, 0.052 and 0.053 (previously 0.063, 0.046, 0.055 and 0.058).
+   The 60-epoch ± in Table 6 now uses, like the 30-epoch rows and the caption,
+   the standard deviation across folds of the per-fold seed means (0.034,
+   0.031 and 0.035 for the hybrid, the baseline and the depth-matched control).
+   Single values in Tables 5, 6, 8, 11 and 12 were rounding errors. In the
+   text, the UrbanSound8K fold spread is 15.5 points (15.45; previously 15.4),
+   the depth term with the ablated arm at its own rate 7.98 points (previously
+   7.97), and on ESC-50 at 60 epochs the detectable difference is 4.5–5.2
+   points (previously 4.6–5.2) and the fold share 78–94% (previously 79–94%).
+   §4.3 and the Table 7 caption no longer say that the per-class standard
+   deviations exceed the architectural differences by an order of magnitude.
+   They exceed them in every class, and the largest are seven to eight times
+   the largest difference. The Figure 4 caption now names the largest
+   confusions; *drilling*, which it listed, is rarely confused. No conclusion
+   changes.
+6. **Reference [3].** The Introduction said that the Sounds of New York City
+   project deployed more than sixty sensors. The author's version of the
+   cited article reports 45, so the sentence no longer gives a number.
 
 Three additions answer questions a journal reader is likely to ask:
 

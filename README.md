@@ -28,7 +28,7 @@ Each arm at its selected learning rate, 30 epochs (ESC-50: 3 seeds per fold):
 
 | | UrbanSound8K (10 folds) | ESC-50 (5 folds × 3 seeds) |
 |---|---:|---:|
-| Fold-difficulty spread | **15.4** pts | 8.8 pts |
+| Fold-difficulty spread | **15.5** pts | 8.8 pts |
 | Architectural spread | 1.3 pts | 5.7 pts |
 | Hybrid's standardised effects (d_z) | ≤ 0.48 | 1.57–2.39 |
 | Significant, uncorrected paired *t* | no (p = 0.162–0.987) | yes (p = 0.006–0.025) |
@@ -51,7 +51,7 @@ Each arm at its selected learning rate, 30 epochs (ESC-50: 3 seeds per fold):
 The hybrid converges sooner, not higher.
 
 On UrbanSound8K the spread across folds is about twelve times the spread
-across architectures (15.4 against 1.3 macro-F1 points). Once the test accounts for the training data that
+across architectures (15.5 against 1.3 macro-F1 points). Once the test accounts for the training data that
 cross-validation folds share (Nadeau–Bengio corrected resampled *t*-test), no
 number of repeated runs could lift power above 27%: every observed effect
 (d_z ≤ 0.48) sits below the floor of 0.99 that repetition cannot cross. On
@@ -71,7 +71,7 @@ Two further results follow from the design:
   ablation into **+5.24 for depth** and **+1.17 for attention** (pooled seed
   s.d. 0.73; attention p = 0.072 over three seeds). An ablation that removes
   both overstates attention about 5.5×. At 30 epochs the split was +8.53 / +3.54
-  (+7.97 / +3.54 with the ablated arm at its own rate).
+  (+7.98 / +3.54 with the ablated arm at its own rate).
 - **Real sensor audio cannot separate the hybrid from the CNN.** On SONYC-UST a
   paired bootstrap over test clips puts zero inside the 95% interval on both
   metrics at both budgets. The depth-matched arm falls *below* the plain CNN at
@@ -100,7 +100,7 @@ seed means; every arm there is at its selected rate (`hybrid_noattn` 1e-3,
 A frozen AudioSet-pretrained AST with a linear probe — 0.01 M trainable
 parameters — reaches **0.8266 ± 0.0480** macro-F1 on UrbanSound8K folds 1–5,
 ahead of every arm trained here by 4.52–6.10 points (p = 0.002–0.014) at roughly
-fifteen times the MACs. Its gain correlates with fold difficulty (r = +0.957)
+sixteen times the MACs. Its gain correlates with fold difficulty (r = +0.957)
 and inversely with the hybrid's per-class F1 (r = −0.716): it rescues
 `air_conditioner` (+18.4) and `engine_idling` (+10.9) but *loses* on `drilling`
 (−4.5) and `car_horn` (−4.0). Pretraining does not

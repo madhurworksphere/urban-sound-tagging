@@ -72,7 +72,7 @@ sensor audio; frozen pretrained transformer and convolutional probes were
 added as references. On
 UrbanSound8K no pairwise difference reached significance over ten folds
 (hybrid 0.782 $\pm$ 0.048 against 0.773 $\pm$ 0.053 macro-F1 for the
-baseline, $p = 0.290$) because fold difficulty spanned 15.4 points against a
+baseline, $p = 0.290$) because fold difficulty spanned 15.5 points against a
 1.3-point architectural spread; once the test is corrected for the training
 data that cross-validation folds share, no number of repeated runs could give
 these comparisons more than 27\% power. On ESC-50, with three seeds per fold and each arm at its selected learning
@@ -83,7 +83,7 @@ within 1.4 points. On polyphonic audio it led the baseline by 2.5 macro-AUPRC
 points at 30 epochs and trailed it by 0.8 at 60, so its advantage was one of
 convergence speed. At 60 epochs the depth-matched control attributes 1.2
 points to attention and 5.2 to encoder depth, against a seed variation of 0.7
-points, so an ablation of the whole encoder overstates attention fivefold. On
+points, so an ablation of the whole encoder overstates attention 5.5-fold. On
 real sensor audio, with one run per arm, the hybrid and the baseline could not
 be separated at either budget.
 A frozen AudioSet-pretrained transformer probe training 0.01\,M parameters
@@ -112,7 +112,7 @@ regulation of noise is, however, source-specific: the enforcement response to
 after-hours construction, to an idling vehicle fleet and to amplified music
 are entirely different, and none of them can be selected from a sound-pressure
 reading alone. Cities therefore require noise monitoring that attributes sound
-to its source. The Sounds of New York City initiative deployed more than sixty
+to its source. The Sounds of New York City initiative deployed a network of
 low-cost acoustic sensors for precisely this purpose [3], and comparable
 networks operate elsewhere; in each case the binding constraint is not sensor
 coverage but the inference layer that converts continuous audio into
@@ -736,7 +736,7 @@ cannot resolve them.
 
 Figure~\ref{fig:folds} shows the mechanism. Mean macro-F1 across the four
 architectures varied from 0.707 on fold 3 to 0.862 on fold 5, a spread of
-15.4 percentage points, while the architectures differed by 1.3 points in the
+15.5 percentage points, while the architectures differed by 1.3 points in the
 mean --- a ratio of roughly twelve to one. All four series rise and fall
 together, so the dominant source of variation is the composition of the test
 fold rather than model capacity.
@@ -753,11 +753,11 @@ bold.}
 \textbf{Method} & \textbf{Accuracy} & \textbf{Macro-F1} &
 \textbf{Params (M)} & \textbf{$p$-value} \\
 \midrule
-CNN baseline [5]    & 0.759 $\pm$ 0.063 & 0.773 $\pm$ 0.053 & 4.69 & --- \\
-Attention ablated   & 0.755 $\pm$ 0.046 & 0.769 $\pm$ 0.038 & \textbf{1.28} &
+CNN baseline [5]    & 0.759 $\pm$ 0.059 & 0.773 $\pm$ 0.053 & 4.69 & --- \\
+Attention ablated   & 0.755 $\pm$ 0.043 & 0.769 $\pm$ 0.038 & \textbf{1.28} &
 0.740 \\
-Depth-matched       & 0.764 $\pm$ 0.055 & 0.773 $\pm$ 0.049 & 3.39 & 0.987 \\
-CNN--Transformer    & \textbf{0.772 $\pm$ 0.058} & \textbf{0.782 $\pm$ 0.048}
+Depth-matched       & 0.764 $\pm$ 0.052 & 0.773 $\pm$ 0.049 & 3.39 & 0.987 \\
+CNN--Transformer    & \textbf{0.772 $\pm$ 0.053} & \textbf{0.782 $\pm$ 0.048}
 & 3.39 & 0.290 \\
 \bottomrule
 \end{tabular}
@@ -782,7 +782,7 @@ Hybrid     & Depth-matched & $+0.93$ & $[-0.74, +2.60]$ & 0.239 & 0.423 & $0.40$
 Hybrid     & CNN           & $+0.95$ & $[-0.96, +2.86]$ & 0.290 & 0.473 & $0.36$ & 3.99 \\
 Depth-m.\  & Ablated       & $+0.39$ & $[-1.47, +2.25]$ & 0.648 & 0.760 & $0.15$ & 3.89 \\
 CNN        & Ablated       & $+0.37$ & $[-2.07, +2.81]$ & 0.740 & 0.824 & $0.11$ & 5.09 \\
-CNN        & Depth-matched & $-0.02$ & $[-2.48, +2.44]$ & 0.987 & 0.991 & $0.01$ & 5.14 \\
+CNN        & Depth-matched & $-0.02$ & $[-2.48, +2.44]$ & 0.987 & 0.991 & $-0.01$ & 5.14 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -811,7 +811,7 @@ CNN        & Depth-matched & $-0.02$ & $[-2.48, +2.44]$ & 0.987 & 0.991 & $0.01$
 \caption{Macro-F1 by UrbanSound8K test fold for the four architectures, over
 the full ten-fold protocol. Each point is a single run at a fixed seed; line
 style and marker, not colour, distinguish the series. Fold difficulty spans
-15.4 percentage points whereas the architectures differ by 1.3 points in the
+15.5 percentage points whereas the architectures differ by 1.3 points in the
 mean, and all four series covary with the fold.}
 \label{fig:folds}
 \end{figure}
@@ -839,7 +839,7 @@ Validation macro-F1 was still rising by 4.5 to 8.2 points over the last ten of
 the 30 epochs, so every arm was retrained for 60 epochs, all else unchanged,
 after which the same quantity was 0.5 to 1.1 points. The hybrid gained 6.1
 test points, the ablated arm 10.2, the baseline 10.9 and the depth-matched
-control 12.8. The hybrid now has the lowest mean, 0.713 $\pm$ 0.032 against
+control 12.8. The hybrid now has the lowest mean, 0.713 $\pm$ 0.034 against
 0.719 to 0.727, and ranks first on no fold. The architectural spread fell from
 5.7 points to 1.4, against a fold spread of 9.1. \emph{The hybrid's lead at 30
 epochs reflected faster convergence, not a higher attainable score.}
@@ -850,9 +850,9 @@ rests on an unusually low between-fold standard deviation of 0.20 points over
 five folds, and the same pair was ordered the other way at 30 epochs. We read
 it as evidence against a benefit from attention on this benchmark rather than
 as an established advantage for the control. The other two differences, 0.56
-and 1.41 points, lie below the 4.6 to 5.2 points that five folds detect at
+and 1.41 points, lie below the 4.5 to 5.2 points that five folds detect at
 80\% power. Seeds cannot lower that threshold, because they add no folds: the
-fold accounts for 79--94\% of each arm's variance at 60 epochs, against a
+fold accounts for 78--94\% of each arm's variance at 60 epochs, against a
 within-fold seed standard deviation of 1.1 to 1.7 points.
 
 The learning rate interacts with the budget. Before revision the ablated arm
@@ -893,9 +893,9 @@ Attention ablated & 0.644 & 0.625 $\pm$ 0.041 & 0.022 & $-2.67$ & 0.019 & 0.080 
 \emph{Ablated, $3\times10^{-4}$} & 0.593 & 0.563 $\pm$ 0.047 & 0.012 & $-8.85$ & 0.002 & 0.014 (0.043) \\
 \midrule
 \multicolumn{7}{@{}l@{}}{\emph{60 epochs}} \\
-CNN--Transformer  & 0.722 & 0.713 $\pm$ 0.032 & 0.016 & --- & --- & --- \\
-CNN baseline      & 0.731 & 0.719 $\pm$ 0.030 & 0.016 & $+0.56$ & 0.540 & 0.703 (0.703) \\
-Depth-matched     & 0.733 & 0.723 $\pm$ 0.034 & 0.017 & $+0.92$ & $<$0.001 & 0.003 (0.010) \\
+CNN--Transformer  & 0.722 & 0.713 $\pm$ 0.034 & 0.015 & --- & --- & --- \\
+CNN baseline      & 0.732 & 0.719 $\pm$ 0.031 & 0.016 & $+0.56$ & 0.540 & 0.703 (0.703) \\
+Depth-matched     & 0.733 & 0.723 $\pm$ 0.035 & 0.017 & $+0.92$ & $<$0.001 & 0.003 (0.010) \\
 Attention ablated & \textbf{0.738} & \textbf{0.727 $\pm$ 0.043} & 0.011 & $+1.41$ & 0.130 & 0.309 (0.618) \\
 \emph{Ablated, $3\times10^{-4}$} & 0.728 & 0.715 $\pm$ 0.047 & 0.012 & $+0.18$ & 0.848 & 0.907 (1.000) \\
 \bottomrule
@@ -943,10 +943,10 @@ and on none at 60.}
 
 \subsection{Per-class behaviour on UrbanSound8K}
 Table~\ref{tab:perclass} reports per-class F1 averaged over the ten folds. The
-gain is not uniform across classes, and the per-class standard deviations
-across folds --- reaching 0.207 for \textit{jackhammer} and 0.188 for
-\textit{air\_conditioner} --- exceed every between-architecture difference in
-the table by an order of magnitude. Those two classes, together with
+gain is not uniform across classes, and in every class the standard deviation
+across folds exceeds the architectural difference, reaching 0.207 for
+\textit{jackhammer} and 0.188 for \textit{air\_conditioner}, seven to eight
+times the largest difference in the table. Those two classes, together with
 \textit{engine\_idling}, are the
 stationary machine-noise classes that the confusion matrix in
 Figure~\ref{fig:confusion} shows to be mutually confusable. This per-class
@@ -957,8 +957,8 @@ classes a stronger representation would have to fix.
 \centering\small
 \caption{Per-class F1 on UrbanSound8K, mean $\pm$ standard deviation over all
 ten folds. $\Delta$ is the hybrid minus the baseline in percentage points. Note
-that the per-class standard deviations exceed every architectural difference in
-the table by an order of magnitude.}
+that in every class the standard deviation across folds exceeds the
+architectural difference.}
 \label{tab:perclass}
 \begin{tabular}{@{}lccr@{}}
 \toprule
@@ -985,9 +985,10 @@ street\_music     & 0.811 $\pm$ 0.072 & 0.826 $\pm$ 0.073 & $+1.5$ \\
 \caption{Row-normalised confusion matrix for the CNN--Transformer on the
 best-performing UrbanSound8K fold. Rows are true classes and columns predicted
 classes, so each row sums to one and the diagonal gives per-class recall. The
-dominant off-diagonal mass lies among the stationary machine-noise classes
-\textit{air\_conditioner}, \textit{engine\_idling}, \textit{drilling} and
-\textit{jackhammer}.}
+largest confusions lie among the stationary machine-noise classes,
+\textit{air\_conditioner} taken for \textit{engine\_idling} (0.21) and
+\textit{engine\_idling} for \textit{jackhammer} (0.18); \textit{car\_horn} is
+also taken for \textit{street\_music} (0.14).}
 \label{fig:confusion}
 \end{figure}
 
@@ -1024,7 +1025,7 @@ generalisation to other recordings.
 One asymmetry remains. All arms were trained here at $3\times10^{-4}$, whereas
 the ablated arm's selected rate is $10^{-3}$. At 30 epochs retraining it at
 that rate raised it by 0.56 points, not consistently in sign across seeds,
-which makes the depth term 7.97 points rather than 8.53; the check was not
+which makes the depth term 7.98 points rather than 8.53; the check was not
 repeated at 60 epochs. The attention term is unaffected, because the hybrid
 and the depth-matched control were both at their selected rate.
 
@@ -1036,12 +1037,44 @@ epochs and from $+0.5$ to $-0.8$ at 60, the opposite of what the stated rational
 for hybrid architectures predicts. At 60 epochs the baseline leads wherever events
 overlap, by 1.0 point over those clips (95\% clip-bootstrap interval
 $[0.3, 1.8]$, 5000 draws, seeds averaged within each draw), and the change in the
-hybrid's margin from clips without overlap is $-1.5$ points $[-3.3, +0.2]$, which
+hybrid's margin from clips without overlap is $-1.5$ points $[-3.2, +0.2]$, which
 leaves room for a widening of at most 0.2 points. The attention term alone moves
 the other way, from $+0.3$ points without overlap to $+1.1$ with it, but this
 change of 0.8 points is not resolved ($[-0.8, +2.4]$). Grouping by the number of
 events in a clip gives the same picture. These intervals cover the sampling of
 test clips and not training variation.
+
+\begin{table}[htbp]
+\centering\small
+\caption{US8K-Poly at two training budgets over three seeds (1, 2, 42). Values
+are mean $\pm$ standard deviation across seeds. The depth-matched control
+separates the contribution of encoder depth from that of self-attention; the
+ablated arm alone cannot. All arms were trained at $3\times10^{-4}$; the italic
+row is the ablated arm retrained at its own selected rate. The decompositions
+are in macro-AUPRC points.}
+\label{tab:polyseeds}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Method} & \textbf{Macro-AUPRC} & \textbf{Micro-AUPRC} &
+\textbf{Macro-F1} \\
+\midrule
+\multicolumn{4}{@{}l@{}}{\emph{30 epochs:} depth $+8.53$, attention $+3.54$, pooled seed s.d.\ $0.74$} \\
+CNN--Transformer  & \textbf{0.848 $\pm$ 0.011} & \textbf{0.854 $\pm$ 0.009} &
+\textbf{0.752 $\pm$ 0.008} \\
+CNN baseline      & 0.822 $\pm$ 0.005 & 0.830 $\pm$ 0.005 & 0.717 $\pm$ 0.007 \\
+Depth-matched     & 0.812 $\pm$ 0.003 & 0.818 $\pm$ 0.004 & 0.726 $\pm$ 0.001 \\
+Attention ablated & 0.727 $\pm$ 0.009 & 0.731 $\pm$ 0.012 & 0.655 $\pm$ 0.009 \\
+\emph{Ablated, $10^{-3}$} & 0.733 $\pm$ 0.016 & 0.740 $\pm$ 0.016 & 0.659 $\pm$ 0.011 \\
+\midrule
+\multicolumn{4}{@{}l@{}}{\emph{60 epochs:} depth $+5.24$, attention $+1.17$, pooled seed s.d.\ $0.73$} \\
+CNN--Transformer  & 0.851 $\pm$ 0.008 & 0.854 $\pm$ 0.005 & 0.758 $\pm$ 0.010 \\
+CNN baseline      & \textbf{0.859 $\pm$ 0.007} & \textbf{0.870 $\pm$ 0.006} &
+\textbf{0.767 $\pm$ 0.007} \\
+Depth-matched     & 0.839 $\pm$ 0.003 & 0.845 $\pm$ 0.005 & 0.756 $\pm$ 0.006 \\
+Attention ablated & 0.787 $\pm$ 0.009 & 0.794 $\pm$ 0.008 & 0.698 $\pm$ 0.008 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{table}[htbp]
 \centering\small
@@ -1118,37 +1151,6 @@ distribution, and the maximum weight exceeded the uniform value by a factor of
 is therefore close to uniform on both datasets, though measurably less so on
 the longer polyphonic clips.
 
-\begin{table}[htbp]
-\centering\small
-\caption{US8K-Poly at two training budgets over three seeds (1, 2, 42). Values
-are mean $\pm$ standard deviation across seeds. The depth-matched control
-separates the contribution of encoder depth from that of self-attention; the
-ablated arm alone cannot. All arms were trained at $3\times10^{-4}$; the italic
-row is the ablated arm retrained at its own selected rate. The decompositions
-are in macro-AUPRC points.}
-\label{tab:polyseeds}
-\begin{tabular}{@{}lccc@{}}
-\toprule
-\textbf{Method} & \textbf{Macro-AUPRC} & \textbf{Micro-AUPRC} &
-\textbf{Macro-F1} \\
-\midrule
-\multicolumn{4}{@{}l@{}}{\emph{30 epochs:} depth $+8.53$, attention $+3.54$, pooled seed s.d.\ $0.74$} \\
-CNN--Transformer  & \textbf{0.848 $\pm$ 0.011} & \textbf{0.854 $\pm$ 0.009} &
-\textbf{0.753 $\pm$ 0.008} \\
-CNN baseline      & 0.822 $\pm$ 0.005 & 0.830 $\pm$ 0.005 & 0.717 $\pm$ 0.007 \\
-Depth-matched     & 0.812 $\pm$ 0.003 & 0.818 $\pm$ 0.004 & 0.726 $\pm$ 0.001 \\
-Attention ablated & 0.727 $\pm$ 0.009 & 0.731 $\pm$ 0.012 & 0.655 $\pm$ 0.009 \\
-\emph{Ablated, $10^{-3}$} & 0.733 $\pm$ 0.016 & 0.740 $\pm$ 0.016 & 0.660 $\pm$ 0.011 \\
-\midrule
-\multicolumn{4}{@{}l@{}}{\emph{60 epochs:} depth $+5.24$, attention $+1.17$, pooled seed s.d.\ $0.73$} \\
-CNN--Transformer  & 0.851 $\pm$ 0.008 & 0.854 $\pm$ 0.005 & 0.758 $\pm$ 0.010 \\
-CNN baseline      & \textbf{0.859 $\pm$ 0.007} & \textbf{0.870 $\pm$ 0.006} &
-\textbf{0.767 $\pm$ 0.007} \\
-Depth-matched     & 0.839 $\pm$ 0.003 & 0.845 $\pm$ 0.005 & 0.756 $\pm$ 0.006 \\
-Attention ablated & 0.787 $\pm$ 0.009 & 0.794 $\pm$ 0.008 & 0.698 $\pm$ 0.008 \\
-\bottomrule
-\end{tabular}
-\end{table}
 
 \subsection{Real sensor audio: SONYC-UST}
 \label{sec:sonyc}
@@ -1343,8 +1345,8 @@ probes train 0.01\,M (AST) and 0.02\,M (CNN14) parameters.}
 \multicolumn{7}{@{}l@{}}{\emph{AST frozen probe: 0.827 $\pm$ 0.048}} \\
 \midrule
 Depth-matched     & 0.781 & $+4.52$ & $[+1.51, +7.54]$ & 0.014 & 0.032 (0.047) & 1.86 \\
-CNN--Transformer  & 0.780 & $+4.68$ & $[+1.99, +7.37]$ & 0.009 & 0.020 (0.047) & 2.16 \\
-CNN baseline      & 0.767 & $+5.95$ & $[+2.78, +9.12]$ & 0.007 & 0.016 (0.047) & 2.33 \\
+CNN--Transformer  & 0.780 & $+4.68$ & $[+1.99, +7.37]$ & 0.008 & 0.020 (0.047) & 2.16 \\
+CNN baseline      & 0.767 & $+5.95$ & $[+2.78, +9.12]$ & 0.006 & 0.016 (0.047) & 2.33 \\
 Attention ablated & 0.766 & $+6.10$ & $[+3.87, +8.33]$ & 0.002 & 0.004 (0.017) & 3.40 \\
 \midrule
 \multicolumn{7}{@{}l@{}}{\emph{CNN14 frozen probe: 0.855 $\pm$ 0.040}} \\
@@ -1423,7 +1425,7 @@ opposite ends of the range, so no single shared rate is neutral between them.}
 $3\times10^{-3}$ & \textbf{Spread} \\
 \midrule
 CNN baseline      & 0.731 & 0.743 & 0.751 & \textbf{0.754} & 2.3 \\
-CNN--Transformer  & \textbf{0.791} & 0.754 & 0.751 & 0.720 & 7.1 \\
+CNN--Transformer  & \textbf{0.791} & 0.753 & 0.751 & 0.720 & 7.1 \\
 Depth-matched     & 0.741 & 0.755 & 0.733 & \textbf{0.766} & 3.3 \\
 Attention ablated & 0.697 & 0.738 & \textbf{0.770} & 0.745 & 7.3 \\
 \bottomrule
@@ -1436,7 +1438,7 @@ Attention ablated & 0.697 & 0.738 & \textbf{0.770} & 0.745 & 7.3 \\
 The principal finding concerns what such comparisons measure rather than which
 architecture wins. The same four models, trained under one recipe and compared
 with one statistical procedure, gave no resolvable difference on UrbanSound8K,
-where the fold spread is 15.4 macro-F1 points against an architectural spread
+where the fold spread is 15.5 macro-F1 points against an architectural spread
 of 1.3. On ESC-50 and US8K-Poly they gave a consistent ordering that further
 training removed: at 30 epochs the hybrid ranked first on every ESC-50 fold
 and every US8K-Poly seed, and at 60 it had the lowest ESC-50 mean and trailed
@@ -1525,8 +1527,8 @@ statistically indistinguishable quality on UrbanSound8K using 1.28\,M
 parameters against 4.69\,M for the baseline, a 3.7-fold reduction that
 translates directly into node cost at city scale. Second, pretraining is the
 strongest option by accuracy, and its cost depends on the backbone: the
-transformer probe needs 103.3 GMACs per clip, about fifteen times the hybrid,
-whereas CNN14 needs 7.99, only 1.2 times the hybrid, for the same gain. Its
+transformer probe needs 103.3 GMACs per clip, about sixteen times the hybrid,
+whereas CNN14 needs 7.99, only 1.2 times the hybrid, for at least the same gain. Its
 80.8\,M parameters, however, are 24 times the hybrid's, so on a node limited
 by memory rather than by computation the accuracy ranking and the deployment
 ranking still need not coincide. Third, researchers reporting architectural comparisons in this field
@@ -1580,7 +1582,7 @@ The central result is that the benchmark and the training budget, more than
 the architecture, determine the outcome of the comparison.
 On UrbanSound8K none of the six pairwise comparisons was significant
 ($p = 0.162$--$0.987$; corrected $p = 0.336$--$0.991$) because fold difficulty
-spanned 15.4 macro-F1 points against a 1.3-point architectural spread, and
+spanned 15.5 macro-F1 points against a 1.3-point architectural spread, and
 under a test that accounts for shared training data no number of repeated runs
 could resolve them. On ESC-50, over three seeds per fold with every arm at its
 selected learning rate, the hybrid ranked first on every fold after 30 epochs,
@@ -1634,8 +1636,10 @@ language editing. All experiments, measurements and numerical results were
 produced by the authors' own code and verified by the authors, who take full
 responsibility for the content of this manuscript.
 
+\begin{sloppypar}
 \noindent\textbf{Data availability.} UrbanSound8K is available at
-\url{https://doi.org/10.5281/zenodo.1203745} and SONYC-UST v2.3 at
+\url{https://doi.org/10.5281/zenodo.1203745}, ESC-50 at
+\url{https://github.com/karolpiczak/ESC-50} and SONYC-UST v2.3 at
 \url{https://doi.org/10.5281/zenodo.3966543}. The US8K-Poly generation script,
 model implementations, configuration files and the per-fold metric records
 behind every number reported here are deposited at
@@ -1644,6 +1648,8 @@ audio and mixing manifest are deposited at
 \url{https://doi.org/10.5281/zenodo.25285684} under the CC BY-NC 3.0 licence
 inherited from UrbanSound8K, and the benchmark is also reproducible from the
 generator and a fixed seed.
+\end{sloppypar}
+
 
 \noindent\textbf{Author contributions.} Madhur Yadav: conceptualisation,
 methodology, software, validation, formal analysis, investigation, data

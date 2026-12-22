@@ -40,8 +40,12 @@ def main() -> int:
     ap.add_argument("--results", default="results_5fold")
     ap.add_argument("--metric", default="macro_f1")
     ap.add_argument("--alpha", type=float, default=0.05)
-    ap.add_argument("--out", default="results_5fold/significance.json")
+    ap.add_argument("--out", default=None,
+                    help="defaults to <results>/significance.json")
     args = ap.parse_args()
+    if args.out is None:
+        # A fixed default once let an ESC-50 run overwrite the UrbanSound8K file.
+        args.out = str(Path(args.results) / "significance.json")
 
     runs = load(args.results, args.metric)
     if len(runs) < 2:

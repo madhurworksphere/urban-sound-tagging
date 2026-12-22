@@ -5,7 +5,7 @@ are training through `jobs/revision_queue.txt`; everything else in the reviewer
 report is done. The deliverable of record is `report/manuscript.pdf` (31 pages,
 compiles clean, no undefined references); the journal-template Word version is
 `report/manuscript_journal_template.docx` (27 pages, 7,994 words of prose
-against the 8,000 limit).
+against the 8,000 limit; 7,996 after the 22 December audit).
 
 ## Headline findings
 
@@ -18,7 +18,7 @@ fold-dependence correction plus Holm (`scripts/fold_corrected_tests.py`).
 
 - **UrbanSound8K, 10 folds.** cnn 0.7725 +- 0.0528, hybrid 0.7820 +- 0.0481,
   hybrid_ffn 0.7727 +- 0.0489, hybrid_noattn 0.7688 +- 0.0383 (macro-F1).
-  Fold difficulty spans **15.4 points** against a **1.3-point** architectural
+  Fold difficulty spans **15.5 points** against a **1.3-point** architectural
   spread, about 12x. All six pairs non-significant, p = 0.162-0.987
   (corrected 0.336-0.991, Holm 1.00). Sensitivity: corrected MDE 3.5-5.1 pts;
   observed d_z <= 0.48 is below the 0.99 floor, so power can never exceed 27%
@@ -45,7 +45,7 @@ fold-dependence correction plus Holm (`scripts/fold_corrected_tests.py`).
   into **+8.53 depth** and **+3.54 attention**; an ablation that removes both
   therefore overstates attention by about 3.4x. Pooled seed s.d. 0.67.
   Ablated arm at its own 1e-3 (`results_poly_lr`, 3 seeds): 0.7326 +- 0.0158,
-  +0.56 (per seed +1.53 / -0.84 / +0.98), so depth +7.97, attention +3.54,
+  +0.56 (per seed +1.53 / -0.84 / +0.98), so depth +7.98, attention +3.54,
   overstatement 3.3x; in both manuscripts (Table 8 row). Remaining bias: at 30 epochs the hybrid had
   plateaued (-0.15 pts over the last 5 epochs) while cnn +1.28, noattn +0.79,
   ffn +0.49 were still rising.
@@ -261,6 +261,24 @@ consecutive python-free minutes via `tasklist` instead.
   (`scripts/sonyc_bootstrap.py`): hybrid - CNN includes zero on both metrics at
   both budgets; hybrid - depth-matched micro +4.02 [+2.68, +5.41]. In both
   manuscripts and the letter; comment 6 is complete.
+- **Full audit (22 Dec), both manuscripts, letter, README.** Every analysis
+  script re-run (all outputs identical), every table recomputed from the raw
+  run files, all 52 DOIs checked against
+  Crossref (title, authors, year, volume, first page, venue: no mismatch),
+  figures regenerated from the LaTeX and compared pixel by pixel (identical),
+  model parameters and MACs re-measured (identical). Corrected: Table 4
+  accuracy s.d. (0.059/0.043/0.052/0.053), Table 5 d_z sign, Table 6 60-epoch
+  ± (variance-component values had been used; now s.d. of fold means 0.034/
+  0.031/0.035), seed s.d. 0.015, CNN accuracy 0.732, rounding in Tables 8, 11
+  and 12, fold spread 15.45 -> 15.5 everywhere, depth term 7.98, ESC-50 MDE
+  4.5-5.2 and fold share 78-94%, "order of magnitude" claim for Table 7 (true
+  factor 7-8), Figure 4 caption (drilling is not confused), "more than sixty"
+  SONYC sensors (the preprint says 45; no number now), AST "fifteen" -> sixteen
+  times the hybrid's MACs, tex polyphony CI [-3.2, +0.2], tex table order
+  (Tables 8/9 swapped to first-mention order), ESC-50 URL in the tex data
+  statement. `scripts/significance.py` now writes into its `--results`
+  directory: its fixed default had let the ESC-50 run overwrite the
+  UrbanSound8K `results_5fold/significance.json` on 9 Dec.
 - **Four fixes before further training (22 Dec), both manuscripts, letter,
   README, dataset card, Zenodo metadata.** (1) "Number of simultaneous events"
   was wrong for US8K-Poly: onsets are random and 101 of the 1,129 multi-event
