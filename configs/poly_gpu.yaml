@@ -1,6 +1,6 @@
-# US8K-Poly: controlled polyphonic urban soundscapes built from UrbanSound8K.
+# US8K-Poly: synthetic polyphonic urban soundscapes built from UrbanSound8K.
 # This is the benchmark on which gap G3 (does attention help when sources
-# overlap?) is actually testable -- polyphony is a controlled variable here.
+# overlap?) is testable -- every event's timing is known, so overlap is exact.
 inherit: base.yaml
 tag: poly
 model: hybrid

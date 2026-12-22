@@ -1,4 +1,4 @@
-"""Build US8K-Poly: a controlled polyphonic urban soundscape benchmark.
+"""Build US8K-Poly: a synthetic polyphonic urban soundscape benchmark.
 
 Why this exists
 ---------------
@@ -9,17 +9,24 @@ throttled to 0.04 MB/s). So we synthesise the polyphonic condition from sources
 we already hold, which is the same construction the SONYC authors' own Scaper
 tool performs for the DCASE soundscape tasks.
 
-What it gives that SONYC does not: exact ground truth (we know every event and
-its onset), and a *controlled* polyphony axis -- the same evaluation set can be
-regenerated at 1, 2, 3 or 4 simultaneous events, so the effect of overlap is
-measured rather than inferred from an uncontrolled natural distribution.
+What it gives that SONYC does not: exact ground truth -- the class, onset,
+duration and SNR of every event. The number of events per clip (1 to 4) is
+drawn here, but onsets are random, so the events of a clip need not overlap.
+Overlap is measured afterwards from the annotated timing, as maximum polyphony:
+the greatest number of events active at once (scripts/poly_overlap_budget.py
+--by peak). The "polyphony" column written below is the event count, kept under
+that name for compatibility with the released annotations.
 
 Fold discipline
 ---------------
 Source clips are partitioned by UrbanSound8K fold before mixing: soundscapes for
-train/val/test are built from disjoint fold groups, so no source recording is
-heard in more than one split. Without this the benchmark would leak, exactly the
-way a random split of UrbanSound8K itself does.
+train/val/test are built from disjoint fold groups. UrbanSound8K's folds keep
+the excerpts of a recording together with five exceptions among its 1,297
+recordings, always under different labels (scripts/split_leakage.py), so no
+test recording is heard in training or validation; recording 180937 reaches
+both train (jackhammer, fold 1) and validate (drilling, fold 9). Without the
+fold partition the benchmark would leak, exactly the way a random split of
+UrbanSound8K itself does.
 
     python scripts/make_polyphonic.py --out data/us8k-poly
 """
@@ -125,13 +132,13 @@ def build_split(meta: pd.DataFrame, root: Path, split: str, folds: list[int],
         sf.write(audio_dir / name, mix.astype(np.float32), sr, subtype="PCM_16")
         rows.append({
             "audio_filename": name, "split": split, "n_events": len(events),
-            "polyphony": len(events),
+            "polyphony": len(events),        # event count, not overlap
             **{"%s_presence" % c: float(target[US8K_CLASSES.index(c)]) for c in US8K_CLASSES},
             "events": str(events),
         })
 
     df = pd.DataFrame(rows)
-    print("  %-9s %5d clips  mean polyphony %.2f  overlapping %d"
+    print("  %-9s %5d clips  mean events %.2f  multi-event %d"
           % (split, len(df), df["n_events"].mean(), int((df["n_events"] >= 2).sum())))
     return df
 
@@ -161,7 +168,7 @@ def main() -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     print("building US8K-Poly at %s" % out_dir)
-    print("  %.0f s clips, %d Hz, up to %d simultaneous events, SNR %.0f-%.0f dB"
+    print("  %.0f s clips, %d Hz, up to %d events per clip, SNR %.0f-%.0f dB"
           % (args.seconds, args.sr, args.max_events, args.snr_min, args.snr_max))
     counts = {"train": args.n_train, "validate": args.n_val, "test": args.n_test}
     frames = []

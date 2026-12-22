@@ -13,7 +13,8 @@ reference numbers below refer to the revised manuscript.
 
 > **Status of this draft.** Responses marked *[pending]* await GPU runs queued in
 > `jobs/revision_queue.txt`; they will be completed from the results before
-> this letter is sent.
+> this letter is sent. The corrected description of the US8K-Poly record must
+> also be saved on Zenodo first (see "Corrections made during revision").
 
 ---
 
@@ -50,7 +51,7 @@ none has approached the benchmark's ceiling.
 
 Agreed, and done from the fold-level scores rather than from the rounded
 p-values. §3.4 now applies the corrected resampled *t*-test of Nadeau and
-Bengio [41] to every comparison, and Holm–Bonferroni adjustment [52] within
+Bengio [48] to every comparison, and Holm–Bonferroni adjustment [59] within
 each family. Uncorrected values are kept beside them for comparison with prior
 work.
 
@@ -86,7 +87,7 @@ artefact rather than an architectural effect.
 Agreed. The observed-power analysis is replaced throughout (§3.4, §4.1, the
 Table 5 caption and the Discussion) by a sensitivity analysis: the smallest
 difference each design detects at 80% power, uncorrected and corrected
-[53]. Because the corrected variance has a floor that no number of
+[60]. Because the corrected variance has a floor that no number of
 repetitions removes, the analysis also gives the smallest standardised effect
 that repeated cross-validation could ever resolve: d_z = 0.99 on UrbanSound8K
 and 1.62 on ESC-50.
@@ -191,9 +192,10 @@ The hybrid's lead at 30 epochs was therefore one of convergence speed. The
 abstract, contributions, §4.2, §4.4, §4.5, the Discussion, the Limitations and
 the Conclusion are rewritten accordingly, Tables 6, 8, 9 and 10 and Figures 3 and 5
 report both budgets, and the early-stopping rule is now stated in §3.4. The
-overlap analysis now averages three seeds rather than one, and shows the
-hybrid's margin over the baseline narrowing with overlap where the original
-text called it flat.
+overlap analysis now averages three seeds rather than one and groups clips by
+how many events actually overlap (see "Corrections made during revision"). It
+shows the hybrid's margin over the baseline narrowing with overlap where the
+original text called it flat.
 
 While doing this we corrected an error of our own: the "pooled" US8K-Poly seed
 standard deviation of 0.67 was an arithmetic mean of the four arms' values. The
@@ -253,8 +255,7 @@ sentences in Methods and the Limitations are replaced by a statement of why
 latency is not reported: CPU timing on the development laptop varied by a
 factor of six between sessions. Parameters and multiply–accumulate operations
 are now the stated cost axis throughout. §3.1 and the Limitations state that the
-real-time criterion of Eq. (3) is not verified on deployment hardware, and future work
-proposes measuring it on an embedded device.
+real-time criterion of Eq. (3) is not verified on deployment hardware.
 
 ### 8. Unfair pretraining comparison
 
@@ -398,19 +399,27 @@ Discussion, the Limitations and the Conclusion are updated. The analysis is
 
 ## Minor comments
 
-1. **Abstract, uncorrected p-values.** Done. The abstract states that the
-   ESC-50 p-values are uncorrected, and that none survives correction.
-2. **References.** Done: 56 references, up from 33. The additions are recent
-   audio models (EAT [27], M2D [28], CED [29] and Audio Mamba [30], alongside
-   BEATs [26], which was already cited),
-   hybrids (Conformer [31], Kong et al.'s CNN–Transformer [32]), a review of
-   the DCASE challenge series [21], urban sensing and edge deployment
-   [14, 37], soundscape synthesis (Scaper [49], DCASE [50]), and the
-   statistics and practice of comparing learning algorithms [40], [42]–[48]. Each was checked against
-   Crossref or the publisher, and each is cited where it bears on the
-   argument.
-3. **Table 1.** Done: twelve prior studies plus this work, each checked against
-   its full text, with columns for architecture, evaluation data,
+1. **Abstract, uncorrected p-values.** Done, then superseded. After the
+   60-epoch results (comment 6) the abstract no longer gives ESC-50 p-values. It
+   reports the ordering at both budgets, and §4.2 gives uncorrected and
+   corrected values side by side.
+2. **References.** Done: 63 references, up from 33. The additions are recent
+   audio models (EAT [33], M2D [34], CED [36] and Audio Mamba [37], alongside
+   BEATs [32], which was already cited),
+   hybrids (Conformer [38], Kong et al.'s CNN–Transformer [39]), a review of
+   the DCASE challenge series [27], urban sensing and edge deployment
+   [18, 44], soundscape synthesis (Scaper [56], DCASE [57]), and the
+   statistics and practice of comparing learning algorithms [47], [49]–[55]. A final pass
+   added seven works from 2025 and 2026: two CNN–Transformer hybrids for urban
+   sound [13], [14], a comparison of official and random UrbanSound8K splits
+   [16], a study of data leakage in audio classification [17], self-supervised
+   pretraining on mixtures for polyphonic soundscapes [19], an evaluation suite
+   for audio encoders [26] and an open audio encoder [35]. Each reference was
+   checked against Crossref or the publisher, and each is cited where it bears
+   on the argument.
+3. **Table 1.** Done: fifteen prior studies plus this work, each checked against
+   its full text (three were added in a final pass: Ijaz et al. [13], Altayeva
+   and Omarov [14] and Yurtsever [16]), with columns for architecture, evaluation data,
    spread/significance and reported cost. The check corrected three rows of
    the original table. Salamon and Bello [5] *do* report per-fold spread and a
    paired *t*-test. Nogueira et al. [12] *do* report GPU memory and run time.
@@ -422,11 +431,77 @@ Discussion, the Limitations and the Conclusion are updated. The analysis is
    duration, SNR and source file for every event), the generator script, a
    README, the CC BY-NC 3.0 licence inherited from UrbanSound8K, and SHA-256
    checksums. Note that the generator is not Scaper itself. It is a standalone
-   reimplementation of Scaper's soundscape-synthesis procedure [49], and
+   reimplementation of Scaper's soundscape-synthesis procedure [56], and
    §3.2 now says so. The DOI is given in the Data availability statement.
+   One statement about the release was wrong and is corrected; see item 2 of
+   "Corrections made during revision" below.
 5. **Software versions.** Checked against the environment used: PyTorch
    2.14.0, CUDA 13.0, torchaudio 2.11.0, Python 3.14 (§3.4).
 6. **§4.2 heading.** Replaced, as noted under comment 3.
+
+---
+
+## Corrections made during revision
+
+A final check of both manuscripts against the data and the cited papers found
+four statements that were wrong or imprecise. None changes a main result, and
+each is corrected in both versions of the manuscript.
+
+1. **Overlap in US8K-Poly.** The manuscript called the number of events in a
+   soundscape the number of *simultaneous* events. Onsets are random, so the
+   events of a clip need not overlap: 101 of the 1,129 test clips with two or
+   more events contain no overlap at all. §4.4, Table 9 and Figure 5 now group
+   clips by maximum polyphony, the greatest number of events active at any
+   instant, computed from the annotated onsets and durations; this is the
+   measure used for URBAN-SED [56]. Table 9 keeps the grouping by event count.
+   The conclusion is unchanged. From clips without overlap to clips where four
+   events coincide, the hybrid's margin over the baseline falls from +3.3 to
+   +2.0 macro-AUPRC points at 30 epochs and from +0.5 to −0.8 at 60, and at 60
+   epochs the baseline leads on overlapping clips by 1.0 point (95% clip
+   bootstrap [0.3, 1.8]). The attention term rises from +0.3 to +1.1 points
+   with overlap, a change the bootstrap does not resolve ([−0.8, +2.4]).
+   Contribution (ii), §3.2, Table 2 (a new row counts clips with overlapping
+   events) and the Discussion use the corrected wording
+   (`scripts/poly_overlap_budget.py --by peak`,
+   `results_poly_e60/overlap_by_peak.json`).
+2. **Source recordings across splits.** §3.2 said that the excerpts of one
+   recording share an UrbanSound8K fold, and that no source recording is heard
+   in more than one US8K-Poly split. Neither holds exactly. Five of the 1,297
+   UrbanSound8K recordings occur in two folds, always under different labels
+   (152 clips, 1.7%); a random 80/20 split would place 96% of test clips beside
+   another excerpt of their recording in training. One of the five, recording
+   180937, supplies *jackhammer* clips to the US8K-Poly training split and
+   *drilling* clips to its validation split. No test recording occurs in
+   training or validation, so no reported result changes. §3.2, the dataset
+   README and the Zenodo description are corrected
+   (`scripts/split_leakage.py`, `results_5fold/split_leakage.json`).
+3. **Reference [12].** The Discussion said that the gain Nogueira et al. [12]
+   report for transformers over CNNs on UrbanSound8K would fall inside our
+   confidence intervals and was best explained by protocol. Their full text
+   gives a gain of 6.0 macro-F1 points on the official folds, outside our
+   intervals, and only their transformer was pretrained on AudioSet. The
+   Discussion now attributes the difference to pretraining, in line with §4.6,
+   where an AudioSet-pretrained CNN matches the pretrained transformer.
+4. **Fold and architectural spread.** Two sentences described the factor of
+   twelve as a ratio of fold variance or standard deviation to the
+   architectural effect. It is the ratio of the ranges, 15.4 against 1.3
+   points, and the sentences now say spread.
+
+Three additions answer questions a journal reader is likely to ask:
+
+- **Accuracy of 76–77% where others report above 90%.** A new paragraph in
+  §4.1 explains the gap. The hybrids reporting 92–93% used one random split or
+  did not state the split [13], [14]. Six ImageNet-pretrained networks
+  evaluated both ways scored 97–98% under random splitting and 75–81% on the
+  official folds [16], the range of our from-scratch arms, and random splitting
+  hid most of the fold variance that decides this comparison.
+- **URBAN-SED.** §3.2 now cites and distinguishes URBAN-SED [56], the closest
+  existing synthetic urban corpus: 10,000 soundscapes of one to nine events at
+  6–30 dB, against US8K-Poly's one to four events of distinct classes at
+  0–20 dB without pitch shifting or time stretching. The Limitations note that
+  the comparison was not repeated on it.
+- **Recent work.** Seven references from 2025 and 2026 are added (minor
+  comment 2), and Table 1 gains three rows (minor comment 3).
 
 ---
 

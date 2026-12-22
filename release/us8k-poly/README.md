@@ -1,10 +1,12 @@
-# US8K-Poly: a controlled polyphonic urban soundscape benchmark
+# US8K-Poly: a synthetic polyphonic urban soundscape benchmark
 
 US8K-Poly is a multi-label sound event tagging benchmark built from
 UrbanSound8K source clips. Every soundscape mixes one to four urban sound
-events over a pink-noise background. The number of simultaneous events is a
-controlled variable, so the effect of overlap on a classifier can be measured
-rather than inferred.
+events, each of a different class, at random onsets over a pink-noise
+background, so its events may or may not overlap. The annotations record the
+onset and duration of every event, so the overlap in each soundscape can be
+computed exactly and its effect on a classifier measured rather than inferred.
+5,905 of the 8,697 soundscapes contain overlapping events.
 
 It was built for, and is described in, *What the Benchmark Can Resolve: A
 Multi-Dataset Reassessment of CNN–Transformer Hybrids for Urban Sound Event
@@ -15,7 +17,7 @@ Classification* (Yadav and B, Vellore Institute of Technology).
 | File | What it is |
 |---|---|
 | `audio/{train,validate,test}/*.wav` | 8,697 soundscapes: 10 s, 22,050 Hz, mono, 16-bit PCM |
-| `annotations.csv` | One row per soundscape: split, number of events, ten 0/1 class-presence columns, and the full event list |
+| `annotations.csv` | One row per soundscape: split, number of events (`n_events`; the `polyphony` column repeats it), ten 0/1 class-presence columns, and the full event list |
 | `make_polyphonic.py` | The generator that produced the audio |
 | `SHA256SUMS.txt` | SHA-256 of every file in the archive |
 | `LICENSE.txt` | Licence terms |
@@ -24,10 +26,19 @@ The `events` column lists, for every event in a soundscape, its class, onset
 and duration in seconds, signal-to-background ratio in dB, and the UrbanSound8K
 source file. It is a complete mixing manifest.
 
+The `polyphony` column counts the events in a soundscape, not how many of them
+overlap. The overlap follows from the `events` column. The paper measures it as
+maximum polyphony, the greatest number of events active at any instant
+(`scripts/poly_overlap_budget.py --by peak` in the project repository).
+
 ## Splits and fold discipline
 
-Source clips are partitioned by UrbanSound8K fold *before* mixing, so no source
-recording is heard in more than one split.
+Source clips are partitioned by UrbanSound8K fold *before* mixing, so no
+test recording is heard in training or validation. UrbanSound8K's folds keep
+the excerpts of a recording together, with five exceptions among its 1,297
+recordings, each time under different labels. One of them, recording 180937,
+supplies *jackhammer* clips (fold 1) to the training split and *drilling*
+clips (fold 9) to the validation split.
 
 | Split | UrbanSound8K source folds | Soundscapes | 1 event | 2 | 3 | 4 |
 |---|---|---:|---:|---:|---:|---:|
@@ -36,7 +47,8 @@ recording is heard in more than one split.
 | test | 10 | 1,500 | 371 | 375 | 390 | 364 |
 
 The 8,697 soundscapes contain 21,704 events drawn from 7,688 distinct source
-clips. Each class is present in between 2,107 and 2,246 soundscapes.
+clips. Each class is present in between 2,107 and 2,246 soundscapes. In 5,905
+soundscapes at least two events overlap (train 4,059, validate 818, test 1,028).
 
 ## Construction
 

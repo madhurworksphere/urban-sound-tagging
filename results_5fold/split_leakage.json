@@ -1,0 +1,48 @@
+{
+ "clips": 8732,
+ "recordings": 1297,
+ "official_folds_percent": 1.7407237746220796,
+ "official_folds_same_label_percent": 0.0,
+ "random_80_20_percent": {
+  "mean": 96.07840778923253,
+  "min": 94.15807560137456,
+  "max": 97.4799541809851,
+  "draws": 1000
+ },
+ "random_10_fold_percent": {
+  "mean": 96.45303550973654,
+  "min": 94.38717067583046,
+  "max": 98.05269186712485,
+  "draws": 1000
+ },
+ "recordings_crossing_folds": {
+  "77751": {
+   "drilling, fold 2": 15,
+   "jackhammer, fold 7": 15
+  },
+  "106905": {
+   "engine_idling, fold 8": 3,
+   "siren, fold 1": 4
+  },
+  "132016": {
+   "jackhammer, fold 4": 9,
+   "street_music, fold 1": 6
+  },
+  "176638": {
+   "car_horn, fold 1": 2,
+   "engine_idling, fold 4": 3
+  },
+  "180937": {
+   "drilling, fold 9": 16,
+   "jackhammer, fold 1": 79
+  }
+ },
+ "clips_from_recordings_crossing_folds": 152,
+ "us8k_poly_recordings_in_two_splits": {
+  "train and validate": [
+   180937
+  ],
+  "train and test": [],
+  "validate and test": []
+ }
+}

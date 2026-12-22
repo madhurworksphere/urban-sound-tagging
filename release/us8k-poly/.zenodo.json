@@ -1,11 +1,11 @@
 {
   "upload_type": "dataset",
-  "title": "US8K-Poly: a controlled polyphonic urban soundscape benchmark",
+  "title": "US8K-Poly: a synthetic polyphonic urban soundscape benchmark",
   "creators": [
     {"name": "Yadav, Madhur", "affiliation": "School of Computer Science and Engineering, Vellore Institute of Technology, Vellore, India"},
     {"name": "B, Kalaavathi", "affiliation": "School of Computer Science and Engineering, Vellore Institute of Technology, Vellore, India"}
   ],
-  "description": "<p>US8K-Poly is a multi-label sound event tagging benchmark of 8,697 ten-second urban soundscapes (22,050 Hz, mono, 16-bit PCM) synthesised from UrbanSound8K source clips. Each soundscape mixes one to four events over a pink-noise background, so the number of simultaneous events is a controlled variable. Source clips are partitioned by UrbanSound8K fold before mixing (train: folds 1-8, validate: fold 9, test: fold 10), so no source recording appears in more than one split. The annotations file is a complete mixing manifest: for every event it gives the class, onset, duration, signal-to-background ratio and UrbanSound8K source file. The generator script reproduces the benchmark from its default seed.</p>",
+  "description": "<p>US8K-Poly is a multi-label sound event tagging benchmark of 8,697 ten-second urban soundscapes (22,050 Hz, mono, 16-bit PCM) synthesised from UrbanSound8K source clips. Each soundscape mixes one to four events of different classes at random onsets over a pink-noise background, so its events may or may not overlap; 5,905 soundscapes contain overlapping events. Source clips are partitioned by UrbanSound8K fold before mixing (train: folds 1-8, validate: fold 9, test: fold 10). No test recording appears in training or validation; one source recording (180937) supplies differently labelled clips to both training and validation. The annotations file is a complete mixing manifest: for every event it gives the class, onset, duration, signal-to-background ratio and UrbanSound8K source file, so the overlap in each soundscape can be computed exactly. Its polyphony column repeats the number of events and does not measure overlap. The generator script reproduces the benchmark from its default seed.</p>",
   "license": "cc-by-nc-3.0",
   "access_right": "open",
   "keywords": ["sound event tagging", "polyphonic audio", "urban sound", "UrbanSound8K", "benchmark", "multi-label classification"],

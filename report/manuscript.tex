@@ -67,7 +67,7 @@ CNN--Transformer hybrid, the same hybrid with its self-attention encoder
 ablated, and a depth-matched control in which attention alone is removed at
 equal capacity --- were trained over all ten folds of UrbanSound8K, all five
 folds of ESC-50, three seeds of a purpose-built polyphonic benchmark of 8697
-synthesised soundscapes with controlled event overlap, and SONYC-UST v2.3
+synthesised soundscapes of one to four events, and SONYC-UST v2.3
 sensor audio; frozen pretrained transformer and convolutional probes were
 added as references. On
 UrbanSound8K no pairwise difference reached significance over ten folds
@@ -128,25 +128,28 @@ compact convolutional students [10], [11]. Hybrid designs that retain a
 convolutional front-end and add a Transformer encoder are reported to combine
 local spectro-temporal modelling with long-range temporal context, and
 benchmark studies on urban sound classification report gains of several
-percentage points for attention-based models over convolutional ones [12].
+percentage points for attention-based models over convolutional ones [12], as
+do recent hybrids [13], [14].
 
 Three limitations recur in this literature. First, the benchmarks on which
 hybrid advantages are demonstrated are saturated for pretrained models:
-reported UrbanSound8K accuracies cluster in a narrow band, and ESC-50
-accuracies exceed 95\% for models pretrained on AudioSet [7], so the margin
+ESC-50 accuracies exceed 95\% for models pretrained on AudioSet [7], so the margin
 attributed to architecture is comparable to the margin attributable to
-augmentation or training recipe [13]. Models trained from scratch, as here,
+augmentation or training recipe [15]. Models trained from scratch, as here,
 remain far from that ceiling, a distinction whose consequences
 Section~\ref{sec:esc50} examines. Second, results are commonly reported as
 single point estimates without variance across folds or seeds, and without
 paired significance testing, even though fold difficulty in UrbanSound8K is
-known to vary substantially. Third, inference cost is reported inconsistently:
+known to vary substantially, and random splits, which place excerpts of one
+recording in both training and test data, inflate its scores [16],
+[17]. Third, inference cost is reported inconsistently:
 most studies give a parameter count, but multiply--accumulate counts and
 measurements on hardware are largely confined to an efficiency-focused
-literature [10], [11], [14], which leaves a practitioner selecting a model for
+literature [10], [11], [18], which leaves a practitioner selecting a model for
 a sensor node unable to compare quality and cost on the published evidence. A fourth, more specific gap follows from the first three: the
 rationale for hybrid architectures is long-range modelling of overlapping
-sources, yet the evaluations supporting it use isolated single-source clips.
+sources, yet the evaluations supporting it use isolated single-source clips,
+a bias also noted for self-supervised audio models [19].
 A fifth is methodological rather than empirical. Because conclusions are drawn
 from one benchmark at a time, the field has no estimate of how much of a
 reported ranking is a property of the architectures and how much is a property
@@ -169,14 +172,13 @@ every quality figure.
         folds of ESC-50, three seeds of a polyphonic benchmark, and
         SONYC-UST v2.3 sensor audio.
   \item US8K-Poly, a reproducible polyphonic benchmark of 8697 synthesised
-        urban soundscapes in which the number of simultaneous events is a
-        controlled experimental variable and source clips are partitioned by
-        fold before mixing, so that the effect of overlap can be measured
+        urban soundscapes of one to four events with exact event timing,
+        whose source clips are partitioned by fold before mixing, so that the effect of overlap can be measured
         rather than inferred.
   \item The central empirical result, that \emph{the benchmark and the training
         budget determine the answer to the architecture question}: the
-        comparison cannot be resolved on UrbanSound8K, where fold variance
-        exceeds the architectural effect by roughly twelvefold and no number
+        comparison cannot be resolved on UrbanSound8K, where the spread
+        across folds is twelve times the architectural one and no number
         of repeated runs would suffice under a test that respects fold
         dependence, while on ESC-50 and the polyphonic benchmark a consistent
         hybrid lead at 30 epochs disappears at 60.
@@ -210,76 +212,78 @@ Section 6 concludes.
 Two incompatible task definitions coexist. Single-label corpora present one
 foreground event per clip under a fixed fold protocol: UrbanSound8K provides
 8732 clips across ten classes with ten predefined folds [4], and ESC-50
-provides 2000 clips across fifty [15]. Both are convenient and both are now
+provides 2000 clips across fifty [20]. Both are convenient and both are now
 saturated. Multi-label corpora recorded in deployment are considerably more
 representative: SONYC-UST and its successor supply clips captured by city
-sensors with heavy class imbalance and frequent co-occurrence [16], [17].
-Large weakly labelled corpora [18], [19] supply pretraining scale, and
-standardised evaluation suites [20] compare representations across downstream
+sensors with heavy class imbalance and frequent co-occurrence [21], [22].
+Large weakly labelled corpora [23], [24] supply pretraining scale,
+standardised evaluation suites [25], [26] compare representations across downstream
 tasks, and the DCASE challenge series supplies shared tasks and metrics for
-detection [21]. The practical consequence is that conclusions drawn on single-label
+detection [27]. The practical consequence is that conclusions drawn on single-label
 corpora do not transfer automatically to the polyphonic condition a deployed
 monitor encounters.
 
 \subsection{Convolutional and attention-based architectures}
 The convolutional baseline for environmental sound is a VGG-style network over
-log-mel spectrograms trained with deformation augmentation [5], scaled in [22]
+log-mel spectrograms trained with deformation augmentation [5], scaled in [28]
 and matured as large pretrained audio neural networks [6]. In weakly labelled
 settings the pooling operator is as consequential as the backbone; learnable
-pooling interpolating between mean and max behaviour is standard [23].
+pooling interpolating between mean and max behaviour is standard [29].
 Attention-based models removed convolution entirely [7] and were subsequently
 made cheaper to train [8] and hierarchically structured [9]; self-supervised
 and masked-autoencoding variants reduced the labelled-data requirement
-[24], [25], [26], and more recent pre-training schemes have cut its
-computational cost [27], [28]. Ensemble distillation [29] and state-space
-models [30] offer alternatives to attention itself. Hybrid designs
+[30], [31], [32], and more recent schemes have cut its computational cost
+[33], [34], widened its training domains [35] and trained on mixtures
+of sources [19]. Ensemble distillation [36] and state-space
+models [37] offer alternatives to attention itself. Hybrid designs
 reintroduce convolutional inductive bias. The Conformer interleaves
-convolution and self-attention for speech recognition [31], and a
-CNN--Transformer was applied to weakly labelled sound event detection [32];
-frequency-adaptive kernels [33] and convolutional speech front-ends reused as
-general audio taggers [34] pursue the same aim. On the single-label
+convolution and self-attention for speech recognition [38], and a
+CNN--Transformer was applied to weakly labelled sound event detection [39];
+frequency-adaptive kernels [40] and convolutional speech front-ends reused as
+general audio taggers [41] pursue the same aim. On the single-label
 benchmarks, ImageNet-pretrained convolutional networks remain competitive with
-these designs [35]. Critically, [36] demonstrated that a substantial share of
+these designs [42]. Critically, [43] demonstrated that a substantial share of
 the apparent gain from attention architectures is attributable to the training
 recipe rather than to the architecture itself.
 
 \subsection{Efficiency, deployment and evaluation practice}
 A smaller literature treats inference cost as a first-class variable.
 Low-cost sensor nodes bound the computation available where audio is captured
-[37], and a compressed raw-audio CNN has been deployed on a microcontroller
-for environmental sound classification [14]. Transformer-to-CNN distillation
+[44], and a compressed raw-audio CNN has been deployed on a microcontroller
+for environmental sound classification [18]. Transformer-to-CNN distillation
 transfers attention-level performance into MobileNet-shaped students while
 reporting parameter and MAC budgets [10], and dynamic convolutions extend that
-frontier [11]. On evaluation metrics, [38] argues that threshold-free ranking
+frontier [11]. On evaluation metrics, [45] argues that threshold-free ranking
 metrics and threshold-dependent operating-point metrics answer different
 questions and must both be reported, a discipline that much of the urban-sound
 literature does not observe. Interpretability work indicates that
 convolutional decisions on urban audio are driven by short prototypical
-spectral patches [39], which bounds what a purely local model can represent.
+spectral patches [46], which bounds what a purely local model can represent.
 
 Statistical practice for comparing learning algorithms is well developed but
 seldom applied here. Paired $t$-tests on cross-validated or resampled splits
-are anti-conservative because the training sets overlap [40], [41]; a test's
-outcome should also be replicable across random partitions of the data [42];
+are anti-conservative because the training sets overlap [47], [48]; a test's
+outcome should also be replicable across random partitions of the data [49];
 comparisons across several datasets need procedures designed for that setting
-[43]; and practical guidance on choosing a test exists in neighbouring fields
-[44]. Variance from data sampling, parameter initialisation and
-hyperparameter choice markedly affects benchmark results [45], and in language
+[50]; and practical guidance on choosing a test exists in neighbouring fields
+[51]. Variance from data sampling, parameter initialisation and
+hyperparameter choice markedly affects benchmark results [52], and in language
 modelling and metric learning, apparent architectural gains shrank or vanished
-once baselines were tuned with equal care [46], [47] --- a failure to identify
+once baselines were tuned with equal care [53], [54] --- a failure to identify
 the sources of empirical gains that has been named among the troubling trends
-of machine-learning scholarship [48].
+of machine-learning scholarship [55].
 
 \subsection{Research gap}
-Table 1 summarises twelve representative studies against the evidence an
-architectural comparison for a deployed urban noise monitor requires. Eight
-report point estimates only. Of the four that report spread across folds or
+Table 1 summarises fifteen representative studies against the evidence an
+architectural comparison for a deployed urban noise monitor requires. Ten
+report point estimates only. Of the five that report spread across folds or
 seeds, two test significance --- one with an uncorrected paired $t$-test [5],
-one with bootstrap intervals against published results [14] --- and none
+one with bootstrap intervals against published results [18] --- and none
 corrects for the training data that cross-validation folds share. Most report
-a parameter count, but only one measures cost on hardware of the kind a sensor
-node uses [14]. Only one evaluates an explicit CNN--Transformer hybrid [32],
-on a task other than urban sound classification, and none measures whether
+a parameter count, but only two measure cost on hardware of the kind a sensor
+node uses [14], [18]. Three evaluate an explicit CNN--Transformer hybrid
+[13], [14], [39], the first two on UrbanSound8K without fold results,
+and none measures whether
 attention contributes beyond the depth it adds. This study addresses that
 combination.
 
@@ -299,9 +303,9 @@ Salamon and Bello (2017) [5] & CNN & UrbanSound8K (10 folds) & Per-fold box
 plots; paired $t$-test, uncorrected & Not reported \\
 Kong et al.\ (2020) [6] & CNN (PANNs) & AudioSet; transfer to ESC-50, DCASE
 and other tasks & Point estimates & Parameters, multiply--adds \\
-Kong et al.\ (2020) [32] & CNN--Transformer & DCASE 2017 Task 4 (AudioSet
+Kong et al.\ (2020) [39] & CNN--Transformer & DCASE 2017 Task 4 (AudioSet
 subset) & Point estimates & Parameters \\
-Guzhov et al.\ (2021) [35] & ImageNet-pretrained CNN & ESC-10, ESC-50,
+Guzhov et al.\ (2021) [42] & ImageNet-pretrained CNN & ESC-10, ESC-50,
 UrbanSound8K & Point estimates & Not reported \\
 Gong et al.\ (2021) [7] & Transformer & AudioSet, ESC-50, Speech Commands &
 Mean $\pm$ s.d., three seeds & Parameters \\
@@ -314,13 +318,21 @@ Nogueira et al.\ (2022) [12] & CNNs and transformers & UrbanSound8K, ESC-10,
 ESC-50 & Point estimates & GPU memory, total run time \\
 Schmid et al.\ (2023) [10] & Transformer-to-CNN distillation & AudioSet &
 Point estimates & Parameters, MACs, GPU throughput \\
-Chen et al.\ (2023) [26] & Self-supervised transformer & AudioSet, ESC-50,
+Chen et al.\ (2023) [32] & Self-supervised transformer & AudioSet, ESC-50,
 speech tasks & Point estimates & Parameters \\
-Mohaimenuzzaman et al.\ (2023) [14] & Compressed raw-audio CNN & ESC-10,
+Mohaimenuzzaman et al.\ (2023) [18] & Compressed raw-audio CNN & ESC-10,
 ESC-50, UrbanSound8K, AudioEvent & Mean $\pm$ s.d., ten runs; bootstrap CIs
 & Parameters, FLOPs; deployed on a microcontroller \\
-Chen et al.\ (2024) [27] & Self-supervised transformer & AudioSet, ESC-50,
+Chen et al.\ (2024) [33] & Self-supervised transformer & AudioSet, ESC-50,
 Speech Commands & Point estimates & Parameters, pre-training time \\
+Ijaz et al.\ (2025) [13] & CNN--Transformer & UrbanSound8K (one 80/20
+split) & Point estimates & Parameters, multiply--adds \\
+Altayeva and Omarov (2026) [14] & CNN--Transformer with channel
+attention & Own hazardous-sound set; ESC-50, UrbanSound8K (split not stated) &
+Point estimates & Parameters, FLOPs; latency on CPU and two embedded boards \\
+Yurtsever (2026) [16] & ImageNet-pretrained CNNs and transformer &
+UrbanSound8K (official and random folds) & Mean $\pm$ s.d.\ over ten folds &
+Not reported \\
 \midrule
 This work & CNN, hybrid and two controls; frozen and fine-tuned pretrained
 references &
@@ -381,13 +393,15 @@ observable variance belongs to the data rather than to the model.
 
 \textbf{UrbanSound8K} [4] provides 8732 labelled excerpts of up to four
 seconds across ten classes, with ten predefined folds. The published fold
-assignment was preserved throughout: excerpts cut from the same source
-recording share a fold, so a randomised split leaks near-duplicates into the
-evaluation set. All ten folds were used in turn as the test fold, with the
+assignment was preserved throughout, because it keeps excerpts of one source
+recording together. Of the 1297 source recordings only five occur in more than
+one fold, each time under different labels, so 1.7\% of test clips share a
+recording with training. In a random 80/20 split the share is 96\%
+(\texttt{scripts/split\_leakage.py}). All ten folds were used in turn as the test fold, with the
 following fold as validation and the remaining eight for training, giving
 paired samples of $n = 10$ for every architecture.
 
-\textbf{ESC-50} [15] provides 2000 five-second clips across fifty classes in
+\textbf{ESC-50} [20] provides 2000 five-second clips across fifty classes in
 five predefined folds, with forty clips per class. It is included because its
 variance structure differs from UrbanSound8K's in exactly the way that matters
 here: fifty classes at forty clips each yield a more uniform fold difficulty
@@ -400,22 +414,30 @@ folds were used as the test fold in turn.
 soundscape is ten seconds long and mixes between one and four events drawn
 from UrbanSound8K at signal-to-noise ratios sampled uniformly from 0 to
 20\,dB over a pink-noise background. The construction follows the
-soundscape-synthesis procedure of Scaper [49], which produces the synthetic
-training data of the DCASE domestic sound-event-detection task [50]. It is
+soundscape-synthesis procedure of Scaper [56], which also supplies the synthetic
+training data of the DCASE domestic sound-event-detection task [57]. It is
 reimplemented here as a standalone generator, released with the benchmark, so
-that every mixing decision is recorded in its annotations. Source clips
+that every mixing decision is recorded in its annotations. The closest existing
+corpus is URBAN-SED, released with Scaper [56]: 10\,000 ten-second soundscapes of
+one to nine events from UrbanSound8K at signal-to-noise ratios of 6 to 30\,dB
+over Brownian noise. US8K-Poly mixes fewer events, each of a different class, at
+lower signal-to-noise ratios and without pitch shifting or time stretching. Source clips
 were partitioned by UrbanSound8K fold \emph{before} mixing: soundscapes for
 training, validation and test draw from folds 1--8, fold 9 and fold 10
-respectively, so no source recording is heard in more than one split.
+respectively, so no test recording is heard in the other splits. One of the
+five recordings that cross folds reaches both training and validation, as
+\textit{jackhammer} in the first and \textit{drilling} in the second.
 Table~2 reports the resulting composition. Ground truth is exact by
 construction, recording each event's class, onset, duration and
-signal-to-noise ratio, and polyphony is a controlled variable, so the
-evaluation set can be partitioned by the number of simultaneous events without
-regenerating audio. Every architecture was trained three times on this
+signal-to-noise ratio. Onsets are random, so the events of a clip need not
+overlap: only 1028 of the 1129 test clips with two or more events contain any overlap.
+Overlap is therefore measured as maximum polyphony, the greatest number of events
+active at any instant [56], computed from the annotated onsets and durations, by
+which Section~\ref{sec:poly} partitions the evaluation set. Every architecture was trained three times on this
 benchmark, with seeds 1, 2 and 42, so that the architectural effect can be
 compared against seed variation rather than asserted from a single run.
 
-\textbf{SONYC-UST v2.3} [17] supplies real multi-label audio recorded by
+\textbf{SONYC-UST v2.3} [22] supplies real multi-label audio recorded by
 city acoustic sensors: 13\,538 training clips, 538 validation and 664 test,
 annotated for eight coarse noise classes that frequently co-occur. This corpus
 is the external-validity check on the synthetic polyphonic result, and it is
@@ -440,8 +462,8 @@ original repository rather than re-hosting it.
 \begin{table}[htbp]
 \centering\small
 \caption{Composition of the US8K-Poly benchmark. Source clips are
-fold-disjoint across splits. Polyphony denotes the number of simultaneous
-acoustic events per soundscape.}
+fold-disjoint across splits. Clips with overlapping events are those in which at
+least two events are active at the same instant.}
 \label{tab:data}
 \begin{tabular}{@{}lrrr@{}}
 \toprule
@@ -452,6 +474,7 @@ Source UrbanSound8K folds        & 1--8 & 9    & 10 \\
 Clips with one event             & 1517 & 295  & 371 \\
 Clips with two or more events    & 4480 & 905  & 1129 \\
 Clips with three or more events  & 2953 & 614  & 754 \\
+Clips with overlapping events    & 4059 & 818  & 1028 \\
 Positives per class (range)      & 1443--1540 & 283--328 & 343--407 \\
 Class imbalance ratio            & 1.07 & 1.16 & 1.19 \\
 \bottomrule
@@ -478,7 +501,7 @@ The frequency axis is then collapsed by concatenating its mean and maximum and
 projected linearly to the model dimension. Sinusoidal positional encodings are
 added --- chosen over a learned table so that a model trained on four-second
 clips transfers to ten-second clips without relearning positions --- and $N$
-pre-norm Transformer encoder layers [51] are applied. A learnable single-query
+pre-norm Transformer encoder layers [58] are applied. A learnable single-query
 attention operator pools over time, yielding both the clip embedding and an
 interpretable per-frame weight, and a linear layer produces the class logits.
 
@@ -601,16 +624,16 @@ operative statistic.
 
 Two corrections are applied to every comparison. First, cross-validation
 folds share training data, so fold-level differences are not independent and
-the plain paired $t$-test is anti-conservative [40]. Each comparison is therefore
-also tested with the corrected resampled $t$-test of Nadeau and Bengio [41],
+the plain paired $t$-test is anti-conservative [47]. Each comparison is therefore
+also tested with the corrected resampled $t$-test of Nadeau and Bengio [48],
 which replaces the variance of the mean difference, $\sigma^{2}/k$, with
 $(1/k + n_{\mathrm{test}}/n_{\mathrm{train}})\,\sigma^{2}$. Because one fold
 is held out for validation in every split, $n_{\mathrm{test}}/n_{\mathrm{train}}$
 averages 0.125 on UrbanSound8K and 0.333 on ESC-50. Second, $p$-values are
 adjusted within each family of comparisons by the Holm--Bonferroni procedure
-[52]. Uncorrected values are reported beside them for comparability with
+[59]. Uncorrected values are reported beside them for comparability with
 prior work. In place of a post-hoc power analysis, which is a monotone
-function of the observed $p$-value and adds no information to it [53], a
+function of the observed $p$-value and adds no information to it [60], a
 sensitivity analysis reports the smallest difference each design detects at
 80\% power. Because the corrected variance has a floor,
 $(n_{\mathrm{test}}/n_{\mathrm{train}})\,\sigma^{2}$, that no number of
@@ -666,7 +689,7 @@ The hybrid attained the highest mean, with a macro-F1 of
 0.773 $\pm$ 0.049 for the depth-matched control and 0.769 $\pm$ 0.038 for the
 ablated arm. The convolutional baseline reached a mean accuracy of 0.759. The
 reference work reports 0.73 without augmentation and 0.79 with it [5]; because
-the present pipeline applies SpecAugment [54] and mixup [55], the augmented
+the present pipeline applies SpecAugment [61] and mixup [62], the augmented
 figure is the correct comparator, and our baseline sits approximately three
 points below it. Two differences account for the shortfall, and neither affects
 the comparison between architectures. First, the augmentation families differ:
@@ -684,6 +707,15 @@ not maximally tuned. That is the
 appropriate reference for this study, whose question is whether an
 architectural change is detectable above fold variance, and all four arms share
 an identical recipe so the comparison is internally controlled.
+
+Accuracies above 90\% are also reported for this dataset, among them hybrids at
+93\% on a single 80/20 split [13] and above 92\% with no split stated
+[14]. The split can account for a gap of that size. Six
+ImageNet-pretrained networks scored 97 to 98\% under random splitting and 75 to
+81\% on the official folds [16], the range in which the arms here, trained
+from scratch, also fall (75.5 to 77.2\%). Their standard deviation across folds
+fell too, from 4--6 points to below 1, so a random split both inflates scores and
+conceals the fold variance that decides this comparison.
 
 \emph{None of the six pairwise differences was statistically significant},
 with uncorrected $p$ between 0.162 and 0.987, corrected $p$ between 0.336 and
@@ -996,39 +1028,50 @@ which makes the depth term 7.97 points rather than 8.53; the check was not
 repeated at 60 epochs. The attention term is unaffected, because the hybrid
 and the depth-matched control were both at their selected rate.
 
-Partitioning the evaluation set by the \emph{exact} number of simultaneous
-events gives four disjoint subsets of comparable size (Table~\ref{tab:poly},
-Figure~\ref{fig:poly}). The hybrid's margin over the baseline does not widen
-with overlap at either budget. From single-event to four-event clips it falls
-from $+3.5$ to $+2.2$ points at 30 epochs and from $+1.1$ to $-1.1$ at 60, the
-opposite of what the stated rationale for hybrid architectures predicts. The
-attention term alone is less clear-cut: at 60 epochs the hybrid trails the
-depth-matched control on single-event clips ($-0.6$) and leads it on
-overlapping ones ($+0.6$ to $+1.4$), differences close to seed variation.
+Partitioning the evaluation set by maximum polyphony gives four disjoint subsets
+(Table~\ref{tab:poly}, Figure~\ref{fig:poly}). The hybrid's margin over the
+baseline does not widen with overlap at either budget. From clips without overlap
+to those where four events coincide it falls from $+3.3$ to $+2.0$ points at 30
+epochs and from $+0.5$ to $-0.8$ at 60, the opposite of what the stated rationale
+for hybrid architectures predicts. At 60 epochs the baseline leads wherever events
+overlap, by 1.0 point over those clips (95\% clip-bootstrap interval
+$[0.3, 1.8]$, 5000 draws, seeds averaged within each draw), and the change in the
+hybrid's margin from clips without overlap is $-1.5$ points $[-3.3, +0.2]$, which
+leaves room for a widening of at most 0.2 points. The attention term alone moves
+the other way, from $+0.3$ points without overlap to $+1.1$ with it, but this
+change of 0.8 points is not resolved ($[-0.8, +2.4]$). Grouping by the number of
+events in a clip gives the same picture. These intervals cover the sampling of
+test clips and not training variation.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Macro-AUPRC on US8K-Poly by the exact number of simultaneous events,
-mean of three seeds at each budget. The four subsets form a disjoint partition
-of the evaluation set; an earlier cumulative binning (``two or more'',
-``three or more'') was not a partition and is not used. $\Delta$ is the hybrid
-minus the baseline in points; the last column is the hybrid minus the
-depth-matched control at 60 epochs.}
+\caption{Macro-AUPRC on US8K-Poly by maximum polyphony, the greatest number of
+events active at one instant, and by the number of events in the clip, mean of
+three seeds at each budget. Each grouping is a disjoint partition of the
+evaluation set. $\Delta$ is the hybrid minus the baseline in points; the last
+column is the hybrid minus the depth-matched control at 60 epochs.}
 \label{tab:poly}
 \setlength{\tabcolsep}{4.5pt}
 \begin{tabular}{@{}lrrrrrrrr@{}}
 \toprule
 & & \multicolumn{3}{c}{\textbf{30 epochs}} & \multicolumn{4}{c@{}}{\textbf{60 epochs}} \\
 \cmidrule(lr){3-5}\cmidrule(l){6-9}
-\textbf{Events per clip} & \textbf{Clips} & \textbf{CNN} & \textbf{Hybrid} & \textbf{$\Delta$} &
+\textbf{Clips grouped by} & \textbf{Clips} & \textbf{CNN} & \textbf{Hybrid} & \textbf{$\Delta$} &
 \textbf{CNN} & \textbf{Hybrid} & \textbf{$\Delta$} & \textbf{Attention} \\
 \midrule
-Exactly 1 & 371  & 0.865 & 0.900 & $+3.5$ & 0.887 & 0.898 & $+1.1$ & $-0.6$ \\
-Exactly 2 & 375  & 0.842 & 0.870 & $+2.8$ & 0.871 & 0.872 & $+0.1$ & $+1.3$ \\
-Exactly 3 & 390  & 0.811 & 0.831 & $+2.0$ & 0.851 & 0.838 & $-1.4$ & $+1.4$ \\
-Exactly 4 & 364  & 0.822 & 0.844 & $+2.2$ & 0.861 & 0.851 & $-1.1$ & $+0.6$ \\
+\multicolumn{9}{@{}l@{}}{\emph{Maximum polyphony}} \\
+1 (no overlap) & 472  & 0.866 & 0.899 & $+3.3$ & 0.892 & 0.897 & $+0.5$ & $+0.3$ \\
+2              & 513  & 0.835 & 0.860 & $+2.4$ & 0.871 & 0.862 & $-0.9$ & $+0.7$ \\
+3              & 403  & 0.805 & 0.828 & $+2.4$ & 0.845 & 0.833 & $-1.2$ & $+1.7$ \\
+4              & 112  & 0.813 & 0.833 & $+2.0$ & 0.854 & 0.846 & $-0.8$ & $+1.1$ \\
 \midrule
-All clips & 1500 & 0.822 & 0.848 & $+2.5$ & 0.859 & 0.851 & $-0.8$ & $+1.2$ \\
+\multicolumn{9}{@{}l@{}}{\emph{Number of events}} \\
+1              & 371  & 0.865 & 0.900 & $+3.5$ & 0.887 & 0.898 & $+1.1$ & $-0.6$ \\
+2              & 375  & 0.842 & 0.870 & $+2.8$ & 0.871 & 0.872 & $+0.1$ & $+1.3$ \\
+3              & 390  & 0.811 & 0.831 & $+2.0$ & 0.851 & 0.838 & $-1.4$ & $+1.4$ \\
+4              & 364  & 0.822 & 0.844 & $+2.2$ & 0.861 & 0.851 & $-1.1$ & $+0.6$ \\
+\midrule
+All clips      & 1500 & 0.822 & 0.848 & $+2.5$ & 0.859 & 0.851 & $-0.8$ & $+1.2$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1039,9 +1082,9 @@ All clips & 1500 & 0.822 & 0.848 & $+2.5$ & 0.859 & 0.851 & $-0.8$ & $+1.2$ \\
 \begin{axis}[
   width=11.5cm, height=6.2cm,
   ybar, bar width=14pt, enlarge x limits=0.18,
-  symbolic x coords={1 event, 2 events, 3 events, 4 events},
+  symbolic x coords={1 (no overlap), 2, 3, 4},
   xtick=data, ymin=-2.5, ymax=4.5,
-  ylabel={Hybrid minus baseline (points)}, xlabel={Exact number of simultaneous events},
+  ylabel={Hybrid minus baseline (points)}, xlabel={Maximum polyphony (events active at one instant)},
   extra y ticks={0}, extra y tick labels={},
   extra y tick style={grid=major, major grid style={black, thick}},
   legend style={font=\scriptsize,draw=none,at={(0.5,-0.26)},anchor=north,
@@ -1050,14 +1093,14 @@ All clips & 1500 & 0.822 & 0.848 & $+2.5$ & 0.859 & 0.851 & $-0.8$ & $+1.2$ \\
   label style={font=\small},
   nodes near coords={\pgfmathprintnumber[print sign,fixed,fixed zerofill,precision=1]{\pgfplotspointmeta}},
   nodes near coords style={font=\tiny}]
-\addplot[fill=gray!35] coordinates {(1 event,3.48) (2 events,2.80) (3 events,1.98) (4 events,2.20)};
+\addplot[fill=gray!35] coordinates {(1 (no overlap),3.31) (2,2.41) (3,2.37) (4,1.99)};
 \addlegendentry{30 epochs}
-\addplot[fill=gray!75] coordinates {(1 event,1.10) (2 events,0.10) (3 events,-1.38) (4 events,-1.07)};
+\addplot[fill=gray!75] coordinates {(1 (no overlap),0.49) (2,-0.87) (3,-1.19) (4,-0.83)};
 \addlegendentry{60 epochs}
 \end{axis}
 \end{tikzpicture}
-\caption{Hybrid minus baseline on US8K-Poly by the exact number of simultaneous
-acoustic events, at 30 and 60 epochs, in macro-AUPRC points (mean of three
+\caption{Hybrid minus baseline on US8K-Poly by maximum polyphony, the greatest
+number of events active at one instant, at 30 and 60 epochs, in macro-AUPRC points (mean of three
 seeds). Greyscale, not colour, distinguishes the budgets. The pooled seed
 standard deviation over all clips is about 0.7 points per arm. The hybrid's
 margin does not increase with overlap at either budget.}
@@ -1170,7 +1213,7 @@ Attention ablated & 0.752 & 0.593 & 0.512 \\
 \label{sec:ast}
 All of the above compares architectures trained from scratch on at most 8732
 clips. To bound what that constraint costs, an Audio Spectrogram Transformer
-[7] pretrained on AudioSet, loaded through the transformers library [56],
+[7] pretrained on AudioSet, loaded through the transformers library [63],
 was evaluated as a frozen feature extractor with a
 linear classification head --- 0.01\,M trainable parameters against the
 hybrid's 3.39\,M --- over five folds of UrbanSound8K. To tell pretraining
@@ -1405,10 +1448,10 @@ favoured the convolutional network. A single benchmark at a single budget can
 therefore support any of these conclusions.
 
 A mechanistic account of the UrbanSound8K case follows from the structure of
-the benchmark. Its folds are stratified by source recording and its ten classes
+the benchmark. Its folds are grouped by source recording and its ten classes
 are unevenly separable, so the composition of a given test fold dominates the
-achievable score. When the between-fold standard deviation exceeds the
-between-architecture difference by roughly a factor of twelve, the ten-fold
+achievable score. When the spread across folds is roughly twelve times
+the spread across architectures, the ten-fold
 protocol cannot resolve the comparison, and under a test that accounts for
 the training data folds share, neither can any number of repeated runs: every
 observed effect lies below the floor of $d_z = 0.99$ that repetition cannot
@@ -1435,11 +1478,11 @@ the hybrid still cannot be separated from the baseline.
 The polyphonic results also diverge from the stated rationale for hybrids. If
 self-attention helped by resolving temporally overlapping sources, the
 hybrid's margin over the baseline should widen with polyphony; it narrowed at
-both budgets, and at 60 epochs the baseline led on clips with three or four
-events. The pooling attention is moreover close to the uniform weighting of
+both budgets, and at 60 epochs the baseline led wherever events
+overlapped. The pooling attention is moreover close to the uniform weighting of
 mean pooling, with a normalised entropy of 0.9953. Whether the encoder's
 attention helps slightly on overlapping clips, as the comparison with the
-depth-matched control hints, would need more seeds to establish.
+depth-matched control hints, would need more data to establish.
 
 Against all of these effects the pretrained reference is decisive. A frozen
 AudioSet backbone with a linear head, training 0.01\,M parameters, exceeds
@@ -1460,20 +1503,19 @@ frozen transformer loses on both short transients, \textit{drilling} and
 evidence that pretrained and task-specific representations are complementary.
 
 These results partially agree with and partially diverge from prior work. They
-agree with [36], which attributed much of the apparent benefit of attention
+agree with [43], which attributed much of the apparent benefit of attention
 architectures to the training recipe, and with the same finding in language
-modelling and metric learning [46], [47]; the present study supplies a direct
+modelling and metric learning [53], [54]; the present study supplies a direct
 instance, in which the learning rate alone moved the ablated arm by 7.3 and the
 hybrid by 7.1 macro-F1 points within one 20-epoch sweep, more than five times
 the architectural effect on UrbanSound8K, moved the ablated arm by 6.2 points
 on ESC-50 at 30 epochs, more than the entire architectural spread there, and in which the architectures prefer opposite ends of the learning-rate
-range so that no shared rate is neutral between them. They diverge from the
-benchmark study of [12], which reported gains of several percentage points for
-transformer families over convolutional models on UrbanSound8K. The divergence
-is best explained by evaluation protocol rather than by implementation: that
-study reported point estimates without fold variance or paired testing, and an
-effect of the magnitude it reports would fall inside the confidence intervals
-measured here.
+range so that no shared rate is neutral between them. They differ from the
+benchmark study of [12], which reported a gain of 6.0 points for a transformer
+over convolutional networks on the official UrbanSound8K folds. Pretraining most
+likely explains the difference: that transformer was pretrained on AudioSet and
+those convolutional networks only on ImageNet, whereas here a convolutional
+network pretrained on AudioSet matches the transformer.
 
 For practitioners the implications are threefold. First, a municipal authority
 selecting a model for a sensor node gains little from published accuracy
@@ -1489,8 +1531,9 @@ whereas CNN14 needs 7.99, only 1.2 times the hybrid, for the same gain. Its
 by memory rather than by computation the accuracy ranking and the deployment
 ranking still need not coincide. Third, researchers reporting architectural comparisons in this field
 should report paired differences with confidence intervals under a test that
-respects fold dependence [41], [40], tune each architecture independently
-[46], train every arm until it has converged, and evaluate on more than one benchmark [43], since a
+respects fold dependence [48], [47], tune each architecture independently
+[53], train every arm until it has converged, keep the official folds
+[16], and evaluate on more than one benchmark [50], since a
 single benchmark cannot be assumed capable of resolving the comparison it is
 used for.
 
@@ -1513,6 +1556,7 @@ eleven and forty-two positive test clips.
 US8K-Poly is synthetic: its mixtures lack the reverberation, sensor frequency
 response and correlated background statistics of a real deployment, which is
 the gap SONYC-UST is included to bridge but cannot close from one split. The
+comparison was not repeated on URBAN-SED. The
 pretrained comparisons use one seed per fold, the main AST rows use the shared
 front-end, which understated that probe by 2.6 points, and the fine-tune used a
 single recipe that was not tuned. Finally, no latency is reported. Repeated CPU profiling on this laptop
@@ -1560,8 +1604,8 @@ CNN matched it at a thirteenth of its computation, so the gain belongs to
 pretraining, not to the transformer. Fine-tuning the whole transformer added a
 further 2.0 points over its frozen probe that five folds could not resolve.
 
-This work contributes a reproducible polyphonic benchmark with controlled
-overlap, a depth-matched control that separates attention from capacity, and
+This work contributes a reproducible polyphonic benchmark with exact event
+timing, a depth-matched control that separates attention from capacity, and
 evidence that architecture comparisons in this field require paired testing,
 independent tuning, training to convergence and more than one benchmark to be
 interpretable. Future
@@ -1670,15 +1714,41 @@ J.M.R.S. (2022). Transformers for urban sound classification — a comprehensive
 performance evaluation. \textit{Sensors}, 22(22): 8874.
 https://doi.org/10.3390/s22228874
 
+\bibitem{} Ijaz, N., Hassan, M.N., Jan, S.U., Koo, I. (2025). Enhancing urban
+sound classification with CNN--Transformer hybrid model and spectrogram
+augmentation. \emph{Sindh University Research Journal (Science Series)}, 57(2):
+39--46. \url{https://doi.org/10.26692/surjss.v57i02.7708}
+
+\bibitem{} Altayeva, A., Omarov, N. (2026). A lightweight CNN--transformer
+hybrid architecture with channel attention for real-time hazardous acoustic
+event detection. \emph{Frontiers in Artificial Intelligence}, 9: 1824067.
+\url{https://doi.org/10.3389/frai.2026.1824067}
+
 \bibitem{} Nogueira, A.F.R., Oliveira, H.S., Machado, J.J.M., Tavares,
 J.M.R.S. (2022). Sound classification and processing of urban environments: A
 systematic literature review. \textit{Sensors}, 22(22): 8608.
 https://doi.org/10.3390/s22228608
 
+\bibitem{} Yurtsever, U. (2026). Modern deep learning architectures for urban
+sound classification on UrbanSound8K. \emph{Sakarya University Journal of
+Computer and Information Sciences}, 9(3): 934--942.
+\url{https://doi.org/10.35377/saucis...1830726}
+
+\bibitem{} Puvanendran, R., Sayakkara, A.P., Jeyarathna, T., Ragel, R.G. (2026).
+Benchmarking data leakage and generalization in audio classification: An
+empirical analysis. In \emph{Proceedings of the IEEE 19th International
+Conference on Industrial and Information Systems (ICIIS)}, Peradeniya, Sri
+Lanka, pp. 174--179. \url{https://doi.org/10.1109/ICIIS69028.2026.11450559}
+
 \bibitem{} Mohaimenuzzaman, M., Bergmeir, C., West, I., Meyer, B. (2023).
 Environmental sound classification on the edge: A pipeline for deep acoustic
 networks on extremely resource-constrained devices. \textit{Pattern
 Recognition}, 133: 109025. https://doi.org/10.1016/j.patcog.2022.109025
+
+\bibitem{} Alex, T., Atito, S., Mustafa, A., Awais, M., Jackson, P.J.B. (2025).
+SSLAM: Enhancing self-supervised models with audio mixtures for polyphonic
+soundscapes. In \emph{Proceedings of the International Conference on Learning
+Representations (ICLR)}, Singapore.
 
 \bibitem{} Piczak, K.J. (2015). ESC: Dataset for environmental sound
 classification. In \textit{Proceedings of the 23rd ACM International
@@ -1710,6 +1780,11 @@ https://doi.org/10.1109/TASLP.2021.3133208
 \bibitem{} Turian, J., Shier, J., Khan, H.R., Raj, B., et al. (2022). HEAR:
 Holistic evaluation of audio representations. In \textit{Proceedings of the
 NeurIPS Competitions and Demonstrations Track}, PMLR 176, pp. 125-145.
+
+\bibitem{} Zhang, J., Dinkel, H., Niu, Y., Liu, C., Cheng, S., Zhao, A., Luan,
+J. (2025). X-ARES: A comprehensive framework for assessing audio encoder
+performance. In \emph{Proceedings of Interspeech}, Rotterdam, The Netherlands,
+pp. 4868--4872. \url{https://doi.org/10.21437/Interspeech.2025-552}
 
 \bibitem{} Khandelwal, T., Das, R.K., Chng, E.S. (2024). Sound event detection:
 A journey through DCASE challenge series. \textit{APSIPA Transactions on Signal
@@ -1750,6 +1825,12 @@ https://doi.org/10.24963/ijcai.2024/421
 (2024). Masked modeling duo: Towards a universal audio pre-training framework.
 \textit{IEEE/ACM Transactions on Audio, Speech, and Language Processing}, 32:
 2391-2406. https://doi.org/10.1109/TASLP.2024.3389636
+
+\bibitem{} Bharadwaj, S., Cornell, S., Choi, K., Fukayama, S., Shim, H.J.,
+Deshmukh, S., Watanabe, S. (2025). OpenBEATs: A fully open-source
+general-purpose audio encoder. In \emph{Proceedings of the IEEE Workshop on
+Applications of Signal Processing to Audio and Acoustics (WASPAA)}, Tahoe City,
+USA, pp. 1--5. \url{https://doi.org/10.1109/WASPAA66052.2025.11230965}
 
 \bibitem{} Dinkel, H., Wang, Y., Yan, Z., Zhang, J., Wang, Y. (2024). CED:
 Consistent ensemble distillation for audio tagging. In \textit{Proceedings of

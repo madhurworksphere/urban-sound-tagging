@@ -1,9 +1,11 @@
-# Project state — 2026-12-11
+# Project state — 2026-12-22
 
-All planned training is complete. 98 metric-bearing runs across four datasets,
-plus 8 early single-fold exploratory runs in `results/`. Nothing is queued and
-nothing is mid-flight. The deliverable of record is `report/manuscript.pdf`
-(23 pages, compiles clean, no undefined references).
+The comment-5 UrbanSound8K seed runs (seeds 1 and 2, all four arms, ten folds)
+are training through `jobs/revision_queue.txt`; everything else in the reviewer
+report is done. The deliverable of record is `report/manuscript.pdf` (31 pages,
+compiles clean, no undefined references); the journal-template Word version is
+`report/manuscript_journal_template.docx` (27 pages, 7,994 words of prose
+against the 8,000 limit).
 
 ## Headline findings
 
@@ -259,3 +261,22 @@ consecutive python-free minutes via `tasklist` instead.
   (`scripts/sonyc_bootstrap.py`): hybrid - CNN includes zero on both metrics at
   both budgets; hybrid - depth-matched micro +4.02 [+2.68, +5.41]. In both
   manuscripts and the letter; comment 6 is complete.
+- **Four fixes before further training (22 Dec), both manuscripts, letter,
+  README, dataset card, Zenodo metadata.** (1) "Number of simultaneous events"
+  was wrong for US8K-Poly: onsets are random and 101 of the 1,129 multi-event
+  test clips have no overlap. The overlap analysis is regrouped by maximum
+  polyphony (`scripts/poly_overlap_budget.py --by peak`,
+  `results_poly_e60/overlap_by_peak.json`, clip bootstrap of 5000 draws).
+  Hybrid - CNN from no overlap to four coincident events: +3.3 -> +2.0 at 30
+  epochs, +0.5 -> -0.8 at 60; at 60 the CNN leads on overlapping clips by 1.04
+  [0.29, 1.81]. (2) URBAN-SED cited and distinguished in §3.2; the Limitations
+  say the comparison was not repeated on it. (3) New §4.1 paragraph on reported
+  accuracies above 90%: random splits (Yurtsever 2026: 97-98% random against
+  75-81% official). (4) Seven 2025-26 references, 63 in all, renumbered by
+  first appearance (map in `docx_build_backup/fp_refmap.json`). Found on the
+  way: five UrbanSound8K recordings cross folds and one, 180937, reaches
+  US8K-Poly train and validate, with no test recording shared
+  (`scripts/split_leakage.py`); the Discussion's reading of [12] was wrong
+  (its 6.0-point transformer gain came with AudioSet pretraining); "twelvefold"
+  is a ratio of ranges, not of standard deviations. Edit scripts:
+  `docx_build_backup/rr_scripts/fp_*.py`.

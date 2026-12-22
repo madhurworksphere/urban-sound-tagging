@@ -1,12 +1,16 @@
-"""US8K-Poly: controlled polyphonic urban soundscapes built from UrbanSound8K.
+"""US8K-Poly: synthetic polyphonic urban soundscapes built from UrbanSound8K.
 
-Multi-label, 10 classes, 10-second clips, with exact ground truth and a known
-polyphony per clip. Built by scripts/make_polyphonic.py; see that file for the
-construction and the fold-disjointness argument.
+Multi-label, 10 classes, 10-second clips, with exact ground truth: the class,
+onset and duration of every event. "Polyphony" in this module (the
+min_/max_polyphony filters and polyphony()) is the number of events in a clip,
+not the overlap: onsets are random, so events need not overlap. Built by
+scripts/make_polyphonic.py; see that file for the construction and the fold
+partition.
 
 This is the dataset on which gap G3 -- does self-attention help when sources
-overlap? -- is actually testable, because polyphony is a controlled variable
-here rather than an uncontrolled property of the recording site.
+overlap? -- is actually testable, because the annotated timing gives the exact
+overlap in every clip (scripts/poly_overlap_budget.py --by peak) instead of
+leaving it an unknown property of the recording site.
 """
 from __future__ import annotations
 

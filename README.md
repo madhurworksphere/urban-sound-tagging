@@ -1,7 +1,10 @@
-# Multi-Class Urban Sound Event Classification for Noise Monitoring Using CNN–Transformer Hybrids
+# What the Benchmark Can Resolve: A Multi-Dataset Reassessment of CNN–Transformer Hybrids for Urban Sound Event Classification
 
 **BCSE316L — Design of Smart Cities** · Slot G2+TG2 · AY 2026–27
 Madhur Yadav
+
+Course project: *Multi-Class Urban Sound Event Classification for Noise
+Monitoring Using CNN–Transformer Hybrids*.
 
 Reference implementation and manuscript for a study of CNN–Transformer hybrids
 on urban sound event classification, evaluated across four datasets with a
@@ -47,8 +50,8 @@ Each arm at its selected learning rate, 30 epochs (ESC-50: 3 seeds per fold):
 
 The hybrid converges sooner, not higher.
 
-On UrbanSound8K the benchmark's own variance is about twelve times the effect
-being measured. Once the test accounts for the training data that
+On UrbanSound8K the spread across folds is about twelve times the spread
+across architectures (15.4 against 1.3 macro-F1 points). Once the test accounts for the training data that
 cross-validation folds share (Nadeau–Bengio corrected resampled *t*-test), no
 number of repeated runs could lift power above 27%: every observed effect
 (d_z ≤ 0.48) sits below the floor of 0.99 that repetition cannot cross. On
@@ -148,9 +151,7 @@ Parameters and MACs, at 4 s. **These — not wall-clock latency — are the cost
 axis.** The development laptop's clock collapses under sustained load: session
 means for the same models differ by up to 6×, within-session s.d. reaches 23% of
 the mean, and one re-profiling run returned 4002 ± 5481 ms at a drift ratio of
-0.4, which the profiler's detector rejects. The manuscript tabulates measured
-latency for completeness with an explicit warning that it must not be used to
-The
+0.4, which the profiler's detector rejects. The
 manuscript reports no latency at all; following the December reviewer report the
 latency column was removed and "Cost-Aware" dropped from the title. **No
 real-time factor is claimed anywhere**, and the "RTF 5.13" figure that
@@ -173,7 +174,7 @@ circulated in earlier notes is withdrawn.
 | UrbanSound8K | 10-class single-label, 10 official folds | Zenodo record 1203745 → `data/UrbanSound8K` |
 | ESC-50 | 50-class single-label, 5 official folds | `karolpiczak/ESC-50` → `data/ESC-50` |
 | SONYC-UST v2.3 | 8 coarse multi-label, real sensor audio | Zenodo record 3966543 → `data/sonyc-ust` |
-| US8K-Poly | 10-class multi-label, controlled polyphony | [doi:10.5281/zenodo.25285684](https://doi.org/10.5281/zenodo.25285684), or generate locally → `data/us8k-poly` |
+| US8K-Poly | 10-class multi-label, 1–4 events with exact timing | [doi:10.5281/zenodo.25285684](https://doi.org/10.5281/zenodo.25285684), or generate locally → `data/us8k-poly` |
 
 ```bash
 python scripts/download_data.py --dataset us8k  --yes
@@ -183,11 +184,21 @@ python scripts/download_data.py --dataset sonyc --parts audio-0 ... audio-18 --y
 python scripts/make_polyphonic.py --out data/us8k-poly
 ```
 
-Official folds are **never** reshuffled — clips cut from the same source
-recording share a fold, and a random split leaks near-duplicates into the test
-set. US8K-Poly partitions its source clips by UrbanSound8K fold *before* mixing,
-so no source recording is heard in more than one split; generation is seeded, so
-the benchmark is reproducible bit-for-bit.
+Official folds are **never** reshuffled. They keep the excerpts of a source
+recording together: only five of UrbanSound8K's 1,297 recordings occur in two
+folds, always under different labels, so 1.7% of test clips share a recording
+with training, against 96% under a random 80/20 split
+(`scripts/split_leakage.py`). US8K-Poly partitions its source clips by
+UrbanSound8K fold *before* mixing, so no test recording is heard in training or
+validation; one recording (180937) reaches both training and validation, under
+different labels. Generation is seeded, so the benchmark is reproducible
+bit-for-bit.
+
+US8K-Poly's onsets are random, so the events of a soundscape need not overlap.
+The overlap analysis groups clips by maximum polyphony, the greatest number of
+events active at once, computed from the annotated timing
+(`scripts/poly_overlap_budget.py --by peak`). The annotations' `polyphony`
+column counts events, not overlap.
 
 The SONYC audio download is slow — the Zenodo host throttles to around
 0.04 MB/s, and the full 13.7 GB took repeated resumed sessions across 19 shards.
@@ -308,12 +319,14 @@ from the run JSONs — no result in the report is hand-typed.
 
 ```bash
 python scripts/check_tex.py
-cd report && pdflatex manuscript && bibtex manuscript && pdflatex manuscript && pdflatex manuscript
+cd report && pdflatex manuscript && pdflatex manuscript
 ```
 
-Or upload `report/` to Overleaf. `plainnat` is used, so no extra `.bst` is needed.
-`manuscript.pdf` is 23 pages and compiles with no errors and no undefined
-references; one pre-existing 1.48 pt overfull hbox remains.
+Or upload `report/` to Overleaf. The references are a manual `thebibliography`,
+so no BibTeX run is needed. `manuscript.pdf` is 31 pages and compiles with no
+errors and no undefined references; two overfull hboxes of under 1.5 pt remain.
+The journal-template Word version, `report/manuscript_journal_template.docx`,
+is 27 pages.
 
 ---
 
