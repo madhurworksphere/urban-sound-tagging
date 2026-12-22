@@ -2,7 +2,11 @@
 
 The comment-5 UrbanSound8K seed runs (seeds 1 and 2, all four arms, ten folds)
 are training through `jobs/revision_queue.txt`; everything else in the reviewer
-report is done. The deliverable of record is `report/manuscript.pdf` (31 pages,
+report is done. Queued behind them on 22 Dec: UrbanSound8K at 60 epochs on
+folds 2-10, one fold at a time with all four arms (36 runs, `results_5fold_e60`,
+about 44 h), then SONYC-UST at 60 epochs with seeds 1 and 2 for every arm
+(8 runs, `results_sonyc_e60_seeds`, about 34 h); expected to finish about
+26 Dec. The code is now under the MIT licence (`LICENSE`). The deliverable of record is `report/manuscript.pdf` (31 pages,
 compiles clean, no undefined references); the journal-template Word version is
 `report/manuscript_journal_template.docx` (27 pages, 7,994 words of prose
 against the 8,000 limit; 7,996 after the 22 December audit).

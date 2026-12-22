@@ -24,3 +24,28 @@ ast_ft_native_f2_5 | DISABLE_KERNEL_MAPPING=1,HF_HUB_OFFLINE=1 | --config config
 # Major comment 5 (UrbanSound8K): each arm at the rate it was selected at.
 us8k_seeds    |  | --config configs/us8k_gpu.yaml --models hybrid cnn hybrid_ffn --folds 1 2 3 4 5 6 7 8 9 10 --seeds 1 2 --epochs 30 --lr 0.0003 --out results_5fold_seeds
 us8k_seeds_noattn |  | --config configs/us8k_gpu.yaml --models hybrid_noattn --folds 1 2 3 4 5 6 7 8 9 10 --seeds 1 2 --epochs 30 --lr 0.001 --out results_5fold_seeds
+# Extra training approved 22 Dec, after the comment-5 seeds. UrbanSound8K at
+# 60 epochs on the remaining folds, one fold at a time with all four arms, so
+# that every completed fold is a full paired comparison (seed 42, as fold 1).
+us8k_e60_f2   |  | --config configs/us8k_gpu.yaml --models hybrid cnn hybrid_ffn --folds 2 --epochs 60 --lr 0.0003 --out results_5fold_e60
+us8k_e60_f2_noattn |  | --config configs/us8k_gpu.yaml --models hybrid_noattn --folds 2 --epochs 60 --lr 0.001 --out results_5fold_e60
+us8k_e60_f3   |  | --config configs/us8k_gpu.yaml --models hybrid cnn hybrid_ffn --folds 3 --epochs 60 --lr 0.0003 --out results_5fold_e60
+us8k_e60_f3_noattn |  | --config configs/us8k_gpu.yaml --models hybrid_noattn --folds 3 --epochs 60 --lr 0.001 --out results_5fold_e60
+us8k_e60_f4   |  | --config configs/us8k_gpu.yaml --models hybrid cnn hybrid_ffn --folds 4 --epochs 60 --lr 0.0003 --out results_5fold_e60
+us8k_e60_f4_noattn |  | --config configs/us8k_gpu.yaml --models hybrid_noattn --folds 4 --epochs 60 --lr 0.001 --out results_5fold_e60
+us8k_e60_f5   |  | --config configs/us8k_gpu.yaml --models hybrid cnn hybrid_ffn --folds 5 --epochs 60 --lr 0.0003 --out results_5fold_e60
+us8k_e60_f5_noattn |  | --config configs/us8k_gpu.yaml --models hybrid_noattn --folds 5 --epochs 60 --lr 0.001 --out results_5fold_e60
+us8k_e60_f6   |  | --config configs/us8k_gpu.yaml --models hybrid cnn hybrid_ffn --folds 6 --epochs 60 --lr 0.0003 --out results_5fold_e60
+us8k_e60_f6_noattn |  | --config configs/us8k_gpu.yaml --models hybrid_noattn --folds 6 --epochs 60 --lr 0.001 --out results_5fold_e60
+us8k_e60_f7   |  | --config configs/us8k_gpu.yaml --models hybrid cnn hybrid_ffn --folds 7 --epochs 60 --lr 0.0003 --out results_5fold_e60
+us8k_e60_f7_noattn |  | --config configs/us8k_gpu.yaml --models hybrid_noattn --folds 7 --epochs 60 --lr 0.001 --out results_5fold_e60
+us8k_e60_f8   |  | --config configs/us8k_gpu.yaml --models hybrid cnn hybrid_ffn --folds 8 --epochs 60 --lr 0.0003 --out results_5fold_e60
+us8k_e60_f8_noattn |  | --config configs/us8k_gpu.yaml --models hybrid_noattn --folds 8 --epochs 60 --lr 0.001 --out results_5fold_e60
+us8k_e60_f9   |  | --config configs/us8k_gpu.yaml --models hybrid cnn hybrid_ffn --folds 9 --epochs 60 --lr 0.0003 --out results_5fold_e60
+us8k_e60_f9_noattn |  | --config configs/us8k_gpu.yaml --models hybrid_noattn --folds 9 --epochs 60 --lr 0.001 --out results_5fold_e60
+us8k_e60_f10   |  | --config configs/us8k_gpu.yaml --models hybrid cnn hybrid_ffn --folds 10 --epochs 60 --lr 0.0003 --out results_5fold_e60
+us8k_e60_f10_noattn |  | --config configs/us8k_gpu.yaml --models hybrid_noattn --folds 10 --epochs 60 --lr 0.001 --out results_5fold_e60
+# SONYC-UST at 60 epochs, two more seeds of every arm (all at the shared rate,
+# as the seed-42 runs), one seed at a time.
+sonyc_e60_seed1 |  | --config configs/sonyc_hybrid.yaml --models hybrid cnn hybrid_ffn hybrid_noattn --seeds 1 --epochs 60 --lr 0.0003 --out results_sonyc_e60_seeds
+sonyc_e60_seed2 |  | --config configs/sonyc_hybrid.yaml --models hybrid cnn hybrid_ffn hybrid_noattn --seeds 2 --epochs 60 --lr 0.0003 --out results_sonyc_e60_seeds

@@ -343,9 +343,9 @@ Not done, and stated as such in the manuscript:
 - **No latency.** No fixed-clock target or embedded device was available, so
   the cost axis is parameters and MACs and the manuscript reports no latency.
 - **SONYC-UST is a single run per arm**, not a seed sweep, so its 2.8-point
-  spread carries no variance estimate.
+  spread carries no variance estimate (two more seeds at 60 epochs are queued).
 - **The 60-epoch check on UrbanSound8K covers fold 1 only**, so the ten-fold
-  means may understate the CNN baseline.
+  means may understate the CNN baseline (folds 2-10 at 60 epochs are queued).
 
 - **One seed per fold on UrbanSound8K** (three seeds per fold queued). ESC-50
   now has three seeds per fold; there the five-fold partition, not the number
@@ -357,3 +357,13 @@ Not done, and stated as such in the manuscript:
   benchmark.
 - **The main AST rows use the shared 22.05 kHz front-end,** which understates
   that probe by 2.6 points; the native-input rerun is reported beside them.
+
+## Licence
+
+The code is released under the MIT licence ([LICENSE](LICENSE)). The licence
+does not cover the datasets, which are not part of this repository and keep
+their own terms: UrbanSound8K and the derived US8K-Poly benchmark are
+CC BY-NC 3.0, ESC-50 is CC BY-NC, and SONYC-UST is distributed under the terms
+of its Zenodo record. The demo checkpoint
+`results_poly/poly_hybrid_seed42/best.pt` was trained on US8K-Poly, whose
+licence permits non-commercial use only.
