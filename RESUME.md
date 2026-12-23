@@ -238,7 +238,9 @@ consecutive python-free minutes via `tasklist` instead.
   input on folds 1-5. Analysis: `scripts/seed_fold_analysis.py`,
   `scripts/fold_corrected_tests.py`. US8K-Poly is packaged for Zenodo by
   `scripts/package_us8k_poly.py` (deposit files in `release/us8k-poly/`); the
-  deposit is Zenodo 10.5281/zenodo.25285684 (published 17 Dec, CC BY-NC 3.0, md5 3fe71e0f06d2e9804e88e78298f3748f).
+  deposit is Zenodo 10.5281/zenodo.25285684 (published 17 Dec, CC BY-NC 3.0, md5 3fe71e0f06d2e9804e88e78298f3748f);
+  its title and description were corrected on the record on 23 Dec to match
+  `release/us8k-poly/.zenodo.json`.
 - `report/main.tex`, `report/review1_body.tex` and the two slide decks are
   earlier submitted deliverables. Their figures have been brought in line with
   the manuscript, so the regenerated PDFs no longer match what was submitted at

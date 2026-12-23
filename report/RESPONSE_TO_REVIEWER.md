@@ -13,8 +13,7 @@ reference numbers below refer to the revised manuscript.
 
 > **Status of this draft.** Every response is complete. Two further runs are
 > training and will be added before this letter is sent: UrbanSound8K at 60
-> epochs on folds 2–10 (comment 6) and two more SONYC-UST seeds at 60 epochs. The corrected description of the US8K-Poly record must
-> also be saved on Zenodo first (see "Corrections made during revision").
+> epochs on folds 2–10 (comment 6) and two more SONYC-UST seeds at 60 epochs.
 
 ---
 
@@ -490,8 +489,9 @@ versions of the manuscript.
    bootstrap [0.3, 1.8]). The attention term rises from +0.3 to +1.1 points
    with overlap, a change the bootstrap does not resolve ([−0.8, +2.4]).
    Contribution (ii), §3.2, Table 2 (a new row counts clips with overlapping
-   events) and the Discussion use the corrected wording
-   (`scripts/poly_overlap_budget.py --by peak`,
+   events) and the Discussion use the corrected wording, as do the dataset
+   README and the Zenodo record, whose title now reads "synthetic" rather
+   than "controlled" (`scripts/poly_overlap_budget.py --by peak`,
    `results_poly_e60/overlap_by_peak.json`).
 2. **Source recordings across splits.** §3.2 said that the excerpts of one
    recording share an UrbanSound8K fold, and that no source recording is heard
