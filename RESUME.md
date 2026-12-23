@@ -1,15 +1,15 @@
 # Project state — 2026-12-22
 
-The comment-5 UrbanSound8K seed runs (seeds 1 and 2, all four arms, ten folds)
-are training through `jobs/revision_queue.txt`; everything else in the reviewer
-report is done. Queued behind them on 22 Dec: UrbanSound8K at 60 epochs on
+Comment 5 is complete: seeds 1 and 2 of all four arms on every UrbanSound8K
+fold finished on 23 Dec and are in both manuscripts (§4.1, Tables 4 and 5), so
+every item of the reviewer report is done. Training next, queued on 22 Dec: UrbanSound8K at 60 epochs on
 folds 2-10, one fold at a time with all four arms (36 runs, `results_5fold_e60`,
 about 44 h), then SONYC-UST at 60 epochs with seeds 1 and 2 for every arm
 (8 runs, `results_sonyc_e60_seeds`, about 34 h); expected to finish about
-26 Dec. The code is now under the MIT licence (`LICENSE`). The deliverable of record is `report/manuscript.pdf` (31 pages,
+26 Dec. The code is now under the MIT licence (`LICENSE`). The deliverable of record is `report/manuscript.pdf` (33 pages,
 compiles clean, no undefined references); the journal-template Word version is
-`report/manuscript_journal_template.docx` (27 pages, 7,994 words of prose
-against the 8,000 limit; 7,996 after the 22 December audit).
+`report/manuscript_journal_template.docx` (30 pages, 7,994 words of prose
+against the 8,000 limit, after the comment-5 update).
 
 ## Headline findings
 
@@ -25,8 +25,31 @@ fold-dependence correction plus Holm (`scripts/fold_corrected_tests.py`).
   Fold difficulty spans **15.5 points** against a **1.3-point** architectural
   spread, about 12x. All six pairs non-significant, p = 0.162-0.987
   (corrected 0.336-0.991, Holm 1.00). Sensitivity: corrected MDE 3.5-5.1 pts;
-  observed d_z <= 0.48 is below the 0.99 floor, so power can never exceed 27%
-  however many repeats are run. (The old post-hoc n_80 figures are retired.)
+  observed d_z <= 0.48 is below the 0.99 floor, so power can never exceed 28%
+  (two-sided; 27.5% one-tailed, the value printed before 23 Dec) however many
+  repeats are run. (The old post-hoc n_80 figures are retired.)
+  **Three seeds per fold (comment 5):** hybrid 0.778, cnn 0.767 (means of 30 runs);
+  no pair significant (uncorrected 0.161-0.794, corrected 0.336-0.861); every |d_z| <= 0.48
+  (unlimited-repetition power <= 28%);
+  fold share 72-83%; within-fold seed s.d. 1.8-2.8 pts, above every architectural
+  difference; hybrid first in 11 of 30 runs.
+  Seeds alone, uncorrected test: s1 noattn > cnn p 0.015 (corrected 0.078); s2
+  hybrid > ffn p 0.026 (corrected 0.110); neither survives correction. `scripts/seed_fold_analysis.py us8k`
+  -> `results_5fold_seeds/seed_fold_us8k.json`.
+  **Additions from existing runs (22 Dec):** (1) equivalence: Table 5 adds
+  P(D>1) and P(|D|<1), the corrected t read as the posterior of the Bayesian
+  correlated t-test, rope +-1 point (new ref [61], Benavoli et al. 2017; old
+  [61]-[63] are now [62]-[64]); hybrid vs cnn P(within) 0.40, max any verdict
+  0.72. (2) clips: architectures disagree on 15.9% of clips, seeds on 12.5%
+  (corrected p < 0.001); averaging hybrid+cnn 0.790 vs two hybrid seeds 0.790
+  (`scripts/clip_agreement.py` -> `results_5fold_seeds/clip_agreement_us8k.json`;
+  reads the US8K `predictions_test.npz`, tracked in git for this). (3) ESC-50
+  validation curves = lower panels of Figure 3; hybrid leads every arm until
+  epoch 45 of the 60-epoch runs (`scripts/learning_curves.py` ->
+  `results_esc50_e60/learning_curves_esc50.json`). (4) Table 13, a checklist
+  in the Discussion; rows 6 and 8 change when the 60-epoch UrbanSound8K folds
+  and the SONYC-UST seeds finish. The Word version cut the intro roadmap, the
+  §4.6 caveats paragraph (kept in the limitations) and parts of §4.2, §4.6, §5.
 - **ESC-50, 5 folds x 3 seeds (42, 1, 2).** hybrid 0.6520 +- 0.0332,
   cnn 0.6101 +- 0.0322, hybrid_ffn 0.5950 +- 0.0505, hybrid_noattn
   0.5635 +- 0.0475 (+- = s.d. across folds of per-fold seed means). Fold spread

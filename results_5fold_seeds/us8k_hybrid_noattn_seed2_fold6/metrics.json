@@ -1,0 +1,663 @@
+{
+  "run": "us8k_hybrid_noattn_seed2_fold6",
+  "config": {
+    "out_dir": "results",
+    "features": {
+      "sample_rate": 22050,
+      "n_fft": 1024,
+      "hop_length": 256,
+      "win_length": 1024,
+      "n_mels": 128,
+      "f_min": 20.0,
+      "clip_seconds": 4.0,
+      "top_db": 80.0
+    },
+    "train": {
+      "seed": 2,
+      "epochs": 30,
+      "batch_size": 64,
+      "lr": 0.001,
+      "weight_decay": 0.01,
+      "warmup_pct": 0.1,
+      "label_smoothing": 0.1,
+      "mixup_alpha": 0.3,
+      "patience": 15,
+      "num_workers": 2,
+      "amp": true
+    },
+    "eval": {
+      "latency_runs": 30
+    },
+    "tag": "us8k",
+    "model": "hybrid_noattn",
+    "data": {
+      "name": "us8k",
+      "root": "data/UrbanSound8K",
+      "test_fold": 6
+    }
+  },
+  "seed": 2,
+  "classes": [
+    "air_conditioner",
+    "car_horn",
+    "children_playing",
+    "dog_bark",
+    "drilling",
+    "engine_idling",
+    "gun_shot",
+    "jackhammer",
+    "siren",
+    "street_music"
+  ],
+  "multi_label": false,
+  "best_epoch": 21,
+  "train_seconds": 3127.852591753006,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.9569010279395365,
+      "val_score": 0.28899940461198736,
+      "val_macro_f1": 0.28899940461198736
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.6568752787329935,
+      "val_score": 0.3862433228528007,
+      "val_macro_f1": 0.3862433228528007
+    },
+    {
+      "epoch": 3,
+      "train_loss": 1.5781414768912576,
+      "val_score": 0.5253770331240255,
+      "val_macro_f1": 0.5253770331240255
+    },
+    {
+      "epoch": 4,
+      "train_loss": 1.3896020439538088,
+      "val_score": 0.5158305878762302,
+      "val_macro_f1": 0.5158305878762302
+    },
+    {
+      "epoch": 5,
+      "train_loss": 1.238646511598067,
+      "val_score": 0.5359106341092976,
+      "val_macro_f1": 0.5359106341092976
+    },
+    {
+      "epoch": 6,
+      "train_loss": 1.2073843961412256,
+      "val_score": 0.6619165514610388,
+      "val_macro_f1": 0.6619165514610388
+    },
+    {
+      "epoch": 7,
+      "train_loss": 1.0741789709437977,
+      "val_score": 0.6196389561573975,
+      "val_macro_f1": 0.6196389561573975
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.9906438540328633,
+      "val_score": 0.6319427295254607,
+      "val_macro_f1": 0.6319427295254607
+    },
+    {
+      "epoch": 9,
+      "train_loss": 1.0403226711533287,
+      "val_score": 0.695378286973251,
+      "val_macro_f1": 0.695378286973251
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.9313583143732764,
+      "val_score": 0.6940491407605223,
+      "val_macro_f1": 0.6940491407605223
+    },
+    {
+      "epoch": 11,
+      "train_loss": 1.0315188602967695,
+      "val_score": 0.6137622109977499,
+      "val_macro_f1": 0.6137622109977499
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.9865526142445478,
+      "val_score": 0.6408109106033526,
+      "val_macro_f1": 0.6408109106033526
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.8411208708177913,
+      "val_score": 0.7028422329838057,
+      "val_macro_f1": 0.7028422329838057
+    },
+    {
+      "epoch": 14,
+      "train_loss": 0.8657200320200487,
+      "val_score": 0.7108894137476036,
+      "val_macro_f1": 0.7108894137476036
+    },
+    {
+      "epoch": 15,
+      "train_loss": 0.888041564822197,
+      "val_score": 0.7615964736564547,
+      "val_macro_f1": 0.7615964736564547
+    },
+    {
+      "epoch": 16,
+      "train_loss": 0.8380171049724926,
+      "val_score": 0.7282007359222321,
+      "val_macro_f1": 0.7282007359222321
+    },
+    {
+      "epoch": 17,
+      "train_loss": 0.817614165761254,
+      "val_score": 0.7247403052388294,
+      "val_macro_f1": 0.7247403052388294
+    },
+    {
+      "epoch": 18,
+      "train_loss": 0.8399917068806562,
+      "val_score": 0.7180585128545485,
+      "val_macro_f1": 0.7180585128545485
+    },
+    {
+      "epoch": 19,
+      "train_loss": 0.7979962237856605,
+      "val_score": 0.7456403758060673,
+      "val_macro_f1": 0.7456403758060673
+    },
+    {
+      "epoch": 20,
+      "train_loss": 0.8478873911229047,
+      "val_score": 0.7035887773978011,
+      "val_macro_f1": 0.7035887773978011
+    },
+    {
+      "epoch": 21,
+      "train_loss": 0.7308654843406244,
+      "val_score": 0.7805460224179921,
+      "val_macro_f1": 0.7805460224179921
+    },
+    {
+      "epoch": 22,
+      "train_loss": 0.7576901624148542,
+      "val_score": 0.7510894647710935,
+      "val_macro_f1": 0.7510894647710935
+    },
+    {
+      "epoch": 23,
+      "train_loss": 0.8367021865465424,
+      "val_score": 0.7637349473640245,
+      "val_macro_f1": 0.7637349473640245
+    },
+    {
+      "epoch": 24,
+      "train_loss": 0.6650938426906412,
+      "val_score": 0.7717615736043563,
+      "val_macro_f1": 0.7717615736043563
+    },
+    {
+      "epoch": 25,
+      "train_loss": 0.7049403984438289,
+      "val_score": 0.7643433295703288,
+      "val_macro_f1": 0.7643433295703288
+    },
+    {
+      "epoch": 26,
+      "train_loss": 0.7498849918896502,
+      "val_score": 0.7598491422323675,
+      "val_macro_f1": 0.7598491422323675
+    },
+    {
+      "epoch": 27,
+      "train_loss": 0.6976993984796784,
+      "val_score": 0.7615061468538149,
+      "val_macro_f1": 0.7615061468538149
+    },
+    {
+      "epoch": 28,
+      "train_loss": 0.7247385732152245,
+      "val_score": 0.7609066154521966,
+      "val_macro_f1": 0.7609066154521966
+    },
+    {
+      "epoch": 29,
+      "train_loss": 0.6991427193988453,
+      "val_score": 0.7657491128275533,
+      "val_macro_f1": 0.7657491128275533
+    },
+    {
+      "epoch": 30,
+      "train_loss": 0.7832032046534798,
+      "val_score": 0.7664269038488991,
+      "val_macro_f1": 0.7664269038488991
+    }
+  ],
+  "val": {
+    "accuracy": 0.7684964200477327,
+    "balanced_accuracy": 0.7804796875146194,
+    "macro_f1": 0.7805460224179921,
+    "weighted_f1": 0.7671311944727841,
+    "per_class": {
+      "air_conditioner": {
+        "precision": 0.525974025974026,
+        "recall": 0.81,
+        "f1": 0.6377952755905512,
+        "support": 100
+      },
+      "car_horn": {
+        "precision": 0.9642857142857143,
+        "recall": 0.9642857142857143,
+        "f1": 0.9642857142857143,
+        "support": 28
+      },
+      "children_playing": {
+        "precision": 0.9736842105263158,
+        "recall": 0.74,
+        "f1": 0.8409090909090909,
+        "support": 100
+      },
+      "dog_bark": {
+        "precision": 0.9375,
+        "recall": 0.9,
+        "f1": 0.9183673469387755,
+        "support": 100
+      },
+      "drilling": {
+        "precision": 0.672566371681416,
+        "recall": 0.76,
+        "f1": 0.7136150234741784,
+        "support": 100
+      },
+      "engine_idling": {
+        "precision": 0.7727272727272727,
+        "recall": 0.8018867924528302,
+        "f1": 0.7870370370370371,
+        "support": 106
+      },
+      "gun_shot": {
+        "precision": 0.98,
+        "recall": 0.9607843137254902,
+        "f1": 0.9702970297029703,
+        "support": 51
+      },
+      "jackhammer": {
+        "precision": 0.3617021276595745,
+        "recall": 0.2236842105263158,
+        "f1": 0.2764227642276423,
+        "support": 76
+      },
+      "siren": {
+        "precision": 0.7926829268292683,
+        "recall": 0.8441558441558441,
+        "f1": 0.8176100628930818,
+        "support": 77
+      },
+      "street_music": {
+        "precision": 0.975609756097561,
+        "recall": 0.8,
+        "f1": 0.8791208791208791,
+        "support": 100
+      }
+    },
+    "confusion_matrix": [
+      [
+        81,
+        0,
+        0,
+        1,
+        3,
+        14,
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        27,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        6,
+        0,
+        74,
+        3,
+        8,
+        3,
+        0,
+        2,
+        3,
+        1
+      ],
+      [
+        2,
+        0,
+        0,
+        90,
+        1,
+        0,
+        1,
+        0,
+        6,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        76,
+        2,
+        0,
+        21,
+        0,
+        0
+      ],
+      [
+        14,
+        0,
+        0,
+        0,
+        0,
+        85,
+        0,
+        4,
+        3,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        49,
+        0,
+        0,
+        0
+      ],
+      [
+        46,
+        0,
+        0,
+        0,
+        13,
+        0,
+        0,
+        17,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        4,
+        4,
+        0,
+        3,
+        65,
+        0
+      ],
+      [
+        4,
+        0,
+        2,
+        0,
+        8,
+        2,
+        0,
+        0,
+        4,
+        80
+      ]
+    ],
+    "classes": [
+      "air_conditioner",
+      "car_horn",
+      "children_playing",
+      "dog_bark",
+      "drilling",
+      "engine_idling",
+      "gun_shot",
+      "jackhammer",
+      "siren",
+      "street_music"
+    ]
+  },
+  "test": {
+    "accuracy": 0.7800729040097205,
+    "balanced_accuracy": 0.7821902059131306,
+    "macro_f1": 0.7851512977633751,
+    "weighted_f1": 0.7779484901180385,
+    "per_class": {
+      "air_conditioner": {
+        "precision": 0.54,
+        "recall": 0.54,
+        "f1": 0.54,
+        "support": 100
+      },
+      "car_horn": {
+        "precision": 1.0,
+        "recall": 0.6428571428571429,
+        "f1": 0.782608695652174,
+        "support": 28
+      },
+      "children_playing": {
+        "precision": 0.9072164948453608,
+        "recall": 0.88,
+        "f1": 0.8934010152284264,
+        "support": 100
+      },
+      "dog_bark": {
+        "precision": 0.9081632653061225,
+        "recall": 0.89,
+        "f1": 0.898989898989899,
+        "support": 100
+      },
+      "drilling": {
+        "precision": 0.9056603773584906,
+        "recall": 0.96,
+        "f1": 0.9320388349514563,
+        "support": 100
+      },
+      "engine_idling": {
+        "precision": 0.9642857142857143,
+        "recall": 0.5046728971962616,
+        "f1": 0.6625766871165644,
+        "support": 107
+      },
+      "gun_shot": {
+        "precision": 0.9583333333333334,
+        "recall": 1.0,
+        "f1": 0.9787234042553191,
+        "support": 46
+      },
+      "jackhammer": {
+        "precision": 0.5764705882352941,
+        "recall": 0.7205882352941176,
+        "f1": 0.6405228758169934,
+        "support": 68
+      },
+      "siren": {
+        "precision": 0.7435897435897436,
+        "recall": 0.7837837837837838,
+        "f1": 0.7631578947368421,
+        "support": 74
+      },
+      "street_music": {
+        "precision": 0.656934306569343,
+        "recall": 0.9,
+        "f1": 0.759493670886076,
+        "support": 100
+      }
+    },
+    "confusion_matrix": [
+      [
+        54,
+        0,
+        0,
+        2,
+        3,
+        1,
+        0,
+        0,
+        6,
+        34
+      ],
+      [
+        1,
+        18,
+        0,
+        0,
+        2,
+        0,
+        0,
+        7,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        88,
+        6,
+        0,
+        1,
+        0,
+        1,
+        2,
+        1
+      ],
+      [
+        5,
+        0,
+        1,
+        89,
+        3,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        96,
+        0,
+        2,
+        2,
+        0,
+        0
+      ],
+      [
+        18,
+        0,
+        2,
+        0,
+        2,
+        54,
+        0,
+        18,
+        11,
+        2
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        46,
+        0,
+        0,
+        0
+      ],
+      [
+        11,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        49,
+        0,
+        6
+      ],
+      [
+        3,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        8,
+        58,
+        3
+      ],
+      [
+        7,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        90
+      ]
+    ],
+    "classes": [
+      "air_conditioner",
+      "car_horn",
+      "children_playing",
+      "dog_bark",
+      "drilling",
+      "engine_idling",
+      "gun_shot",
+      "jackhammer",
+      "siren",
+      "street_music"
+    ]
+  },
+  "subsets": null,
+  "cost": {
+    "params": 1280330,
+    "params_m": 1.28033,
+    "model_size_mb_fp32": 4.884071350097656,
+    "macs": 6528576000.0,
+    "gmacs": 6.528576,
+    "device": "cpu",
+    "batch_size": 1,
+    "clip_seconds": 4.0,
+    "latency_ms_mean": 982.1565333365774,
+    "latency_ms_std": 52.30116891075356,
+    "latency_ms_median": 992.4624999985099,
+    "latency_ms_p95": 1019.1712999949232,
+    "latency_ms_first_half": 988.7748066879188,
+    "latency_ms_second_half": 975.5382599852359,
+    "clock_drift_ratio": 0.9866131836964767,
+    "latency_trustworthy": true,
+    "latency_runs": 30,
+    "threads": 1,
+    "real_time_factor": 0.24553913333414434
+  }
+}

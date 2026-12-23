@@ -71,11 +71,10 @@ synthesised soundscapes of one to four events, and SONYC-UST v2.3
 sensor audio; frozen pretrained transformer and convolutional probes were
 added as references. On
 UrbanSound8K no pairwise difference reached significance over ten folds
-(hybrid 0.782 $\pm$ 0.048 against 0.773 $\pm$ 0.053 macro-F1 for the
-baseline, $p = 0.290$) because fold difficulty spanned 15.5 points against a
+(hybrid 0.782 $\pm$ 0.048 against 0.773 $\pm$ 0.053 macro-F1 for the baseline, $p = 0.290$), nor with three seeds per fold, and no pair could be shown equivalent within one point, because fold difficulty spanned 15.5 points against a
 1.3-point architectural spread; once the test is corrected for the training
 data that cross-validation folds share, no number of repeated runs could give
-these comparisons more than 27\% power. On ESC-50, with three seeds per fold and each arm at its selected learning
+these comparisons more than 28\% power. On ESC-50, with three seeds per fold and each arm at its selected learning
 rate, the hybrid ranked first on every fold after 30 epochs, though no
 comparison survived correction for fold dependence and Holm adjustment ($p =
 0.092$--$0.160$); after 60 epochs it had the lowest mean and the arms lay
@@ -337,7 +336,7 @@ Not reported \\
 This work & CNN, hybrid and two controls; frozen and fine-tuned pretrained
 references &
 UrbanSound8K (10 folds), ESC-50 (5 folds), US8K-Poly, SONYC-UST & Three
-seeds per fold on ESC-50, three on US8K-Poly; paired tests corrected for fold
+seeds per fold on UrbanSound8K and ESC-50, three on US8K-Poly; paired tests corrected for fold
 dependence, Holm & Parameters, MACs \\
 \bottomrule
 \end{tabular}
@@ -576,8 +575,8 @@ domain. The main budget is 30 epochs. To test convergence, every arm was
 retrained for 60 epochs, all else unchanged, on every ESC-50 fold and seed, on
 US8K-Poly with three seeds, on SONYC-UST and on UrbanSound8K fold 1. Training stopped early
 after 15 epochs without validation improvement on UrbanSound8K, 12 on US8K-Poly
-and 20 elsewhere. Every arm was trained with seeds 1, 2 and 42 on every ESC-50
-fold and on US8K-Poly; elsewhere the seed was 42.
+and 20 elsewhere. Every arm was trained with seeds 1, 2 and 42 on every ESC-50 fold, on US8K-Poly and on every
+UrbanSound8K fold at 30 epochs; elsewhere the seed was 42.
 
 Crucially, the learning rate was selected \emph{per architecture} on the
 validation split alone, never on test. In a 50-epoch pilot on UrbanSound8K
@@ -640,7 +639,9 @@ $(n_{\mathrm{test}}/n_{\mathrm{train}})\,\sigma^{2}$, that no number of
 repeated runs removes, the analysis also yields the smallest standardised
 effect that repeated cross-validation could ever resolve at 80\% power,
 $d_z = 2.80\,(n_{\mathrm{test}}/n_{\mathrm{train}})^{1/2}$: 0.99 on
-UrbanSound8K and 1.62 on ESC-50. Where a fold was trained with several seeds,
+UrbanSound8K and 1.62 on ESC-50.
+A non-significant difference is not evidence of equivalence, so the corrected $t$ distribution is also read as a posterior, as in the Bayesian correlated $t$-test [61], giving the probability that a difference lies within $\pm 1$ point, the region of practical equivalence used there, or beyond it either way.
+Where a fold was trained with several seeds,
 the seeds change initialisation and data order but not the partition, so the
 runs of one fold are repeated measurements of one split rather than further
 folds. Arms are then compared on per-fold seed means at $k$ equal to the
@@ -689,7 +690,7 @@ The hybrid attained the highest mean, with a macro-F1 of
 0.773 $\pm$ 0.049 for the depth-matched control and 0.769 $\pm$ 0.038 for the
 ablated arm. The convolutional baseline reached a mean accuracy of 0.759. The
 reference work reports 0.73 without augmentation and 0.79 with it [5]; because
-the present pipeline applies SpecAugment [61] and mixup [62], the augmented
+the present pipeline applies SpecAugment [62] and mixup [63], the augmented
 figure is the correct comparator, and our baseline sits approximately three
 points below it. Two differences account for the shortfall, and neither affects
 the comparison between architectures. First, the augmentation families differ:
@@ -729,10 +730,18 @@ points for these pairs, against observed differences of 0.02 to 1.32. More
 fundamentally, every observed standardised effect ($d_z \le 0.48$) lies below
 the floor of 0.99 under which repeated cross-validation cannot resolve a
 comparison on this benchmark: an unlimited number of repeated runs would raise
-power for the largest of these comparisons to only 27\%, and for the smallest
+power for the largest of these comparisons to only 28\%, and for the smallest
 to the 5\% false-positive rate itself. The benchmark is not merely underpowered
 for these comparisons; under a test that respects its fold structure, it
 cannot resolve them.
+
+Three seeds per fold leave this verdict unchanged (Tables~\ref{tab:main}
+and~\ref{tab:pairs}). The hybrid again has the highest mean, 0.778 against 0.767 for the baseline, but on per-fold seed means no pair is significant (corrected $p = 0.336$--$0.861$) and no $|d_z|$ exceeds 0.48.
+Seed noise alone (standard deviation 1.8--2.8 points within a fold) exceeds every
+architectural difference, and the hybrid ranks first in only 11 of the 30
+fold--seed runs. Analysed alone, seed~1 would have made the ablated arm significantly better than the baseline ($p = 0.015$) and seed~2 the hybrid significantly better than the depth-matched control ($p = 0.026$) under the uncorrected test; neither survives either correction (corrected $p = 0.078$ and $0.110$). Seeds add no folds, so the floor of 0.99 still binds.
+
+Nor can the benchmark show that the arms are equivalent (Table~\ref{tab:pairs}). With three seeds the hybrid and the baseline lie within one point of each other with probability 0.40; the hybrid leads by more with probability 0.52 and trails by more with 0.08. No pair reaches 0.95 for any verdict.
 
 Figure~\ref{fig:folds} shows the mechanism. Mean macro-F1 across the four
 architectures varied from 0.707 on fold 3 to 0.862 on fold 5, a spread of
@@ -743,46 +752,73 @@ fold rather than model capacity.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Performance on UrbanSound8K. Values are mean $\pm$ standard deviation
-over all ten folds, one run per fold at a fixed seed. The $p$-value is from a
-paired $t$-test against the CNN baseline on the same folds. Best results in
-bold.}
+\caption{Performance on UrbanSound8K over all ten folds, each arm at its selected
+learning rate. Upper rows: one run per fold at seed 42, mean $\pm$ standard
+deviation across folds. Lower rows: three seeds per fold (1, 2 and 42);
+accuracy and macro-F1 are means of thirty runs, $\pm$ is the standard
+deviation across folds of the per-fold seed means, and seed s.d.\ is the
+pooled within-fold standard deviation of macro-F1. With three seeds the fold
+accounts for 72--83\% of each arm's macro-F1 variance, and fold difficulty
+spans 13.1 points against an architectural spread of 1.1. The $p$-value is
+from a paired $t$-test against the CNN baseline on the same folds, on per-fold
+seed means in the lower rows. Best results in each block in bold.}
 \label{tab:main}
-\begin{tabular}{@{}lccrr@{}}
+\begin{tabular}{@{}lcccrr@{}}
 \toprule
-\textbf{Method} & \textbf{Accuracy} & \textbf{Macro-F1} &
+\textbf{Method} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{Seed s.d.} &
 \textbf{Params (M)} & \textbf{$p$-value} \\
 \midrule
-CNN baseline [5]    & 0.759 $\pm$ 0.059 & 0.773 $\pm$ 0.053 & 4.69 & --- \\
-Attention ablated   & 0.755 $\pm$ 0.043 & 0.769 $\pm$ 0.038 & \textbf{1.28} &
-0.740 \\
-Depth-matched       & 0.764 $\pm$ 0.052 & 0.773 $\pm$ 0.049 & 3.39 & 0.987 \\
-CNN--Transformer    & \textbf{0.772 $\pm$ 0.053} & \textbf{0.782 $\pm$ 0.048}
-& 3.39 & 0.290 \\
+\multicolumn{6}{@{}l@{}}{\emph{Seed 42}} \\
+CNN baseline [5]    & 0.759 $\pm$ 0.059 & 0.773 $\pm$ 0.053 & --- & 4.69 & --- \\
+Attention ablated   & 0.755 $\pm$ 0.043 & 0.769 $\pm$ 0.038 & --- & \textbf{1.28} & 0.740 \\
+Depth-matched       & 0.764 $\pm$ 0.052 & 0.773 $\pm$ 0.049 & --- & 3.39 & 0.987 \\
+CNN--Transformer    & \textbf{0.772 $\pm$ 0.053} & \textbf{0.782 $\pm$ 0.048} & --- & 3.39 & 0.290 \\
+\midrule
+\multicolumn{6}{@{}l@{}}{\emph{Three seeds per fold}} \\
+CNN baseline & 0.755 $\pm$ 0.057 & 0.767 $\pm$ 0.053 & 0.028 & 4.69 & --- \\
+Attention ablated & 0.764 $\pm$ 0.047 & 0.776 $\pm$ 0.042 & 0.018 & \textbf{1.28} & 0.161 \\
+Depth-matched & 0.761 $\pm$ 0.045 & 0.771 $\pm$ 0.038 & 0.022 & 3.39 & 0.636 \\
+CNN--Transformer & \textbf{0.768 $\pm$ 0.048} & \textbf{0.778 $\pm$ 0.041} & 0.022 & 3.39 & 0.275 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{table}[htbp]
 \centering\small
-\caption{All six pairwise comparisons on UrbanSound8K over ten folds.
-$\Delta$ is in macro-F1 percentage points, CI is the 95\% confidence interval
-on the paired difference, $d_z$ is the paired effect size, corrected $p$ is from the resampled
-$t$-test of Nadeau and Bengio, and MDE is the smallest difference, in points,
-that the corrected test detects at 80\% power over ten folds. Holm adjustment
-leaves every corrected $p$ at 1.00. No comparison is significant.}
+\setlength{\tabcolsep}{3pt}
+\caption{All six pairwise comparisons on UrbanSound8K over ten folds, with one
+run per fold at seed 42 (upper rows) and on the per-fold means of three seeds
+(lower rows). $\Delta$ is in macro-F1 percentage points, CI is the 95\%
+confidence interval on the paired difference, $d_z$ is the paired effect size,
+corrected $p$ is from the resampled $t$-test of Nadeau and Bengio, and MDE is
+the smallest difference, in points, that the corrected test detects at 80\%
+power over ten folds. $P(\Delta{>}1)$ and $P(|\Delta|{<}1)$ are the posterior
+probabilities, under the Bayesian correlated $t$-test, that A leads B by more
+than one point and that the two lie within one point of each other; the
+remainder is the probability that B leads by more than one point. Holm adjustment leaves every corrected $p$ at 1.00. No
+comparison is significant.}
 \label{tab:pairs}
-\begin{tabular}{@{}llrrrrrr@{}}
+\begin{tabular}{@{}llrrrrrrrr@{}}
 \toprule
 \textbf{A} & \textbf{B} & \textbf{$\Delta$} & \textbf{95\% CI} &
-\textbf{$t$-test $p$} & \textbf{Corr.\,$p$} & \textbf{$d_z$} & \textbf{MDE} \\
+\textbf{$t$-test $p$} & \textbf{Corr.\,$p$} & \textbf{$d_z$} & \textbf{MDE} &
+\textbf{$P(\Delta{>}1)$} & \textbf{$P(|\Delta|{<}1)$} \\
 \midrule
-Hybrid     & Ablated       & $+1.32$ & $[-0.64, +3.28]$ & 0.162 & 0.336 & $0.48$ & 4.09 \\
-Hybrid     & Depth-matched & $+0.93$ & $[-0.74, +2.60]$ & 0.239 & 0.423 & $0.40$ & 3.49 \\
-Hybrid     & CNN           & $+0.95$ & $[-0.96, +2.86]$ & 0.290 & 0.473 & $0.36$ & 3.99 \\
-Depth-m.\  & Ablated       & $+0.39$ & $[-1.47, +2.25]$ & 0.648 & 0.760 & $0.15$ & 3.89 \\
-CNN        & Ablated       & $+0.37$ & $[-2.07, +2.81]$ & 0.740 & 0.824 & $0.11$ & 5.09 \\
-CNN        & Depth-matched & $-0.02$ & $[-2.48, +2.44]$ & 0.987 & 0.991 & $-0.01$ & 5.14 \\
+\multicolumn{10}{@{}l@{}}{\emph{Seed 42}} \\
+Hybrid     & Ablated       & $+1.32$ & $[-0.64, +3.28]$ & 0.162 & 0.336 & $0.48$ & 4.09 & 0.59 & 0.35 \\
+Hybrid     & Depth-matched & $+0.93$ & $[-0.74, +2.60]$ & 0.239 & 0.423 & $0.40$ & 3.49 & 0.48 & 0.47 \\
+Hybrid     & CNN           & $+0.95$ & $[-0.96, +2.86]$ & 0.290 & 0.473 & $0.36$ & 3.99 & 0.48 & 0.44 \\
+Depth-m.\  & Ablated       & $+0.39$ & $[-1.47, +2.25]$ & 0.648 & 0.760 & $0.15$ & 3.89 & 0.32 & 0.54 \\
+CNN        & Ablated       & $+0.37$ & $[-2.07, +2.81]$ & 0.740 & 0.824 & $0.11$ & 5.09 & 0.35 & 0.44 \\
+CNN        & Depth-matched & $-0.02$ & $[-2.48, +2.44]$ & 0.987 & 0.991 & $-0.01$ & 5.14 & 0.27 & 0.45 \\
+\midrule
+\multicolumn{10}{@{}l@{}}{\emph{Three seeds per fold}} \\
+Hybrid     & Ablated       & $+0.21$ & $[-1.58, +2.01]$ & 0.794 & 0.861 & $0.09$ & 3.75 & 0.26 & 0.57 \\
+Hybrid     & Depth-matched & $+0.70$ & $[-0.61, +2.02]$ & 0.256 & 0.439 & $0.38$ & 2.74 & 0.37 & 0.59 \\
+Hybrid     & CNN           & $+1.07$ & $[-1.01, +3.15]$ & 0.275 & 0.459 & $0.37$ & 4.34 & 0.52 & 0.40 \\
+Depth-m.\  & Ablated       & $-0.49$ & $[-1.55, +0.57]$ & 0.324 & 0.504 & $-0.33$ & 2.22 & 0.03 & 0.72 \\
+CNN        & Ablated       & $-0.85$ & $[-2.12, +0.41]$ & 0.161 & 0.336 & $-0.48$ & 2.64 & 0.03 & 0.54 \\
+CNN        & Depth-matched & $-0.36$ & $[-2.04, +1.31]$ & 0.636 & 0.752 & $-0.15$ & 3.50 & 0.13 & 0.58 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -843,6 +879,7 @@ control 12.8. The hybrid now has the lowest mean, 0.713 $\pm$ 0.034 against
 0.719 to 0.727, and ranks first on no fold. The architectural spread fell from
 5.7 points to 1.4, against a fold spread of 9.1. \emph{The hybrid's lead at 30
 epochs reflected faster convergence, not a higher attainable score.}
+The validation curves show it directly (Figure~\ref{fig:esc50}, lower panels): in the 60-epoch runs the hybrid led the baseline by 4.9 points at epoch 30, as at the end of the 30-epoch runs (4.8), but by 0.6 at epoch 60, and after epoch 45 it no longer led every arm.
 
 One difference at 60 epochs survives correction: the depth-matched control
 leads the hybrid by 0.92 points (Holm-adjusted $p = 0.010$). It is small, it
@@ -905,39 +942,58 @@ Attention ablated & \textbf{0.738} & \textbf{0.727 $\pm$ 0.043} & 0.011 & $+1.41
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}
-\begin{axis}[name=left,
-  width=7.4cm, height=6.4cm, title={30 epochs},
-  xlabel={ESC-50 test fold}, ylabel={Macro-F1},
+\begin{axis}[name=tl,
+  width=7.4cm, height=6.0cm, title={30 epochs},
+  xlabel={ESC-50 test fold}, ylabel={Test macro-F1},
   xtick={1,2,3,4,5}, ymin=0.50, ymax=0.82,
   grid=major, grid style={gray!25}, tick label style={font=\small},
   label style={font=\small}, title style={font=\small}]
-\addplot[mark=*,thick]        coordinates {(1,0.5857)(2,0.6420)(3,0.6355)(4,0.6195)(5,0.5677)};
+\addplot[mark=*,thick] coordinates {(1,0.5857)(2,0.6420)(3,0.6355)(4,0.6195)(5,0.5677)};
 \addplot[mark=square*,thick,dashed] coordinates {(1,0.5790)(2,0.6479)(3,0.6107)(4,0.6846)(5,0.6042)};
 \addplot[mark=diamond*,thick,dashdotted] coordinates {(1,0.5367)(2,0.6268)(3,0.5758)(4,0.6647)(5,0.5710)};
 \addplot[mark=triangle*,thick,dotted] coordinates {(1,0.6140)(2,0.6592)(3,0.6601)(4,0.6992)(5,0.6274)};
 \end{axis}
-\begin{axis}[at={(left.south east)}, anchor=south west, xshift=0.9cm,
-  width=7.4cm, height=6.4cm, title={60 epochs},
+\begin{axis}[name=tr, at={(tl.south east)}, anchor=south west, xshift=0.9cm,
+  width=7.4cm, height=6.0cm, title={60 epochs},
   xlabel={ESC-50 test fold},
   xtick={1,2,3,4,5}, ymin=0.50, ymax=0.82,
+  grid=major, grid style={gray!25}, tick label style={font=\small},
+  label style={font=\small}, title style={font=\small}]
+\addplot[mark=*,thick] coordinates {(1,0.6749)(2,0.7298)(3,0.7384)(4,0.7518)(5,0.6998)};
+\addplot[mark=square*,thick,dashed] coordinates {(1,0.6751)(2,0.7231)(3,0.7363)(4,0.7929)(5,0.7097)};
+\addplot[mark=diamond*,thick,dashdotted] coordinates {(1,0.6917)(2,0.7285)(3,0.7182)(4,0.7792)(5,0.6954)};
+\addplot[mark=triangle*,thick,dotted] coordinates {(1,0.6857)(2,0.7185)(3,0.7087)(4,0.7677)(5,0.6861)};
+\end{axis}
+\begin{axis}[name=bl, at={(tl.outer south)}, anchor=outer north, yshift=-0.1cm,
+  width=7.4cm, height=6.0cm,
+  xlabel={Epoch}, ylabel={Validation macro-F1},
+  xmin=1, xmax=30, xtick={10,20,30}, ymin=0, ymax=0.80, ytick={0,0.2,0.4,0.6,0.8},
+  grid=major, grid style={gray!25}, tick label style={font=\small},
+  label style={font=\small}, title style={font=\small}]
+\addplot[mark=*,thick,mark repeat=5,mark phase=5,mark size=1.8pt] coordinates {(1,0.0268)(2,0.0292)(3,0.0563)(4,0.1109)(5,0.1483)(6,0.1877)(7,0.2558)(8,0.2697)(9,0.2982)(10,0.3599)(11,0.3812)(12,0.4193)(13,0.4350)(14,0.4658)(15,0.4862)(16,0.4974)(17,0.5235)(18,0.5451)(19,0.5609)(20,0.5614)(21,0.5683)(22,0.5817)(23,0.5947)(24,0.5964)(25,0.6043)(26,0.6050)(27,0.6064)(28,0.6108)(29,0.6064)(30,0.6083)};
+\addplot[mark=square*,thick,dashed,mark repeat=5,mark phase=5,mark size=1.8pt] coordinates {(1,0.0434)(2,0.0350)(3,0.0686)(4,0.1291)(5,0.1647)(6,0.1968)(7,0.2261)(8,0.2694)(9,0.2631)(10,0.3232)(11,0.3385)(12,0.3710)(13,0.3897)(14,0.4189)(15,0.4324)(16,0.4786)(17,0.4937)(18,0.4980)(19,0.5240)(20,0.5423)(21,0.5623)(22,0.5714)(23,0.5902)(24,0.5902)(25,0.6099)(26,0.6135)(27,0.6152)(28,0.6241)(29,0.6241)(30,0.6241)};
+\addplot[mark=diamond*,thick,dashdotted,mark repeat=5,mark phase=5,mark size=1.8pt] coordinates {(1,0.0316)(2,0.0468)(3,0.0844)(4,0.1382)(5,0.1716)(6,0.2189)(7,0.2453)(8,0.2782)(9,0.2772)(10,0.3416)(11,0.3614)(12,0.3903)(13,0.4161)(14,0.4278)(15,0.4531)(16,0.4721)(17,0.4851)(18,0.4954)(19,0.5178)(20,0.5345)(21,0.5562)(22,0.5577)(23,0.5645)(24,0.5802)(25,0.5856)(26,0.5837)(27,0.5881)(28,0.5856)(29,0.5872)(30,0.5887)};
+\addplot[mark=triangle*,thick,dotted,mark repeat=5,mark phase=5,mark size=1.8pt] coordinates {(1,0.0284)(2,0.0570)(3,0.0773)(4,0.1351)(5,0.2097)(6,0.2668)(7,0.2916)(8,0.3293)(9,0.3698)(10,0.4052)(11,0.4286)(12,0.4554)(13,0.4808)(14,0.4984)(15,0.5305)(16,0.5482)(17,0.5598)(18,0.5663)(19,0.5873)(20,0.6018)(21,0.6094)(22,0.6204)(23,0.6330)(24,0.6406)(25,0.6415)(26,0.6493)(27,0.6499)(28,0.6524)(29,0.6555)(30,0.6559)};
+\end{axis}
+\begin{axis}[name=br, at={(bl.south east)}, anchor=south west, xshift=0.9cm,
+  width=7.4cm, height=6.0cm,
+  xlabel={Epoch},
+  xmin=1, xmax=60, xtick={20,40,60}, ymin=0, ymax=0.80, ytick={0,0.2,0.4,0.6,0.8},
   legend style={font=\scriptsize,draw=none,legend columns=4,
                 at={(-0.08,-0.24)},anchor=north},
   grid=major, grid style={gray!25}, tick label style={font=\small},
   label style={font=\small}, title style={font=\small}]
-\addplot[mark=*,thick]        coordinates {(1,0.6749)(2,0.7298)(3,0.7384)(4,0.7518)(5,0.6998)};
+\addplot[mark=*,thick,mark repeat=10,mark phase=10,mark size=1.8pt] coordinates {(1,0.0170)(2,0.0520)(3,0.0647)(4,0.0945)(5,0.1019)(6,0.1340)(7,0.1963)(8,0.2353)(9,0.2659)(10,0.3089)(11,0.3434)(12,0.3952)(13,0.4027)(14,0.4112)(15,0.4395)(16,0.4479)(17,0.4637)(18,0.5125)(19,0.5094)(20,0.5156)(21,0.5449)(22,0.5450)(23,0.5545)(24,0.5554)(25,0.5756)(26,0.5748)(27,0.6011)(28,0.6046)(29,0.6073)(30,0.5984)(31,0.6222)(32,0.6363)(33,0.6309)(34,0.6580)(35,0.6582)(36,0.6562)(37,0.6700)(38,0.6640)(39,0.6771)(40,0.6837)(41,0.6901)(42,0.6896)(43,0.6930)(44,0.6986)(45,0.7043)(46,0.7081)(47,0.7025)(48,0.7097)(49,0.7113)(50,0.7120)(51,0.7079)(52,0.7178)(53,0.7182)(54,0.7184)(55,0.7202)(56,0.7199)(57,0.7196)(58,0.7193)(59,0.7219)(60,0.7192)};
 \addlegendentry{CNN baseline}
-\addplot[mark=square*,thick,dashed] coordinates {(1,0.6751)(2,0.7231)(3,0.7363)(4,0.7929)(5,0.7097)};
+\addplot[mark=square*,thick,dashed,mark repeat=10,mark phase=10,mark size=1.8pt] coordinates {(1,0.0391)(2,0.0519)(3,0.0790)(4,0.0953)(5,0.1314)(6,0.1577)(7,0.2121)(8,0.2230)(9,0.2499)(10,0.3013)(11,0.3123)(12,0.3353)(13,0.3584)(14,0.3943)(15,0.3966)(16,0.4393)(17,0.4438)(18,0.4608)(19,0.4913)(20,0.4965)(21,0.5045)(22,0.5102)(23,0.5337)(24,0.5390)(25,0.5609)(26,0.5798)(27,0.5733)(28,0.6001)(29,0.6178)(30,0.6042)(31,0.6148)(32,0.6278)(33,0.6371)(34,0.6513)(35,0.6636)(36,0.6555)(37,0.6702)(38,0.6717)(39,0.6732)(40,0.6812)(41,0.6862)(42,0.6809)(43,0.6965)(44,0.7045)(45,0.7072)(46,0.7146)(47,0.7126)(48,0.7152)(49,0.7268)(50,0.7242)(51,0.7277)(52,0.7210)(53,0.7245)(54,0.7229)(55,0.7278)(56,0.7314)(57,0.7290)(58,0.7285)(59,0.7333)(60,0.7289)};
 \addlegendentry{Attention ablated}
-\addplot[mark=diamond*,thick,dashdotted] coordinates {(1,0.6917)(2,0.7285)(3,0.7182)(4,0.7792)(5,0.6954)};
+\addplot[mark=diamond*,thick,dashdotted,mark repeat=10,mark phase=10,mark size=1.8pt] coordinates {(1,0.0225)(2,0.0474)(3,0.0634)(4,0.1045)(5,0.1375)(6,0.1689)(7,0.1992)(8,0.2433)(9,0.2486)(10,0.3113)(11,0.3247)(12,0.3643)(13,0.3975)(14,0.3930)(15,0.4189)(16,0.4354)(17,0.4469)(18,0.4790)(19,0.4898)(20,0.4874)(21,0.5217)(22,0.5306)(23,0.5328)(24,0.5475)(25,0.5522)(26,0.5808)(27,0.5916)(28,0.5871)(29,0.5857)(30,0.5965)(31,0.6182)(32,0.6319)(33,0.6364)(34,0.6425)(35,0.6553)(36,0.6674)(37,0.6678)(38,0.6705)(39,0.6790)(40,0.6793)(41,0.6904)(42,0.6845)(43,0.6950)(44,0.7013)(45,0.7052)(46,0.7034)(47,0.7076)(48,0.7132)(49,0.7123)(50,0.7165)(51,0.7188)(52,0.7188)(53,0.7191)(54,0.7196)(55,0.7178)(56,0.7206)(57,0.7195)(58,0.7200)(59,0.7206)(60,0.7214)};
 \addlegendentry{Depth-matched}
-\addplot[mark=triangle*,thick,dotted] coordinates {(1,0.6857)(2,0.7185)(3,0.7087)(4,0.7677)(5,0.6861)};
+\addplot[mark=triangle*,thick,dotted,mark repeat=10,mark phase=10,mark size=1.8pt] coordinates {(1,0.0203)(2,0.0475)(3,0.0803)(4,0.1104)(5,0.1462)(6,0.2064)(7,0.2394)(8,0.3016)(9,0.3397)(10,0.3560)(11,0.3895)(12,0.4192)(13,0.4286)(14,0.4541)(15,0.4880)(16,0.5172)(17,0.5060)(18,0.5415)(19,0.5459)(20,0.5556)(21,0.5568)(22,0.5857)(23,0.5905)(24,0.5858)(25,0.6111)(26,0.6147)(27,0.6137)(28,0.6263)(29,0.6341)(30,0.6474)(31,0.6445)(32,0.6572)(33,0.6612)(34,0.6621)(35,0.6774)(36,0.6828)(37,0.6842)(38,0.6928)(39,0.6940)(40,0.6900)(41,0.6972)(42,0.6989)(43,0.6997)(44,0.7069)(45,0.7082)(46,0.7138)(47,0.7082)(48,0.7122)(49,0.7145)(50,0.7151)(51,0.7232)(52,0.7195)(53,0.7172)(54,0.7223)(55,0.7235)(56,0.7244)(57,0.7216)(58,0.7260)(59,0.7215)(60,0.7256)};
 \addlegendentry{CNN--Transformer}
 \end{axis}
 \end{tikzpicture}
-\caption{Macro-F1 by ESC-50 test fold at 30 epochs (left) and 60 epochs
-(right), mean of three seeds, each arm at its selected learning rate. The
-CNN--Transformer lies above the other three series on every fold at 30 epochs
-and on none at 60.}
+\caption{ESC-50 at 30 epochs (left) and 60 epochs (right), each arm at its selected learning rate. Upper panels: test macro-F1 by fold, mean of three seeds. Lower panels: validation macro-F1 by epoch, mean of the fifteen fold--seed runs of each arm. The CNN--Transformer lies above the other three series on every fold at 30 epochs and on none at 60; in the 60-epoch runs it leads every arm until epoch 45, and all four end within 1.0 point.}
 \label{fig:esc50}
 \end{figure}
 
@@ -952,6 +1008,8 @@ stationary machine-noise classes that the confusion matrix in
 Figure~\ref{fig:confusion} shows to be mutually confusable. This per-class
 picture matters for Section~\ref{sec:ast}: it identifies precisely which
 classes a stronger representation would have to fix.
+
+The arms do differ in which clips they misclassify. Two architectures trained with the same seed labelled 15.9\% of test clips differently, two seeds of one architecture 12.5\%, and the gap held on every fold (corrected $p < 0.001$). Yet averaging the hybrid's and the baseline's class probabilities scored 0.790 macro-F1, the same as averaging two seeds of the hybrid.
 
 \begin{table}[htbp]
 \centering\small
@@ -1215,7 +1273,7 @@ Attention ablated & 0.752 & 0.593 & 0.512 \\
 \label{sec:ast}
 All of the above compares architectures trained from scratch on at most 8732
 clips. To bound what that constraint costs, an Audio Spectrogram Transformer
-[7] pretrained on AudioSet, loaded through the transformers library [63],
+[7] pretrained on AudioSet, loaded through the transformers library [64],
 was evaluated as a frozen feature extractor with a
 linear classification head --- 0.01\,M trainable parameters against the
 hybrid's 3.39\,M --- over five folds of UrbanSound8K. To tell pretraining
@@ -1531,20 +1589,33 @@ transformer probe needs 103.3 GMACs per clip, about sixteen times the hybrid,
 whereas CNN14 needs 7.99, only 1.2 times the hybrid, for at least the same gain. Its
 80.8\,M parameters, however, are 24 times the hybrid's, so on a node limited
 by memory rather than by computation the accuracy ranking and the deployment
-ranking still need not coincide. Third, researchers reporting architectural comparisons in this field
-should report paired differences with confidence intervals under a test that
-respects fold dependence [48], [47], tune each architecture independently
-[53], train every arm until it has converged, keep the official folds
-[16], and evaluate on more than one benchmark [50], since a
-single benchmark cannot be assumed capable of resolving the comparison it is
-used for.
+ranking still need not coincide. Third, Table~\ref{tab:checklist} lists what an architectural comparison in this field needs before its ranking can be trusted, each requirement drawn from a result above; a single benchmark cannot be assumed capable of resolving the comparison it is used for.
 
-Several limitations qualify these conclusions. On UrbanSound8K there is one
-seed per fold, so fold variance and seed variance are separately estimated
-only on ESC-50 and US8K-Poly. Its ten-fold comparison uses 30 epochs; the
+\begin{table}[htbp]
+\centering\small
+\caption{A checklist for comparing architectures on fold-based audio benchmarks: each requirement, the evidence in this paper that motivates it, and whether this study meets it.}
+\label{tab:checklist}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{7.2cm}>{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+\textbf{Requirement} & \textbf{Why, from this paper} & \textbf{Met here} \\
+\midrule
+Keep the official folds [16] & Six networks scored 97--98\% under random splitting but 75--81 on the official folds [16], and a random split hides the fold variance & Yes \\
+Report per-fold results and paired differences with confidence intervals & Fold difficulty spans 15.5 points against 1.3 between architectures & Yes; every run record is released \\
+Correct for shared training data [47], [48] and for multiple comparisons & On ESC-50 at 30 epochs, uncorrected $p$ = 0.006--0.025 became 0.092--0.160 after correction & Yes \\
+State the smallest detectable difference & Ten folds detect 3.5--5.1 points at 80\% power, and no repetition passes $d_z$ = 0.99 & Yes \\
+Test equivalence before calling two arms equal & Hybrid against baseline: probability 0.40 of lying within one point & On UrbanSound8K \\
+Train several seeds per fold and report their spread & Seed standard deviation of 1.8--2.8 points exceeds every architectural difference & Yes, except SONYC-UST \\
+Tune each architecture independently [53] & A shared learning rate cost the ablated arm 6.2 points on ESC-50 and made the hybrid's lead significant & Partly: rates tuned on UrbanSound8K only \\
+Train every arm to convergence & The hybrid went from first to last on ESC-50 between 30 and 60 epochs & Partly: UrbanSound8K at 30 epochs except fold 1 \\
+Use more than one benchmark [50] & The ranking changed with the benchmark and with the training budget & Yes: four datasets \\
+Report cost beside accuracy & The ablated arm was indistinguishable on UrbanSound8K with 1.28\,M parameters against the baseline's 4.69\,M & Parameters and MACs; no latency \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Several limitations qualify these conclusions. The UrbanSound8K ten-fold comparison uses 30 epochs; the
 60-epoch check covers one fold, where it favoured the baseline, so margins over
-the baseline there, including the pretrained models', may be overstated. Seeds
-do not add folds: on ESC-50 the five-fold partition, not the number of runs, is
+the baseline there, including the pretrained models', may be overstated. Seeds do not add folds: on UrbanSound8K and ESC-50 the fold partition, not the number of runs, is
 the binding constraint. Per-architecture learning-rate
 selection was performed on UrbanSound8K only, and the rates selected there
 were carried to the other benchmarks without retuning. At 30 epochs retraining the ablated
@@ -1580,8 +1651,9 @@ synthesised soundscapes, and SONYC-UST v2.3 acoustic-sensor audio.
 
 The central result is that the benchmark and the training budget, more than
 the architecture, determine the outcome of the comparison.
-On UrbanSound8K none of the six pairwise comparisons was significant
-($p = 0.162$--$0.987$; corrected $p = 0.336$--$0.991$) because fold difficulty
+On UrbanSound8K none of the six pairwise comparisons was significant, with one
+seed per fold ($p = 0.162$--$0.987$; corrected $p = 0.336$--$0.991$) or three
+(corrected $p = 0.336$--$0.861$), and none could be shown equivalent within one point, because fold difficulty
 spanned 15.5 macro-F1 points against a 1.3-point architectural spread, and
 under a test that accounts for shared training data no number of repeated runs
 could resolve them. On ESC-50, over three seeds per fold with every arm at its
@@ -1610,9 +1682,7 @@ This work contributes a reproducible polyphonic benchmark with exact event
 timing, a depth-matched control that separates attention from capacity, and
 evidence that architecture comparisons in this field require paired testing,
 independent tuning, training to convergence and more than one benchmark to be
-interpretable. Future
-work will run three seeds per fold on UrbanSound8K and extend its budget on
-every fold; select learning rates per architecture on every
+interpretable. Future work will extend the UrbanSound8K budget to every fold; select learning rates per architecture on every
 dataset; and measure inference latency on a
 fixed-clock embedded device to verify the real-time constraint on deployment
 hardware.
@@ -1643,7 +1713,8 @@ responsibility for the content of this manuscript.
 \url{https://doi.org/10.5281/zenodo.3966543}. The US8K-Poly generation script,
 model implementations, configuration files and the per-fold metric records
 behind every number reported here are deposited at
-\url{https://github.com/madhurworksphere/urban-sound-tagging}. The US8K-Poly
+\url{https://github.com/madhurworksphere/urban-sound-tagging}, with the code under
+the MIT licence. The US8K-Poly
 audio and mixing manifest are deposited at
 \url{https://doi.org/10.5281/zenodo.25285684} under the CC BY-NC 3.0 licence
 inherited from UrbanSound8K, and the benchmark is also reproducible from the
@@ -1958,6 +2029,11 @@ procedure. \textit{Scandinavian Journal of Statistics}, 6(2): 65-70.
 \bibitem{} Hoenig, J.M., Heisey, D.M. (2001). The abuse of power: The pervasive
 fallacy of power calculations for data analysis. \textit{The American
 Statistician}, 55(1): 19-24. https://doi.org/10.1198/000313001300339897
+
+\bibitem{} Benavoli, A., Corani, G., Dem\v{s}ar, J., Zaffalon, M. (2017). Time for a change: A
+tutorial for comparing multiple classifiers through Bayesian analysis.
+\textit{Journal of Machine Learning Research}, 18(77): 1-36.
+https://jmlr.org/papers/v18/16-305.html
 
 \bibitem{} Park, D.S., Chan, W., Zhang, Y., Chiu, C.C., Zoph, B., Cubuk, E.D.,
 Le, Q.V. (2019). SpecAugment: A simple data augmentation method for automatic

@@ -11,9 +11,9 @@ been addressed. Where the reviewer asked for new experiments, they were run,
 and the results are reported in the revised manuscript. Section, table and
 reference numbers below refer to the revised manuscript.
 
-> **Status of this draft.** Responses marked *[pending]* await GPU runs queued in
-> `jobs/revision_queue.txt`; they will be completed from the results before
-> this letter is sent. The corrected description of the US8K-Poly record must
+> **Status of this draft.** Every response is complete. Two further runs are
+> training and will be added before this letter is sent: UrbanSound8K at 60
+> epochs on folds 2–10 (comment 6) and two more SONYC-UST seeds at 60 epochs. The corrected description of the US8K-Poly record must
 > also be saved on Zenodo first (see "Corrections made during revision").
 
 ---
@@ -130,7 +130,36 @@ component of each fold's difference but not the limit set by five folds: the
 smallest difference the design detects at 80% power is still 6.5–8.0 points
 at the shared rate and 4.3–7.3 points at the selected rates
 (`results_esc50_seeds/seed_fold_esc50.json`).
-*[pending: UrbanSound8K result]*
+**UrbanSound8K (complete: 80 new runs, 30 per arm with seed 42).** Tables 4
+and 5 now report the three-seed results beside the seed-42 ones, every arm at
+its selected rate (the ablated arm at 10⁻³).
+
+- No pair is significant on per-fold seed means: uncorrected p = 0.161–0.794,
+  corrected p = 0.336–0.861, Holm 1.00 throughout. Each seed analysed alone gives the same
+  verdict under the corrected test (smallest corrected p: seed 42 0.336,
+  seed 1 0.078, seed 2 0.110),
+  although the uncorrected test would have declared a different pair
+  significant with seed 1 (the ablated arm over the baseline, p = 0.015) and
+  with seed 2 (the hybrid over the depth-matched control, p = 0.026).
+- The fold accounts for 72–83% of each arm's variance. The within-fold seed
+  standard deviation, 1.8–2.8 macro-F1 points, exceeds every architectural
+  difference (1.07 points at most), so a single run per fold can misorder the
+  arms on any one fold; the hybrid ranks first in 11 of the 30 fold–seed runs.
+- Every |d_z| is at most 0.48, below the floor of 0.99 that no number of
+  repetitions can cross. The hybrid leads the baseline by 1.07 points on three
+  seeds against 0.95 on seed 42.
+
+| UrbanSound8K pair | Δ, 3 seeds | Uncorrected p | Corrected p | Holm | Δ, seed 42 | Holm, seed 42 |
+|---|---|---|---|---|---|---|
+| Hybrid vs attention ablated | +0.21 | 0.794 | 0.861 | 1.00 | +1.32 | 1.00 |
+| Hybrid vs depth-matched | +0.70 | 0.256 | 0.439 | 1.00 | +0.93 | 1.00 |
+| Hybrid vs cnn baseline | +1.07 | 0.275 | 0.459 | 1.00 | +0.95 | 1.00 |
+| Depth-matched vs Attention ablated | −0.49 | 0.324 | 0.504 | 1.00 | +0.39 | 1.00 |
+| CNN baseline vs Attention ablated | −0.85 | 0.161 | 0.336 | 1.00 | +0.37 | 1.00 |
+| CNN baseline vs Depth-matched | −0.36 | 0.636 | 0.752 | 1.00 | −0.02 | 1.00 |
+
+On UrbanSound8K, as on ESC-50, the extra seeds confirm the verdict without
+changing what limits it: the ten-fold partition (`results_5fold_seeds/seed_fold_us8k.json`).
 
 ### 6. Undertrained runs
 
@@ -507,6 +536,10 @@ versions of the manuscript.
 6. **Reference [3].** The Introduction said that the Sounds of New York City
    project deployed more than sixty sensors. The author's version of the
    cited article reports 45, so the sentence no longer gives a number.
+7. **Power with unlimited repetition.** §4.1 and the abstract gave 27% as the
+   largest power any number of repeated runs could reach on UrbanSound8K.
+   That is the one-tailed value (27.50%); the standard two-sided power is
+   27.54%, so both now say 28%.
 
 Three additions answer questions a journal reader is likely to ask:
 
@@ -523,6 +556,34 @@ Three additions answer questions a journal reader is likely to ask:
   the comparison was not repeated on it.
 - **Recent work.** Seven references from 2025 and 2026 are added (minor
   comment 2), and Table 1 gains three rows (minor comment 3).
+
+Four further additions use the existing runs and need no new training:
+
+- **Equivalence (§3.4, §4.1, Table 5).** A non-significant difference is not
+  evidence that two arms are the same, so the corrected t distribution is also
+  read as a posterior, as in the Bayesian correlated t-test (new reference [61],
+  Benavoli et al., 2017; references [61]–[63] become [62]–[64]). Table 5 gives,
+  for each pair, the probability that the difference exceeds one macro-F1 point
+  either way or lies within it. With three seeds the hybrid and the baseline
+  lie within one point with probability 0.40; no pair reaches 0.95 for any
+  verdict, so UrbanSound8K shows neither a difference nor an equivalence.
+- **Which clips each arm gets wrong (§4.3).** Two architectures trained with
+  the same seed label 15.9% of test clips differently, two seeds of one
+  architecture 12.5%, a gap that holds on every fold (corrected p < 0.001).
+  Averaging the hybrid's and the baseline's class probabilities scores 0.790,
+  the same as averaging two seeds of the hybrid,
+  so the disagreement is not complementary.
+- **Learning curves (Figure 3, lower panels).** Mean ESC-50 validation curves
+  at both budgets: in the 60-epoch runs the hybrid leads every arm until epoch
+  45 and all four end within 1.0 point, which shows the convergence
+  explanation of §4.2 directly.
+- **A checklist (Table 13, §5)** of what an architectural comparison on a
+  fold-based audio benchmark needs, each requirement tied to a result in the
+  paper and marked as met, partly met or not met by this study.
+
+To stay within 8,000 words the Word version condenses §4.2, §4.6 and the
+Discussion and drops the roadmap paragraph of the introduction; the numbers
+taken out of the text remain in Table 11 and in the limitations.
 
 ---
 

@@ -13,7 +13,11 @@ splits. The analysis therefore:
    Holm (1979) within the family. Averaging the seeds first removes most of
    the seed noise from each fold's difference, but does not add independent
    folds, so the fold-dependence correction is unchanged;
-3. reports the same tests on seed 42 alone, as published, for comparison.
+3. reports the same tests on seed 42 alone, as published, for comparison;
+4. reads the corrected t distribution as the posterior of the mean difference
+   under the Bayesian correlated t-test (Corani & Benavoli 2015; Benavoli et
+   al. 2017), with a region of practical equivalence of +-1 point, so that
+   "not significantly different" can be told apart from "equivalent".
 
 Two families are tested when the data exist: every arm at the shared rate
 (3e-4), and every arm at the rate selected for it on UrbanSound8K validation,
@@ -35,7 +39,9 @@ DESIGN = {   # result groups, folds, n_test/n_train (see fold_corrected_tests.py
                       extra={'hybrid_noattn@1e-3': ('results_esc50_e60_lr', 'hybrid_noattn')},
                       selected={'hybrid_noattn': 'hybrid_noattn@1e-3'}, primary='hybrid'),   # 60-epoch budget, every arm at 3e-4 (comment 6)
     'us8k': dict(groups=['results_5fold', 'results_5fold_seeds'], folds=range(1, 11), ratio=0.1251,
-                 extra={}, primary=None),
+                 extra={}, primary=None,
+                 # every UrbanSound8K run uses its arm's selected rate (1e-3 for the ablated arm)
+                 family=('selected_rate', 'every arm at its selected rate')),
 }
 # primary family as in fold_corrected_tests.py: ESC-50 tests the hybrid against
 # each other arm (3 tests); UrbanSound8K tests all six pairs. Holm is reported
@@ -67,6 +73,18 @@ def corrected_t(diff, ratio):
     p_naive = 2 * stats.t.sf(abs(mu / np.sqrt(var / k)), k - 1)
     p_corr = 2 * stats.t.sf(abs(mu / np.sqrt((1 / k + ratio) * var)), k - 1)
     return mu, np.sqrt(var), p_naive, p_corr
+
+
+def equivalence(mu, sd, k, ratio, rope=0.01):
+    """Bayesian correlated t-test. Under the matching prior the posterior of the
+    mean difference is Student t with k-1 degrees of freedom, location mu and
+    scale sd * sqrt(1/k + n_test/n_train): the corrected t distribution.
+    Returns the posterior probabilities that the difference exceeds +rope,
+    lies within +-rope, or falls below -rope, and the 90% credible interval
+    (points)."""
+    post = stats.t(k - 1, loc=mu, scale=sd * np.sqrt(1 / k + ratio))
+    return dict(p_gt=post.sf(rope), p_eq=post.cdf(rope) - post.cdf(-rope), p_lt=post.cdf(-rope),
+                ci90=(100 * post.ppf(0.05), 100 * post.ppf(0.95)))
 
 
 def mde_points(sd, k, ratio, power=0.8):
@@ -103,11 +121,29 @@ def test_pairs(data, pairs, folds, ratio):
         mu, sd, pn, pc = corrected_t(d3, ratio)
         mu1, sd1, pn1, pc1 = corrected_t(d1, ratio)
         wil = stats.wilcoxon(d3).pvalue if np.any(d3 != 0) else 1.0
+        half = stats.t.ppf(0.975, k - 1) * sd / np.sqrt(k)      # uncorrected 95% CI, as in the tables
+        by_seed = {}
+        for s in SEEDS:                                          # each seed analysed on its own
+            ms, sds, pns, pcs = corrected_t(np.array([data[x][(s, f)] - data[y][(s, f)] for f in folds]), ratio)
+            by_seed[s] = dict(diff=100 * ms, d_z=ms / sds, p_naive=pns, p_corr=pcs)
         rows.append(dict(pair='%s - %s' % (x, y), diff=100 * mu, sd=100 * sd, d_z=mu / sd, p_naive=pn,
                          p_corr=pc, wilcoxon=wil, mde=100 * mde_points(sd, k, ratio),
-                         diff_seed42=100 * mu1, sd_seed42=100 * sd1, p_corr_seed42=pc1,
-                         mde_seed42=100 * mde_points(sd1, k, ratio), folds_positive=int((d3 > 0).sum())))
+                         ci95=(100 * (mu - half), 100 * (mu + half)),
+                         power_unlimited=power_unlimited(mu / sd, ratio),
+                         diff_seed42=100 * mu1, sd_seed42=100 * sd1, d_z_seed42=mu1 / sd1, p_naive_seed42=pn1,
+                         p_corr_seed42=pc1, power_unlimited_seed42=power_unlimited(mu1 / sd1, ratio),
+                         mde_seed42=100 * mde_points(sd1, k, ratio), folds_positive=int((d3 > 0).sum()),
+                         by_seed=by_seed, bayes=equivalence(mu, sd, k, ratio),
+                         bayes_seed42=equivalence(mu1, sd1, k, ratio)))
     return rows
+
+
+def power_unlimited(d_z, ratio):
+    """Power of the corrected test as the number of repeated runs grows without
+    bound: its variance falls to the floor (n_test/n_train) sigma^2 and the
+    statistic becomes normal."""
+    z, nc = stats.norm.ppf(0.975), abs(d_z) / np.sqrt(ratio)
+    return stats.norm.sf(z - nc) + stats.norm.cdf(-z - nc)
 
 
 def family(name, arms, data, folds, ratio, primary):
@@ -132,6 +168,11 @@ def family(name, arms, data, folds, ratio, primary):
             r['pair'], r['diff'], r['sd'], r['d_z'], r['p_naive'], r['p_corr'], f4(r, 'holm_corr'),
             f4(r, 'holm_all6'), r['mde'], r['folds_positive'], k,
             r['diff_seed42'], r['sd_seed42'], r['p_corr_seed42'], f4(r, 'holm_corr_seed42')))
+    print('Bayesian correlated t-test, rope +-1 point: P(A ahead by >1) / P(within 1) / P(B ahead by >1)')
+    for r in rows:
+        b, b1 = r['bayes'], r['bayes_seed42']
+        print('  %-32s %.3f / %.3f / %.3f   90%% CrI [%+.2f, %+.2f] | seed 42: %.3f / %.3f / %.3f' % (
+            r['pair'], b['p_gt'], b['p_eq'], b['p_lt'], b['ci90'][0], b['ci90'][1], b1['p_gt'], b1['p_eq'], b1['p_lt']))
     fm = {x: [np.mean([data[x][(s, f)] for s in SEEDS]) for f in folds] for x in arms}
     print('Per-fold seed means:')
     for i, f in enumerate(folds):
@@ -142,6 +183,7 @@ def family(name, arms, data, folds, ratio, primary):
     fold_mean = [np.mean([fm[x][i] for x in arms]) for i in range(k)]
     arm_mean = {x: np.mean(fm[x]) for x in arms}
     summary = dict(first_in_runs=first, n_runs=len(cells),
+                   d_z_floor=(stats.norm.ppf(0.975) + stats.norm.ppf(0.8)) * np.sqrt(ratio),
                    fold_spread=100 * (max(fold_mean) - min(fold_mean)),
                    arch_spread=100 * (max(arm_mean.values()) - min(arm_mean.values())),
                    arm_means=arm_mean)
@@ -157,10 +199,12 @@ def main():
     a = ap.parse_args()
     D = DESIGN[a.dataset]; folds = list(D['folds'])
     data = load(D['groups'])
+    acc = load(D['groups'], 'accuracy')
     for label, (g, arm) in D['extra'].items():
         got = load([g]).get(arm)
         if got:
             data[label] = got
+            acc[label] = load([g], 'accuracy')[arm]
     arms = [x for x in ARMS + list(D['extra']) if x in data]
     complete = [x for x in arms if all((s, f) in data[x] for s in SEEDS for f in folds)]
     print('coverage:', {x: len(data[x]) for x in arms}, '| complete fold x seed grid:', complete)
@@ -171,14 +215,19 @@ def main():
     print('\n%-20s %7s %8s %8s %10s %10s' % ('arm', 'mean', 'fold sd', 'seed sd', 'fold share', 'seed range'))
     for x in complete:
         c = components(data[x], folds, SEEDS)
+        # the +/- of the tables: s.d. across folds of the per-fold seed means
+        # (fold_sd above is the between-fold variance component, a different quantity)
+        c['sd_fold_means'] = np.std(c['fold_means'], ddof=1)
+        acc_means = np.array([np.mean([acc[x][(s, f)] for s in SEEDS]) for f in folds])
+        c['accuracy'] = acc_means.mean(); c['accuracy_sd_fold_means'] = np.std(acc_means, ddof=1)
         out['arms'][x] = {k: (v.tolist() if hasattr(v, 'tolist') else v) for k, v in c.items()}
         print('%-20s %7.4f %8.4f %8.4f %9.1f%% %10.4f' % (x, c['mean'], c['fold_sd'], c['seed_sd'],
                                                        100 * c['share_fold'], c['seed_range']))
 
     shared = [x for x in ARMS if x in complete]
     if len(shared) == 4:
-        out['families']['shared_rate'] = family('every arm at the shared rate', shared, data, folds,
-                                                D['ratio'], D['primary'])
+        key, label = D.get('family', ('shared_rate', 'every arm at the shared rate'))
+        out['families'][key] = family(label, shared, data, folds, D['ratio'], D['primary'])
     sel = [D.get('selected', {}).get(x, x) for x in ARMS]
     if D.get('selected') and all(x in complete for x in sel):
         out['families']['selected_rate'] = family('every arm at its selected rate', sel, data, folds,

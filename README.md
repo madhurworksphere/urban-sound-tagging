@@ -35,6 +35,23 @@ Each arm at its selected learning rate, 30 epochs (ESC-50: 3 seeds per fold):
 | Significant, fold-corrected + Holm | no (p = 1.00) | **no** (p = 0.09–0.16) |
 | Hybrid first on | — | every fold; 14 of 15 runs |
 
+With three seeds per fold on UrbanSound8K too (seeds 1, 2 and 42, 120 runs), nothing
+changes: no pair is significant (corrected p = 0.336–0.861), every |d_z| is at most
+0.48, the seed alone moves a run within a fold by a standard deviation of
+1.8–2.8 points, more than any architectural difference, and the hybrid is first
+in only 11 of 30 runs (`scripts/seed_fold_analysis.py us8k`).
+Analysed alone, seeds 1 and 2 would each make a different pair significant under
+the uncorrected test (p = 0.015 and 0.026); neither survives either correction.
+
+Nor can the arms be shown to be the same. Read as a posterior (the Bayesian
+correlated t-test of Benavoli et al., 2017), the corrected test puts the hybrid
+and the baseline within one point of each other with probability 0.40, and no
+pair reaches 0.95 for any verdict. The arms do differ clip by clip: two
+architectures trained with the same seed label 15.9% of test clips differently,
+two seeds of one architecture 12.5% (corrected p < 0.001). Yet averaging the
+hybrid's and the baseline's class probabilities scores 0.790 macro-F1,
+the same as averaging two seeds of the hybrid (`scripts/clip_agreement.py`).
+
 **Trained for 60 epochs instead of 30, the hybrid's lead disappears:**
 
 | | 30 epochs | 60 epochs |
@@ -48,12 +65,14 @@ Each arm at its selected learning rate, 30 epochs (ESC-50: 3 seeds per fold):
 | SONYC-UST micro-AUPRC, hybrid / CNN (1 run) | **0.746** / 0.738 | **0.779** / 0.773 |
 | SONYC-UST macro-AUPRC, hybrid / CNN (1 run) | **0.629** / 0.609 | 0.631 / **0.634** |
 
-The hybrid converges sooner, not higher.
+The hybrid converges sooner, not higher. The mean ESC-50 validation curves show
+it: in the 60-epoch runs the hybrid leads every arm until epoch 45, and all four
+end within 1.0 point (`scripts/learning_curves.py`; Figure 3 of the paper).
 
 On UrbanSound8K the spread across folds is about twelve times the spread
 across architectures (15.5 against 1.3 macro-F1 points). Once the test accounts for the training data that
 cross-validation folds share (Nadeau–Bengio corrected resampled *t*-test), no
-number of repeated runs could lift power above 27%: every observed effect
+number of repeated runs could lift power above 28%: every observed effect
 (d_z ≤ 0.48) sits below the floor of 0.99 that repetition cannot cross. On
 ESC-50 at 30 epochs the hybrid leads on every fold with standardised effects
 3–5× larger, but nothing survives correction, and at 60 epochs the lead is gone.
@@ -84,18 +103,18 @@ SDG linkage: **SDG 11** (Target 11.6) and **SDG 3** (Target 3.9).
 
 ## Results
 
-All at the main 30-epoch budget. Macro-F1 over official folds (UrbanSound8K; ESC-50 with 3 seeds per fold),
+All at the main 30-epoch budget. Macro-F1 over official folds (UrbanSound8K with 1 and 3 seeds per fold; ESC-50 with 3),
 macro-AUPRC over 3 seeds (US8K-Poly), micro-AUPRC on the verified evaluation
-split (SONYC-UST, 1 run). ESC-50 ± is the s.d. across folds of the per-fold
+split (SONYC-UST, 1 run). With 3 seeds, ± is the s.d. across folds of the per-fold
 seed means; every arm there is at its selected rate (`hybrid_noattn` 1e-3,
 0.5635 ± 0.0475 at the shared 3e-4).
 
-| Arm | US8K (10) | ESC-50 (5×3) | US8K-Poly (3) | SONYC (1) |
-|---|---:|---:|---:|---:|
-| `cnn` | 0.7725 ± 0.0528 | 0.6101 ± 0.0322 | 0.8223 ± 0.0046 | 0.7383 |
-| `hybrid` | **0.7820** ± 0.0481 | **0.6520** ± 0.0332 | **0.8477** ± 0.0107 | **0.7460** |
-| `hybrid_ffn` (depth-matched) | 0.7727 ± 0.0489 | 0.5950 ± 0.0505 | 0.8123 ± 0.0027 | 0.7269 |
-| `hybrid_noattn` (ablation) | 0.7688 ± 0.0383 | 0.6253 ± 0.0413 | 0.7270 ± 0.0089 | 0.7181 |
+| Arm | US8K (10) | US8K (10×3) | ESC-50 (5×3) | US8K-Poly (3) | SONYC (1) |
+|---|---:|---:|---:|---:|---:|
+| `cnn` | 0.7725 ± 0.0528 | 0.7674 ± 0.0527 | 0.6101 ± 0.0322 | 0.8223 ± 0.0046 | 0.7383 |
+| `hybrid` | **0.7820** ± 0.0481 | **0.7781** ± 0.0407 | **0.6520** ± 0.0332 | **0.8477** ± 0.0107 | **0.7460** |
+| `hybrid_ffn` (depth-matched) | 0.7727 ± 0.0489 | 0.7711 ± 0.0379 | 0.5950 ± 0.0505 | 0.8123 ± 0.0027 | 0.7269 |
+| `hybrid_noattn` (ablation) | 0.7688 ± 0.0383 | 0.7760 ± 0.0421 | 0.6253 ± 0.0413 | 0.7270 ± 0.0089 | 0.7181 |
 
 A frozen AudioSet-pretrained AST with a linear probe — 0.01 M trainable
 parameters — reaches **0.8266 ± 0.0480** macro-F1 on UrbanSound8K folds 1–5,
@@ -232,6 +251,9 @@ scripts/
   lr_sweep.py         learning-rate sensitivity sweep
   significance.py     paired tests, CIs, effect sizes, post-hoc power
   fold_corrected_tests.py  Nadeau–Bengio corrected t-test, Holm, sensitivity (MDE)
+  seed_fold_analysis.py  seeds x folds: variance split, corrected tests, equivalence
+  clip_agreement.py   which test clips each arm gets wrong; averaged outputs
+  learning_curves.py  ESC-50 validation curves at 30 and 60 epochs
   make_report_tables.py  results/*.json -> LaTeX tables + figures
   check_tex.py        report structure + citation + recency audit
   ast_folds.sh        one AST fold per process, 3 attempts each
@@ -283,6 +305,9 @@ python scripts/lr_sweep.py
 # cost profile and statistics
 python -m src.profile_model --clip-seconds 4 --runs 100
 python scripts/significance.py --results results_5fold
+python scripts/seed_fold_analysis.py us8k        # also esc50, esc50_e60
+python scripts/clip_agreement.py --json results_5fold_seeds/clip_agreement_us8k.json
+python scripts/learning_curves.py --json results_esc50_e60/learning_curves_esc50.json
 
 # evaluation, figures, LaTeX tables
 python -m src.evaluate --checkpoint results_5fold/<run>/best.pt --plots
@@ -347,9 +372,6 @@ Not done, and stated as such in the manuscript:
 - **The 60-epoch check on UrbanSound8K covers fold 1 only**, so the ten-fold
   means may understate the CNN baseline (folds 2-10 at 60 epochs are queued).
 
-- **One seed per fold on UrbanSound8K** (three seeds per fold queued). ESC-50
-  now has three seeds per fold; there the five-fold partition, not the number
-  of runs, is the binding constraint.
 - **Learning rate was tuned per architecture on UrbanSound8K only.** ESC-50
   now runs every arm at its selected rate. On US8K-Poly the ablated arm at
   1e-3 gains only +0.56 macro-AUPRC (within seed noise, 30 epochs). On SONYC-UST it gains +0.62 micro-AUPRC (0.7243) and stays last. Only
