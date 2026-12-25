@@ -51,6 +51,20 @@ us8k_e60_f9   |  | --config configs/us8k_gpu.yaml --models hybrid cnn hybrid_ffn
 us8k_e60_f9_noattn |  | --config configs/us8k_gpu.yaml --models hybrid_noattn --folds 9 --epochs 60 --lr 0.001 --out results_5fold_e60
 us8k_e60_f10   |  | --config configs/us8k_gpu.yaml --models hybrid cnn hybrid_ffn --folds 10 --epochs 60 --lr 0.0003 --out results_5fold_e60
 us8k_e60_f10_noattn |  | --config configs/us8k_gpu.yaml --models hybrid_noattn --folds 10 --epochs 60 --lr 0.001 --out results_5fold_e60
+# Second hybrid design, main runs at the rate its trial selected (0.0003). Same
+# settings as the other arms on each benchmark: UrbanSound8K ten folds at 30
+# epochs (seed 42), ESC-50 five folds and US8K-Poly with seeds 42, 1 and 2 at
+# 30 and 60 epochs, then the 20-epoch learning-rate sweep on fold 1.
+conformer_us8k | | --config configs/us8k_gpu.yaml --models hybrid_conformer --folds 1 2 3 4 5 6 7 8 9 10 --seeds 42 --epochs 30 --lr 0.0003 --out results_conformer_us8k
+conformer_esc50 | | --config configs/esc50_hybrid.yaml --models hybrid_conformer --folds 1 2 3 4 5 --seeds 42 1 2 --epochs 30 --lr 0.0003 --out results_conformer_esc50
+conformer_poly | | --config configs/poly_gpu.yaml --models hybrid_conformer --seeds 42 1 2 --epochs 30 --lr 0.0003 --out results_conformer_poly
+conformer_esc50_e60 | | --config configs/esc50_hybrid.yaml --models hybrid_conformer --folds 1 2 3 4 5 --seeds 42 1 2 --epochs 60 --lr 0.0003 --out results_conformer_esc50_e60
+conformer_poly_e60 | | --config configs/poly_gpu.yaml --models hybrid_conformer --seeds 42 1 2 --epochs 60 --lr 0.0003 --out results_conformer_poly_e60
+conformer_lrsweep_1e4 | | --config configs/us8k_gpu.yaml --models hybrid_conformer --folds 1 --epochs 20 --lr 0.0001 --tag-suffix _lr1e4 --out results_lrsweep
+conformer_lrsweep_3e4 | | --config configs/us8k_gpu.yaml --models hybrid_conformer --folds 1 --epochs 20 --lr 0.0003 --tag-suffix _lr3e4 --out results_lrsweep
+conformer_lrsweep_1e3 | | --config configs/us8k_gpu.yaml --models hybrid_conformer --folds 1 --epochs 20 --lr 0.001 --tag-suffix _lr1e3 --out results_lrsweep
+conformer_lrsweep_3e3 | | --config configs/us8k_gpu.yaml --models hybrid_conformer --folds 1 --epochs 20 --lr 0.003 --tag-suffix _lr3e3 --out results_lrsweep
+
 # SONYC-UST at 60 epochs, two more seeds of every arm (all at the shared rate,
 # as the seed-42 runs), one seed at a time.
 sonyc_e60_seed1 |  | --config configs/sonyc_hybrid.yaml --models hybrid cnn hybrid_ffn hybrid_noattn --seeds 1 --epochs 60 --lr 0.0003 --out results_sonyc_e60_seeds

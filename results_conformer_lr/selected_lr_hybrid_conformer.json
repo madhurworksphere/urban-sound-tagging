@@ -1,0 +1,24 @@
+{
+  "model": "hybrid_conformer",
+  "selected_lr": 0.0003,
+  "rule": "higher validation macro-F1 at the best checkpoint",
+  "fold": 1,
+  "seed": 42,
+  "epochs": 50,
+  "candidates": [
+    {
+      "run": "us8k_hybrid_conformer_lr1e3_seed42_fold1",
+      "lr": 0.001,
+      "val_macro_f1": 0.784879998912533,
+      "test_macro_f1": 0.7544720352354426,
+      "best_epoch": 43
+    },
+    {
+      "run": "us8k_hybrid_conformer_lr3e4_seed42_fold1",
+      "lr": 0.0003,
+      "val_macro_f1": 0.8120193862571916,
+      "test_macro_f1": 0.77938081125047,
+      "best_epoch": 43
+    }
+  ]
+}
