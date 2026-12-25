@@ -35,6 +35,16 @@ PRESETS: Dict[str, Dict[str, Any]] = {
     "hybrid_ffn": {"name": "cnn_transformer", "cnn_channels": [64, 128, 256],
                    "d_model": 256, "n_heads": 4, "n_layers": 4,
                    "dim_feedforward": 1024, "attn_mode": "ffn"},
+    # Second hybrid design: the same CNN front-end, width, heads, positions,
+    # pooling and head as `hybrid`, with the encoder layers replaced by
+    # Conformer blocks (macaron half-step feed-forwards of width 256, a
+    # depthwise convolution over 15 tokens, about 1.4 s, between attention and
+    # the second feed-forward). Three blocks match the hybrid's parameter count
+    # to within 3% (3.47 M against 3.39 M); four would add 0.8 M.
+    "hybrid_conformer": {"name": "cnn_transformer", "cnn_channels": [64, 128, 256],
+                         "d_model": 256, "n_heads": 4, "n_layers": 3,
+                         "dim_feedforward": 256, "attn_mode": "conformer",
+                         "conv_kernel": 15},
     "ast":        {"name": "ast"},
     # Linear probe on the frozen AudioSet backbone. Full fine-tuning of the
     # 86 M-parameter model did not fit this machine: epoch times degraded from

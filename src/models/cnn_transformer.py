@@ -16,6 +16,11 @@ Layout
       -> N transformer encoder layers (pre-norm)
       -> attention pooling over time
       -> linear classifier (softmax for US8K, sigmoid for SONYC)
+
+The second hybrid design (attn_mode="conformer") keeps everything above except
+the encoder layers, which become Conformer blocks: convolution is then
+interleaved with self-attention inside the encoder instead of acting only
+before it.
 """
 from __future__ import annotations
 
@@ -96,6 +101,86 @@ class FFNOnlyLayer(nn.Module):
         return x + self.dropout(h)
 
 
+class _ConformerFeedForward(nn.Module):
+    """LayerNorm -> Linear -> SiLU -> Dropout -> Linear -> Dropout."""
+
+    def __init__(self, d_model: int, hidden: int, dropout: float):
+        super().__init__()
+        self.sequential = nn.Sequential(
+            nn.LayerNorm(d_model),
+            nn.Linear(d_model, hidden),
+            nn.SiLU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden, d_model),
+            nn.Dropout(dropout),
+        )
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.sequential(x)
+
+
+class _ConformerConvolution(nn.Module):
+    """LayerNorm -> pointwise conv (2C) -> GLU -> depthwise conv -> BatchNorm
+    -> SiLU -> pointwise conv -> Dropout, applied along the token axis."""
+
+    def __init__(self, d_model: int, kernel_size: int, dropout: float):
+        super().__init__()
+        if kernel_size % 2 != 1:
+            raise ValueError("conv_kernel must be odd to keep the token count, got %d"
+                             % kernel_size)
+        self.layer_norm = nn.LayerNorm(d_model)
+        self.sequential = nn.Sequential(
+            nn.Conv1d(d_model, 2 * d_model, 1),
+            nn.GLU(dim=1),
+            nn.Conv1d(d_model, d_model, kernel_size, padding=kernel_size // 2,
+                      groups=d_model),
+            nn.BatchNorm1d(d_model),
+            nn.SiLU(),
+            nn.Conv1d(d_model, d_model, 1),
+            nn.Dropout(dropout),
+        )
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        # x: (B, T, D); the convolutions run over T with D as channels.
+        return self.sequential(self.layer_norm(x).transpose(1, 2)).transpose(1, 2)
+
+
+class ConformerLayer(nn.Module):
+    """A Conformer block (Gulati et al., 2020), the second hybrid design.
+
+    Macaron layout: half-step feed-forward, multi-head self-attention, the
+    convolution module, a second half-step feed-forward, then LayerNorm, each
+    sub-module pre-norm and residual. Sub-module names and arithmetic follow
+    torchaudio's ConformerLayer (the unit test loads its weights into this
+    class and compares outputs); this version is batch-first. Two choices keep
+    the comparison with the default hybrid narrow: token positions come from the
+    same absolute sinusoidal encoding rather than relative positional encoding,
+    and the attention, width and front-end are unchanged, so the arrangement of
+    convolution and attention is what differs.
+    """
+
+    def __init__(self, d_model: int, n_heads: int, dim_feedforward: int,
+                 kernel_size: int = 15, dropout: float = 0.1):
+        super().__init__()
+        self.ffn1 = _ConformerFeedForward(d_model, dim_feedforward, dropout)
+        self.self_attn_layer_norm = nn.LayerNorm(d_model)
+        self.self_attn = nn.MultiheadAttention(d_model, n_heads, dropout=dropout,
+                                               batch_first=True)
+        self.self_attn_dropout = nn.Dropout(dropout)
+        self.conv_module = _ConformerConvolution(d_model, kernel_size, dropout)
+        self.ffn2 = _ConformerFeedForward(d_model, dim_feedforward, dropout)
+        self.final_layer_norm = nn.LayerNorm(d_model)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        x = x + 0.5 * self.ffn1(x)
+        h = self.self_attn_layer_norm(x)
+        h, _ = self.self_attn(h, h, h, need_weights=False)
+        x = x + self.self_attn_dropout(h)
+        x = x + self.conv_module(x)
+        x = x + 0.5 * self.ffn2(x)
+        return self.final_layer_norm(x)
+
+
 class CNNTransformer(AudioClassifier):
     def __init__(
         self,
@@ -110,6 +195,7 @@ class CNNTransformer(AudioClassifier):
         cnn_dropout: float = 0.1,
         spec_augment: bool = True,
         attn_mode: str = "full",
+        conv_kernel: int = 15,
     ):
         super().__init__(feat, n_classes, spec_augment)
         blocks, in_ch = [], 1
@@ -128,11 +214,17 @@ class CNNTransformer(AudioClassifier):
         # not to the extra depth or to the pooling operator.
         self.n_layers = n_layers
         self.attn_mode = attn_mode
-        if attn_mode not in {"full", "ffn"}:
-            raise ValueError("attn_mode must be 'full' or 'ffn', got %r" % attn_mode)
+        if attn_mode not in {"full", "ffn", "conformer"}:
+            raise ValueError("attn_mode must be 'full', 'ffn' or 'conformer', got %r"
+                             % attn_mode)
         if n_layers > 0 and attn_mode == "ffn":
             self.encoder = nn.Sequential(*[
                 FFNOnlyLayer(d_model, dim_feedforward, dropout) for _ in range(n_layers)
+            ])
+        elif n_layers > 0 and attn_mode == "conformer":
+            self.encoder = nn.Sequential(*[
+                ConformerLayer(d_model, n_heads, dim_feedforward, conv_kernel, dropout)
+                for _ in range(n_layers)
             ])
         elif n_layers > 0:
             layer = nn.TransformerEncoderLayer(

@@ -31,6 +31,12 @@ us8k_e60_f2   |  | --config configs/us8k_gpu.yaml --models hybrid cnn hybrid_ffn
 us8k_e60_f2_noattn |  | --config configs/us8k_gpu.yaml --models hybrid_noattn --folds 2 --epochs 60 --lr 0.001 --out results_5fold_e60
 us8k_e60_f3   |  | --config configs/us8k_gpu.yaml --models hybrid cnn hybrid_ffn --folds 3 --epochs 60 --lr 0.0003 --out results_5fold_e60
 us8k_e60_f3_noattn |  | --config configs/us8k_gpu.yaml --models hybrid_noattn --folds 3 --epochs 60 --lr 0.001 --out results_5fold_e60
+# Second hybrid design (Conformer-style), approved 25 Dec. Learning-rate trial
+# first, exactly as for the other arms: 50 epochs on UrbanSound8K fold 1 at
+# 1e-3 and 3e-4, keeping the rate with the higher validation macro-F1. Its
+# main runs are added below once the trial has picked the rate.
+conformer_lr_pilot | | --config configs/us8k_gpu.yaml --models hybrid_conformer --folds 1 --epochs 50 --lr 0.001 --tag-suffix _lr1e3 --out results_conformer_lr
+conformer_lr_pilot_3e4 | | --config configs/us8k_gpu.yaml --models hybrid_conformer --folds 1 --epochs 50 --lr 0.0003 --tag-suffix _lr3e4 --out results_conformer_lr
 us8k_e60_f4   |  | --config configs/us8k_gpu.yaml --models hybrid cnn hybrid_ffn --folds 4 --epochs 60 --lr 0.0003 --out results_5fold_e60
 us8k_e60_f4_noattn |  | --config configs/us8k_gpu.yaml --models hybrid_noattn --folds 4 --epochs 60 --lr 0.001 --out results_5fold_e60
 us8k_e60_f5   |  | --config configs/us8k_gpu.yaml --models hybrid cnn hybrid_ffn --folds 5 --epochs 60 --lr 0.0003 --out results_5fold_e60

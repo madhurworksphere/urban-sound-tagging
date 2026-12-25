@@ -38,7 +38,9 @@ def _hook_macs(model: nn.Module, example: torch.Tensor) -> int:
 
     def conv_hook(module, inp, out):
         nonlocal total
-        k = module.kernel_size[0] * module.kernel_size[1]
+        k = 1
+        for size in module.kernel_size:      # 2-D front-end convs and the 1-D
+            k *= size                        # convs of the Conformer blocks
         total += out.numel() * (module.in_channels // module.groups) * k
 
     def linear_hook(module, inp, out):
@@ -55,7 +57,7 @@ def _hook_macs(model: nn.Module, example: torch.Tensor) -> int:
         total += 4 * b * t * d * d          # in_proj (3d) + out_proj (d)
 
     for m in model.modules():
-        if isinstance(m, nn.Conv2d):
+        if isinstance(m, (nn.Conv2d, nn.Conv1d)):
             handles.append(m.register_forward_hook(conv_hook))
         elif isinstance(m, nn.Linear):
             handles.append(m.register_forward_hook(linear_hook))
