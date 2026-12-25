@@ -126,6 +126,9 @@ def main() -> None:
     ap.add_argument("--device", default="auto")
     ap.add_argument("--lr", type=float, default=None, help="override the peak learning rate")
     ap.add_argument("--tag-suffix", default="", help="appended to the run name")
+    ap.add_argument("--no-early-stop", action="store_true",
+                    help="train for the whole schedule; the checkpoint with the best "
+                         "validation score is still the one evaluated")
     args = ap.parse_args()
 
     cfg = load_config(args.config)
@@ -141,6 +144,10 @@ def main() -> None:
         cfg["train"]["epochs"] = args.epochs
     if args.lr is not None:
         cfg["train"]["lr"] = args.lr
+    if args.no_early_stop:
+        # Under the one-cycle schedule an early stop skips the final
+        # low-learning-rate phase, so a stopped run is not a converged one.
+        cfg["train"]["early_stopping"] = False
 
     seed = cfg["train"].get("seed", 42)
     set_seed(seed)
@@ -206,7 +213,7 @@ def main() -> None:
             best_state = copy.deepcopy(model.state_dict())
             save_checkpoint({"model": best_state, "config": cfg, "classes": classes,
                              "epoch": epoch, "val_score": score}, outdir / "best.pt")
-        elif epoch - best_epoch >= patience:
+        elif cfg["train"].get("early_stopping", True) and epoch - best_epoch >= patience:
             log.info("early stopping at epoch %d (best was %d)" % (epoch, best_epoch))
             break
 

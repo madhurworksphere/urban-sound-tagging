@@ -35,6 +35,13 @@ PRESETS: Dict[str, Dict[str, Any]] = {
     "hybrid_ffn": {"name": "cnn_transformer", "cnn_channels": [64, 128, 256],
                    "d_model": 256, "n_heads": 4, "n_layers": 4,
                    "dim_feedforward": 1024, "attn_mode": "ffn"},
+    # Narrow depth-matched control: hybrid_ffn at the hybrid's own feed-forward
+    # width (512), so it has fewer parameters than the hybrid. hybrid_ffn gives
+    # the attention's parameter budget to wider feed-forward layers; this arm
+    # gives it to nothing. Together they bracket the effect of self-attention.
+    "hybrid_ffn512": {"name": "cnn_transformer", "cnn_channels": [64, 128, 256],
+                      "d_model": 256, "n_heads": 4, "n_layers": 4,
+                      "dim_feedforward": 512, "attn_mode": "ffn"},
     # Second hybrid design: the same CNN front-end, width, heads, positions,
     # pooling and head as `hybrid`, with the encoder layers replaced by
     # Conformer blocks (macaron half-step feed-forwards of width 256, a

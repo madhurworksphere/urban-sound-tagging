@@ -81,6 +81,8 @@ def main() -> int:
     ap.add_argument("--out", default="results")
     ap.add_argument("--lr", type=float, default=None)
     ap.add_argument("--tag-suffix", default="")
+    ap.add_argument("--no-early-stop", action="store_true",
+                    help="passed to src.train: run every epoch of the schedule")
     ap.add_argument("--skip-existing", action="store_true", default=True)
     args = ap.parse_args()
 
@@ -103,6 +105,8 @@ def main() -> int:
                     cmd += ["--lr", str(args.lr)]
                 if args.tag_suffix:
                     cmd += ["--tag-suffix", args.tag_suffix]
+                if args.no_early_stop:
+                    cmd += ["--no-early-stop"]
                 jobs.append((model, seed, fold, cmd))
 
     print("queue: %d job(s)" % len(jobs), flush=True)
