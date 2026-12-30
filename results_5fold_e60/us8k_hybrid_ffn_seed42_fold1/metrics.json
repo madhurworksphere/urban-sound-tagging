@@ -23,7 +23,8 @@
       "mixup_alpha": 0.3,
       "patience": 15,
       "num_workers": 2,
-      "amp": true
+      "amp": true,
+      "early_stopping": false
     },
     "eval": {
       "latency_runs": 30
@@ -51,7 +52,7 @@
   ],
   "multi_label": false,
   "best_epoch": 39,
-  "train_seconds": 5422.595219135284,
+  "train_seconds": 3363.691400051117,
   "history": [
     {
       "epoch": 1,
@@ -376,6 +377,42 @@
       "train_loss": 0.6084664742013922,
       "val_score": 0.7620598698514408,
       "val_macro_f1": 0.7620598698514408
+    },
+    {
+      "epoch": 55,
+      "train_loss": 0.6291032634261582,
+      "val_score": 0.7772819464184465,
+      "val_macro_f1": 0.7772819464184465
+    },
+    {
+      "epoch": 56,
+      "train_loss": 0.588072418200749,
+      "val_score": 0.7942670875199419,
+      "val_macro_f1": 0.7942670875199419
+    },
+    {
+      "epoch": 57,
+      "train_loss": 0.5831910061339537,
+      "val_score": 0.7980466270231276,
+      "val_macro_f1": 0.7980466270231276
+    },
+    {
+      "epoch": 58,
+      "train_loss": 0.6478213965202924,
+      "val_score": 0.7926847215128257,
+      "val_macro_f1": 0.7926847215128257
+    },
+    {
+      "epoch": 59,
+      "train_loss": 0.6712197378553726,
+      "val_score": 0.7957555891189886,
+      "val_macro_f1": 0.7957555891189886
+    },
+    {
+      "epoch": 60,
+      "train_loss": 0.6308842891206344,
+      "val_score": 0.7896933365540038,
+      "val_macro_f1": 0.7896933365540038
     }
   ],
   "val": {
@@ -792,16 +829,16 @@
     "device": "cpu",
     "batch_size": 1,
     "clip_seconds": 4.0,
-    "latency_ms_mean": 1049.9570133397356,
-    "latency_ms_std": 14.861118187762797,
-    "latency_ms_median": 1043.9370999811217,
-    "latency_ms_p95": 1085.529200034216,
-    "latency_ms_first_half": 1048.811693357614,
-    "latency_ms_second_half": 1051.102333321857,
-    "clock_drift_ratio": 1.0021840335865342,
+    "latency_ms_mean": 135.0149199909841,
+    "latency_ms_std": 6.592080553295641,
+    "latency_ms_median": 132.92654999531806,
+    "latency_ms_p95": 151.6160999890417,
+    "latency_ms_first_half": 137.00367333367467,
+    "latency_ms_second_half": 133.02616664829353,
+    "clock_drift_ratio": 0.9709678829143956,
     "latency_trustworthy": true,
     "latency_runs": 30,
     "threads": 1,
-    "real_time_factor": 0.2624892533349339
+    "real_time_factor": 0.03375372999774603
   }
 }

@@ -23,7 +23,8 @@
       "mixup_alpha": 0.3,
       "patience": 15,
       "num_workers": 2,
-      "amp": true
+      "amp": true,
+      "early_stopping": false
     },
     "eval": {
       "latency_runs": 30
@@ -51,7 +52,7 @@
   ],
   "multi_label": false,
   "best_epoch": 14,
-  "train_seconds": 2522.5720105171204,
+  "train_seconds": 1808.4343791007996,
   "history": [
     {
       "epoch": 1,
@@ -226,6 +227,12 @@
       "train_loss": 0.7304751585732709,
       "val_score": 0.7850542986042609,
       "val_macro_f1": 0.7850542986042609
+    },
+    {
+      "epoch": 30,
+      "train_loss": 0.7701141197267953,
+      "val_score": 0.7866185784413088,
+      "val_macro_f1": 0.7866185784413088
     }
   ],
   "val": {
@@ -642,16 +649,16 @@
     "device": "cpu",
     "batch_size": 1,
     "clip_seconds": 4.0,
-    "latency_ms_mean": 128.75254002865404,
-    "latency_ms_std": 2.4115422396050574,
-    "latency_ms_median": 129.46210009977221,
-    "latency_ms_p95": 131.66290009394288,
-    "latency_ms_first_half": 130.11926668696105,
-    "latency_ms_second_half": 127.38581337034702,
-    "clock_drift_ratio": 0.9789927088723138,
+    "latency_ms_mean": 131.7140466378381,
+    "latency_ms_std": 3.3853013237751983,
+    "latency_ms_median": 131.21185009367764,
+    "latency_ms_p95": 138.3088999427855,
+    "latency_ms_first_half": 130.9371466282755,
+    "latency_ms_second_half": 132.49094664740065,
+    "clock_drift_ratio": 1.0118667624821267,
     "latency_trustworthy": true,
     "latency_runs": 30,
     "threads": 1,
-    "real_time_factor": 0.03218813500716351
+    "real_time_factor": 0.03292851165945952
   }
 }

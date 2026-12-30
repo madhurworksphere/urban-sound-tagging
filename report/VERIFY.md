@@ -48,7 +48,8 @@ inference time is stable at ~88 ms for roughly 20 iterations, then jumps to
 ~760 ms and stays there — an ~8x clock collapse under sustained single-thread
 load. A mean over a 30-run sweep therefore mixes two clock states, and the
 ordering between models becomes an artefact of when each was profiled. Repeated
-profiling of the same four models returned session means differing by up to 6x,
+profiling of the same models returned session means differing by up to 8.5x
+(the CNN on a 10 s clip, one thread: 3358 ms in one session, 393 ms in another),
 within-session standard deviations reaching 23% of the mean, and one run of
 4002 ± 5481 ms at a drift ratio of 0.4.
 

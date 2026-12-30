@@ -18,13 +18,14 @@ import argparse, ast, json, os, sys
 import numpy as np
 import pandas as pd
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RES = os.environ.get('G2_ROOT') or ROOT      # where the result directories live
 sys.path.insert(0, ROOT)
 from scripts.sonyc_bootstrap import ap
 from src.metrics import multi_label_metrics
 
 SEEDS = (42, 1, 2)
-ARMS = ('cnn', 'hybrid', 'hybrid_ffn', 'hybrid_noattn')
-PAIRS = (('hybrid', 'cnn'), ('hybrid', 'hybrid_ffn'))
+ARMS = ('cnn', 'hybrid', 'hybrid_ffn', 'hybrid_noattn', 'hybrid_ffn512')
+PAIRS = (('hybrid', 'cnn'), ('hybrid', 'hybrid_ffn'), ('hybrid', 'hybrid_ffn512'))
 
 
 def peak_overlap(events):
@@ -52,19 +53,20 @@ def composition(ann):
 
 def bootstrap(runs, y, peak, n):
     """Margin on clips with overlap, without it, and the difference, in points."""
+    pairs = [(p, q) for p, q in PAIRS if p in runs and q in runs]
     def macro(z, i):
         return np.nanmean([ap(y[i, c], z[i, c]) for c in range(y.shape[1])])
 
     def margins(i):
         parts = (i[peak[i] == 1], i[peak[i] >= 2])
         m = {a: [100 * np.mean([macro(z, p) for z in runs[a]]) for p in parts] for a in runs}
-        return [(m[p][0] - m[q][0], m[p][1] - m[q][1]) for p, q in PAIRS]
+        return [(m[p][0] - m[q][0], m[p][1] - m[q][1]) for p, q in pairs]
 
     rng = np.random.default_rng(0)
     full = np.array(margins(np.arange(len(y))))
     draws = np.array([margins(rng.integers(0, len(y), len(y))) for _ in range(n)])
     out = {}
-    for k, (p, q) in enumerate(PAIRS):
+    for k, (p, q) in enumerate(pairs):
         stats = {'no_overlap': (full[k, 0], draws[:, k, 0]), 'overlap': (full[k, 1], draws[:, k, 1]),
                  'overlap_minus_no_overlap': (full[k, 1] - full[k, 0], draws[:, k, 1] - draws[:, k, 0])}
         out[p + '-' + q] = {s: {'points': v, 'ci95': list(np.percentile(d, [2.5, 97.5]))} for s, (v, d) in stats.items()}
@@ -84,9 +86,13 @@ def main():
     n = test['n_events' if a.by == 'count' else 'peak'].to_numpy()
     for group in ('results_poly', 'results_poly_e60'):
         res, runs = {}, {}
-        for arm in ARMS:
+        arms = [x for x in ARMS if all(os.path.exists(os.path.join(RES, group, 'poly_%s_seed%d' % (x, s),
+                                                                  'predictions_test.npz')) for s in SEEDS)]
+        if len(arms) < len(ARMS):
+            print('%s: skipping arms without all seeds: %s' % (group, sorted(set(ARMS) - set(arms))))
+        for arm in arms:
             for seed in SEEDS:
-                d = os.path.join(ROOT, group, 'poly_%s_seed%d' % (arm, seed))
+                d = os.path.join(RES, group, 'poly_%s_seed%d' % (arm, seed))
                 z = np.load(os.path.join(d, 'predictions_test.npz'))
                 m = json.load(open(os.path.join(d, 'metrics.json'), encoding='utf-8'))
                 assert len(z['y_true']) == len(n)
@@ -99,10 +105,10 @@ def main():
         out[group] = res
         print('\n==', group, 'by', a.by, '(seed order 42, 1, 2)')
         for k in ('1', '2', '3', '4', 'all'):
-            v = {x: np.array(res[x][k]) for x in ARMS}
+            v = {x: np.array(res[x][k]) for x in arms}
             h, c, f = v['hybrid'], v['cnn'], v['hybrid_ffn']
             print(k.rjust(4), '%5d' % (len(n) if k == 'all' else (n == int(k)).sum()),
-                  ' '.join('%s %.3f' % (x, v[x].mean()) for x in ARMS),
+                  ' '.join('%s %.3f' % (x, v[x].mean()) for x in arms),
                   '| h-c %+.2f [%s]' % (100 * (h - c).mean(), ' '.join('%+.2f' % q for q in 100 * (h - c))),
                   '| h-ffn %+.2f [%s]' % (100 * (h - f).mean(), ' '.join('%+.2f' % q for q in 100 * (h - f))))
         if a.by == 'peak':

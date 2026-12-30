@@ -52,6 +52,10 @@ r2_ffn512_lrsweep_1e4 | | --config configs/us8k_gpu.yaml --models hybrid_ffn512 
 r2_ffn512_lrsweep_3e4 | | --config configs/us8k_gpu.yaml --models hybrid_ffn512 --folds 1 --epochs 20 --lr 0.0003 --tag-suffix _lr3e4 --out results_lrsweep --no-early-stop
 r2_ffn512_lrsweep_1e3 | | --config configs/us8k_gpu.yaml --models hybrid_ffn512 --folds 1 --epochs 20 --lr 0.001 --tag-suffix _lr1e3 --out results_lrsweep --no-early-stop
 r2_ffn512_lrsweep_3e3 | | --config configs/us8k_gpu.yaml --models hybrid_ffn512 --folds 1 --epochs 20 --lr 0.003 --tag-suffix _lr3e3 --out results_lrsweep --no-early-stop
+# second review: the 50-epoch selection pilot without early stopping (3 of its 6 runs stopped early)
+r2_lrpilot_hybrid_1e3 | | --config configs/us8k_gpu.yaml --models hybrid --folds 1 --epochs 50 --lr 0.001 --tag-suffix _lr1e3 --out results_lrpilot_full --no-early-stop
+r2_lrpilot_noattn_3e4 | | --config configs/us8k_gpu.yaml --models hybrid_noattn --folds 1 --epochs 50 --lr 0.0003 --tag-suffix _lr3e4 --out results_lrpilot_full --no-early-stop
+r2_lrpilot_noattn_1e3 | | --config configs/us8k_gpu.yaml --models hybrid_noattn --folds 1 --epochs 50 --lr 0.001 --tag-suffix _lr1e3 --out results_lrpilot_full --no-early-stop
 # Item 1: US8K-Poly at 60 epochs, the six runs that had stopped early (the
 # three hybrid seeds first), now completing all 60 epochs.
 r2_poly_e60_full | | --config configs/poly_gpu.yaml --models hybrid cnn hybrid_ffn hybrid_noattn --seeds 42 1 2 --epochs 60 --lr 0.0003 --out results_poly_e60 --no-early-stop
@@ -76,8 +80,15 @@ r2_sonyc_e60_full | | --config configs/sonyc_hybrid.yaml --models hybrid cnn hyb
 # sensor result to be prominent, and one run per arm is thin support for that.
 r2_sonyc_e60_seed1 | | --config configs/sonyc_hybrid.yaml --models hybrid cnn hybrid_ffn hybrid_noattn --seeds 1 --epochs 60 --lr 0.0003 --out results_sonyc_e60_seeds --no-early-stop
 r2_sonyc_e60_seed2 | | --config configs/sonyc_hybrid.yaml --models hybrid cnn hybrid_ffn hybrid_noattn --seeds 2 --epochs 60 --lr 0.0003 --out results_sonyc_e60_seeds --no-early-stop
+# second review, item 4 on real sensor audio: the narrow control on SONYC-UST
+r2_ffn512_sonyc | | --config configs/sonyc_hybrid.yaml --models hybrid_ffn512 --epochs 30 --lr 0.0003 --out results_sonyc --no-early-stop
+r2_ffn512_sonyc_e60 | | --config configs/sonyc_hybrid.yaml --models hybrid_ffn512 --epochs 60 --lr 0.0003 --out results_sonyc_e60 --no-early-stop
+r2_ffn512_sonyc_e60_seeds | | --config configs/sonyc_hybrid.yaml --models hybrid_ffn512 --seeds 1 2 --epochs 60 --lr 0.0003 --out results_sonyc_e60_seeds --no-early-stop
 # The narrow control on UrbanSound8K: ten folds at seed 42, 30 epochs.
 r2_ffn512_us8k | | --config configs/us8k_gpu.yaml --models hybrid_ffn512 --folds 1 2 3 4 5 6 7 8 9 10 --seeds 42 --epochs 30 --lr 0.0003 --out results_5fold --no-early-stop
+# Item 6 on SONYC-UST (approved 27 Dec): the ablated arm at its selected rate
+# (1e-3) at 60 epochs, seed 42, as already done on ESC-50 and US8K-Poly.
+r2_sonyc_e60_noattn_lr1e3 | | --config configs/sonyc_hybrid.yaml --models hybrid_noattn --seeds 42 --epochs 60 --lr 0.001 --out results_sonyc_e60_lr --no-early-stop
 #
 # Lower priority (not needed for the second review): UrbanSound8K at 60 epochs
 # on folds 2-10, one fold at a time, then the Conformer-style hybrid.

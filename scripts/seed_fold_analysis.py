@@ -30,7 +30,10 @@ import numpy as np
 from scipy import stats
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ARMS = ['hybrid', 'cnn', 'hybrid_ffn', 'hybrid_noattn']
+# hybrid_ffn512, the narrow control, joins a family wherever its fold x seed
+# grid is complete (ESC-50); on UrbanSound8K it has seed 42 only and is tested
+# in fold_corrected_tests.py instead.
+ARMS = ['hybrid', 'cnn', 'hybrid_ffn', 'hybrid_noattn', 'hybrid_ffn512']
 DESIGN = {   # result groups, folds, n_test/n_train (see fold_corrected_tests.py)
     'esc50': dict(groups=['results_esc50', 'results_esc50_seeds'], folds=range(1, 6), ratio=0.3333,
                   extra={'hybrid_noattn@1e-3': ('results_esc50_lr', 'hybrid_noattn')},
@@ -147,7 +150,8 @@ def power_unlimited(d_z, ratio):
 
 
 def family(name, arms, data, folds, ratio, primary):
-    """All six pairs of `arms`; Holm over the primary family and over all six."""
+    """All pairs of `arms`; Holm over the primary family and over all pairs
+    (the holm_all6 keys keep their name from the four-arm design)."""
     rows = test_pairs(data, list(itertools.combinations(arms, 2)), folds, ratio)
     for r, h, h1 in zip(rows, holm([r['p_corr'] for r in rows]), holm([r['p_corr_seed42'] for r in rows])):
         r['holm_all6'] = h; r['holm_all6_seed42'] = h1
@@ -225,11 +229,11 @@ def main():
                                                        100 * c['share_fold'], c['seed_range']))
 
     shared = [x for x in ARMS if x in complete]
-    if len(shared) == 4:
+    if len(shared) >= 4:
         key, label = D.get('family', ('shared_rate', 'every arm at the shared rate'))
         out['families'][key] = family(label, shared, data, folds, D['ratio'], D['primary'])
-    sel = [D.get('selected', {}).get(x, x) for x in ARMS]
-    if D.get('selected') and all(x in complete for x in sel):
+    sel = [y for y in (D.get('selected', {}).get(x, x) for x in ARMS) if y in complete]
+    if D.get('selected') and len(sel) >= 4:
         out['families']['selected_rate'] = family('every arm at its selected rate', sel, data, folds,
                                                   D['ratio'], D['primary'])
     if a.json:

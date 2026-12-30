@@ -2,8 +2,8 @@
 normalisation; reviewer comment 8) against the mismatched-input AST probe, the
 frozen CNN14 probe and the from-scratch arms on UrbanSound8K folds 1-5.
 Per-class F1 on predictions pooled over the folds, fold-difficulty correlations,
-corrected resampled t-tests (ratio 0.1338) and Holm over the four from-scratch
-arms. Writes results_ast_native/ast_native_analysis.json."""
+corrected resampled t-tests (ratio 0.1338) and Holm over the five from-scratch
+arms, the narrow control included. Writes results_ast_native/ast_native_analysis.json."""
 import json, sys, numpy as np
 from scipy import stats
 from sklearn.metrics import f1_score
@@ -12,8 +12,9 @@ R = 0.1338
 SRC = {'native': ('results_ast_native', 'astfrozennative_ast_frozen_native'),
        'cnn14': ('results_cnn14', 'cnn14frozen_cnn14_frozen'), 'ast': ('results_ast', 'astfrozen_ast_frozen'),
        'hybrid': ('results_5fold', 'us8k_hybrid'), 'cnn': ('results_5fold', 'us8k_cnn'),
-       'hybrid_ffn': ('results_5fold', 'us8k_hybrid_ffn'), 'hybrid_noattn': ('results_5fold', 'us8k_hybrid_noattn')}
-SCRATCH = ('hybrid', 'hybrid_ffn', 'cnn', 'hybrid_noattn')
+       'hybrid_ffn': ('results_5fold', 'us8k_hybrid_ffn'), 'hybrid_noattn': ('results_5fold', 'us8k_hybrid_noattn'),
+       'hybrid_ffn512': ('results_5fold', 'us8k_hybrid_ffn512')}
+SCRATCH = ('hybrid', 'hybrid_ffn', 'cnn', 'hybrid_noattn', 'hybrid_ffn512')
 m = lambda k, f: json.load(open('%s/%s_seed42_fold%d/metrics.json' % (SRC[k][0], SRC[k][1], f)))
 def pooled(k):
     y, p = [], []

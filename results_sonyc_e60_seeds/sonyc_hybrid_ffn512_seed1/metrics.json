@@ -1,0 +1,708 @@
+{
+  "run": "sonyc_hybrid_ffn512_seed1",
+  "config": {
+    "out_dir": "results",
+    "features": {
+      "sample_rate": 22050,
+      "n_fft": 1024,
+      "hop_length": 256,
+      "win_length": 1024,
+      "n_mels": 128,
+      "f_min": 20.0,
+      "clip_seconds": 10.0,
+      "top_db": 80.0
+    },
+    "train": {
+      "seed": 1,
+      "epochs": 60,
+      "batch_size": 24,
+      "lr": 0.0003,
+      "weight_decay": 0.01,
+      "warmup_pct": 0.1,
+      "label_smoothing": 0.0,
+      "mixup_alpha": 0.3,
+      "patience": 20,
+      "num_workers": 2,
+      "amp": true,
+      "early_stopping": false
+    },
+    "eval": {
+      "latency_runs": 30
+    },
+    "tag": "sonyc",
+    "model": "hybrid_ffn512",
+    "data": {
+      "name": "sonyc",
+      "root": "data/sonyc-ust",
+      "taxonomy": "coarse",
+      "pos_weight": true
+    }
+  },
+  "seed": 1,
+  "classes": [
+    "engine",
+    "machinery-impact",
+    "non-machinery-impact",
+    "powered-saw",
+    "alert-signal",
+    "music",
+    "human-voice",
+    "dog"
+  ],
+  "multi_label": true,
+  "best_epoch": 41,
+  "train_seconds": 13641.520889759064,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.2073465212651178,
+      "val_score": 0.28518955924096046,
+      "val_macro_f1": 0.31615764725093665
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.1571445791645254,
+      "val_score": 0.35410489387047195,
+      "val_macro_f1": 0.3694107469868114
+    },
+    {
+      "epoch": 3,
+      "train_loss": 1.1210331902013604,
+      "val_score": 0.5008042710434706,
+      "val_macro_f1": 0.3770618550307157
+    },
+    {
+      "epoch": 4,
+      "train_loss": 1.0925033118919278,
+      "val_score": 0.5159781819898894,
+      "val_macro_f1": 0.3859414636947082
+    },
+    {
+      "epoch": 5,
+      "train_loss": 1.0290064819104283,
+      "val_score": 0.6247946391001122,
+      "val_macro_f1": 0.45458869614804986
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.9962191899828877,
+      "val_score": 0.6231633849037622,
+      "val_macro_f1": 0.4544998905037445
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.9743880820823899,
+      "val_score": 0.5328398314296867,
+      "val_macro_f1": 0.46562229126037497
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.9575202589762126,
+      "val_score": 0.6192099667885075,
+      "val_macro_f1": 0.47545645572309014
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.9576982514443972,
+      "val_score": 0.7019075888028387,
+      "val_macro_f1": 0.5022540547472262
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.953853946416936,
+      "val_score": 0.6606853426926841,
+      "val_macro_f1": 0.5081276042334022
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.9405168702839114,
+      "val_score": 0.7200402621316463,
+      "val_macro_f1": 0.5290449914161461
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.9302462089991739,
+      "val_score": 0.6850923144562788,
+      "val_macro_f1": 0.48890246579540625
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.9233833231190418,
+      "val_score": 0.7389286393130915,
+      "val_macro_f1": 0.5540155079122382
+    },
+    {
+      "epoch": 14,
+      "train_loss": 0.9148966670036316,
+      "val_score": 0.7113638847709343,
+      "val_macro_f1": 0.5188293383860801
+    },
+    {
+      "epoch": 15,
+      "train_loss": 0.913918285505146,
+      "val_score": 0.7015352906342679,
+      "val_macro_f1": 0.49847375372201874
+    },
+    {
+      "epoch": 16,
+      "train_loss": 0.9226468406247754,
+      "val_score": 0.7661270696793211,
+      "val_macro_f1": 0.5721762168961295
+    },
+    {
+      "epoch": 17,
+      "train_loss": 0.9133803469280825,
+      "val_score": 0.739424321747623,
+      "val_macro_f1": 0.5497588078423611
+    },
+    {
+      "epoch": 18,
+      "train_loss": 0.9025973286611814,
+      "val_score": 0.7656215264015318,
+      "val_macro_f1": 0.5653741900014123
+    },
+    {
+      "epoch": 19,
+      "train_loss": 0.9019970646563996,
+      "val_score": 0.7148031313560161,
+      "val_macro_f1": 0.5117197835576178
+    },
+    {
+      "epoch": 20,
+      "train_loss": 0.8934644186961735,
+      "val_score": 0.7264306125179973,
+      "val_macro_f1": 0.527278343071177
+    },
+    {
+      "epoch": 21,
+      "train_loss": 0.8929863417824955,
+      "val_score": 0.7498940648112018,
+      "val_macro_f1": 0.5873300881992907
+    },
+    {
+      "epoch": 22,
+      "train_loss": 0.8983229104931473,
+      "val_score": 0.7567366917452916,
+      "val_macro_f1": 0.5834000231776628
+    },
+    {
+      "epoch": 23,
+      "train_loss": 0.8913404013670928,
+      "val_score": 0.7509783556596409,
+      "val_macro_f1": 0.583592497174533
+    },
+    {
+      "epoch": 24,
+      "train_loss": 0.8919262929376981,
+      "val_score": 0.7573106738609553,
+      "val_macro_f1": 0.5876048098997408
+    },
+    {
+      "epoch": 25,
+      "train_loss": 0.882142481123302,
+      "val_score": 0.7388573232725067,
+      "val_macro_f1": 0.544915534091171
+    },
+    {
+      "epoch": 26,
+      "train_loss": 0.8788992184485104,
+      "val_score": 0.7567420354871883,
+      "val_macro_f1": 0.5639191772716516
+    },
+    {
+      "epoch": 27,
+      "train_loss": 0.8746965999933,
+      "val_score": 0.755122028287039,
+      "val_macro_f1": 0.5837584086431992
+    },
+    {
+      "epoch": 28,
+      "train_loss": 0.8744954719399729,
+      "val_score": 0.7698006992497584,
+      "val_macro_f1": 0.5911414793049643
+    },
+    {
+      "epoch": 29,
+      "train_loss": 0.8752589412826173,
+      "val_score": 0.7321647444864178,
+      "val_macro_f1": 0.5454851573035897
+    },
+    {
+      "epoch": 30,
+      "train_loss": 0.8666378404443146,
+      "val_score": 0.7732736466270698,
+      "val_macro_f1": 0.5586933143272415
+    },
+    {
+      "epoch": 31,
+      "train_loss": 0.8636777913528131,
+      "val_score": 0.7846627829733952,
+      "val_macro_f1": 0.5882335742214775
+    },
+    {
+      "epoch": 32,
+      "train_loss": 0.8668922744955577,
+      "val_score": 0.7531696438695286,
+      "val_macro_f1": 0.5762639066011792
+    },
+    {
+      "epoch": 33,
+      "train_loss": 0.8653725376154514,
+      "val_score": 0.7697444311618526,
+      "val_macro_f1": 0.5736581432464858
+    },
+    {
+      "epoch": 34,
+      "train_loss": 0.8591560961295527,
+      "val_score": 0.7294713176978128,
+      "val_macro_f1": 0.5413686862667093
+    },
+    {
+      "epoch": 35,
+      "train_loss": 0.8664293591435074,
+      "val_score": 0.765816336191429,
+      "val_macro_f1": 0.5806896145512699
+    },
+    {
+      "epoch": 36,
+      "train_loss": 0.8433861997744716,
+      "val_score": 0.7689229083670921,
+      "val_macro_f1": 0.6028513239289072
+    },
+    {
+      "epoch": 37,
+      "train_loss": 0.8521661375854033,
+      "val_score": 0.7737484682953772,
+      "val_macro_f1": 0.5771886084430407
+    },
+    {
+      "epoch": 38,
+      "train_loss": 0.8529564395863959,
+      "val_score": 0.7713810332589744,
+      "val_macro_f1": 0.5601735618193174
+    },
+    {
+      "epoch": 39,
+      "train_loss": 0.8534790751993233,
+      "val_score": 0.7644636668635818,
+      "val_macro_f1": 0.5773099141923124
+    },
+    {
+      "epoch": 40,
+      "train_loss": 0.8497542572993759,
+      "val_score": 0.7748184343527813,
+      "val_macro_f1": 0.6081577211762174
+    },
+    {
+      "epoch": 41,
+      "train_loss": 0.8427287348090334,
+      "val_score": 0.7987264252649224,
+      "val_macro_f1": 0.6499009069638504
+    },
+    {
+      "epoch": 42,
+      "train_loss": 0.834458608153864,
+      "val_score": 0.7356836451920674,
+      "val_macro_f1": 0.5891968931862271
+    },
+    {
+      "epoch": 43,
+      "train_loss": 0.8406443426795039,
+      "val_score": 0.7838886879338535,
+      "val_macro_f1": 0.6057969030038562
+    },
+    {
+      "epoch": 44,
+      "train_loss": 0.8403570872883425,
+      "val_score": 0.7790086577572248,
+      "val_macro_f1": 0.5890850065985628
+    },
+    {
+      "epoch": 45,
+      "train_loss": 0.8390115237405115,
+      "val_score": 0.7739402220459681,
+      "val_macro_f1": 0.603981761137905
+    },
+    {
+      "epoch": 46,
+      "train_loss": 0.8396496411333693,
+      "val_score": 0.7804980038874954,
+      "val_macro_f1": 0.6060973955916543
+    },
+    {
+      "epoch": 47,
+      "train_loss": 0.8389146283585974,
+      "val_score": 0.7828024033738848,
+      "val_macro_f1": 0.5997580209862343
+    },
+    {
+      "epoch": 48,
+      "train_loss": 0.8354891094755619,
+      "val_score": 0.7886978057785486,
+      "val_macro_f1": 0.6239642942192638
+    },
+    {
+      "epoch": 49,
+      "train_loss": 0.8242973918821794,
+      "val_score": 0.7885579489870574,
+      "val_macro_f1": 0.5976730647375152
+    },
+    {
+      "epoch": 50,
+      "train_loss": 0.8354442496883109,
+      "val_score": 0.7785306596908259,
+      "val_macro_f1": 0.6007314733699032
+    },
+    {
+      "epoch": 51,
+      "train_loss": 0.8310729924668657,
+      "val_score": 0.7879640379452515,
+      "val_macro_f1": 0.6009146243367847
+    },
+    {
+      "epoch": 52,
+      "train_loss": 0.8212517708117235,
+      "val_score": 0.7861433359163712,
+      "val_macro_f1": 0.6072268068164145
+    },
+    {
+      "epoch": 53,
+      "train_loss": 0.8232558322079638,
+      "val_score": 0.7936905365084093,
+      "val_macro_f1": 0.6108215129879473
+    },
+    {
+      "epoch": 54,
+      "train_loss": 0.8265051673173059,
+      "val_score": 0.790784252442311,
+      "val_macro_f1": 0.616573844711497
+    },
+    {
+      "epoch": 55,
+      "train_loss": 0.8321041012486667,
+      "val_score": 0.7937471557271222,
+      "val_macro_f1": 0.6127195284626518
+    },
+    {
+      "epoch": 56,
+      "train_loss": 0.8220582034253905,
+      "val_score": 0.7892004372232662,
+      "val_macro_f1": 0.6103543901570969
+    },
+    {
+      "epoch": 57,
+      "train_loss": 0.8221905442839819,
+      "val_score": 0.7885523617089849,
+      "val_macro_f1": 0.6124384641467683
+    },
+    {
+      "epoch": 58,
+      "train_loss": 0.8199931972838462,
+      "val_score": 0.7881174733099492,
+      "val_macro_f1": 0.6138434253970451
+    },
+    {
+      "epoch": 59,
+      "train_loss": 0.8224888911061253,
+      "val_score": 0.7945627660694071,
+      "val_macro_f1": 0.6190020891622219
+    },
+    {
+      "epoch": 60,
+      "train_loss": 0.8199905175055172,
+      "val_score": 0.7872900892741294,
+      "val_macro_f1": 0.6118075899796741
+    }
+  ],
+  "val": {
+    "micro_auprc": 0.7987264252649224,
+    "macro_auprc": 0.7552963731179669,
+    "map": 0.7552963731179669,
+    "micro_f1": 0.7120853080568721,
+    "macro_f1": 0.6499009069638504,
+    "threshold": 0.5,
+    "per_class_ap": {
+      "engine": 0.8642032578057207,
+      "machinery-impact": 0.7110902843485963,
+      "non-machinery-impact": 0.5340034608519121,
+      "powered-saw": 0.8079088610545933,
+      "alert-signal": 0.9183939459137821,
+      "music": 0.6609656316081203,
+      "human-voice": 0.9658218832302925,
+      "dog": 0.5799836601307189
+    },
+    "classes": [
+      "engine",
+      "machinery-impact",
+      "non-machinery-impact",
+      "powered-saw",
+      "alert-signal",
+      "music",
+      "human-voice",
+      "dog"
+    ],
+    "macro_auc": 0.9324128957449287,
+    "per_class": {
+      "engine": {
+        "precision": 0.8901734104046243,
+        "recall": 0.5403508771929825,
+        "f1": 0.6724890829694323,
+        "support": 285,
+        "ap": 0.8642032578057207
+      },
+      "machinery-impact": {
+        "precision": 0.18487394957983194,
+        "recall": 0.88,
+        "f1": 0.3055555555555556,
+        "support": 25,
+        "ap": 0.7110902843485963
+      },
+      "non-machinery-impact": {
+        "precision": 0.5774647887323944,
+        "recall": 0.5,
+        "f1": 0.5359477124183006,
+        "support": 82,
+        "ap": 0.5340034608519121
+      },
+      "powered-saw": {
+        "precision": 0.4782608695652174,
+        "recall": 1.0,
+        "f1": 0.6470588235294118,
+        "support": 33,
+        "ap": 0.8079088610545933
+      },
+      "alert-signal": {
+        "precision": 0.8141592920353983,
+        "recall": 0.8518518518518519,
+        "f1": 0.832579185520362,
+        "support": 108,
+        "ap": 0.9183939459137821
+      },
+      "music": {
+        "precision": 0.47540983606557374,
+        "recall": 0.7631578947368421,
+        "f1": 0.5858585858585859,
+        "support": 38,
+        "ap": 0.6609656316081203
+      },
+      "human-voice": {
+        "precision": 0.87890625,
+        "recall": 0.9336099585062241,
+        "f1": 0.9054325955734407,
+        "support": 241,
+        "ap": 0.9658218832302925
+      },
+      "dog": {
+        "precision": 0.625,
+        "recall": 0.8333333333333334,
+        "f1": 0.7142857142857143,
+        "support": 6,
+        "ap": 0.5799836601307189
+      }
+    },
+    "thresholds_fitted_on": "this split (optimistic -- validation use only)",
+    "tuned_thresholds": {
+      "engine": 0.3,
+      "machinery-impact": 0.7500000000000001,
+      "non-machinery-impact": 0.45,
+      "powered-saw": 0.8,
+      "alert-signal": 0.55,
+      "music": 0.55,
+      "human-voice": 0.5,
+      "dog": 0.5
+    },
+    "macro_f1_tuned": 0.7265455270249643,
+    "micro_f1_tuned": 0.7906976744186046
+  },
+  "test": {
+    "micro_auprc": 0.746864267612485,
+    "macro_auprc": 0.6031468587760189,
+    "map": 0.6031468587760189,
+    "micro_f1": 0.6594414339308045,
+    "macro_f1": 0.5112783649801813,
+    "threshold": 0.5,
+    "per_class_ap": {
+      "engine": 0.8843198190149758,
+      "machinery-impact": 0.4071459007691224,
+      "non-machinery-impact": 0.7243940899673045,
+      "powered-saw": 0.10619088930554867,
+      "alert-signal": 0.6822297799908145,
+      "music": 0.6490938162367282,
+      "human-voice": 0.9359130973630997,
+      "dog": 0.4358874775605582
+    },
+    "classes": [
+      "engine",
+      "machinery-impact",
+      "non-machinery-impact",
+      "powered-saw",
+      "alert-signal",
+      "music",
+      "human-voice",
+      "dog"
+    ],
+    "macro_auc": 0.8526251391274173,
+    "per_class": {
+      "engine": {
+        "precision": 0.8598726114649682,
+        "recall": 0.6382978723404256,
+        "f1": 0.7327001356852103,
+        "support": 423,
+        "ap": 0.8843198190149758
+      },
+      "machinery-impact": {
+        "precision": 0.225,
+        "recall": 0.6428571428571429,
+        "f1": 0.3333333333333333,
+        "support": 42,
+        "ap": 0.4071459007691224
+      },
+      "non-machinery-impact": {
+        "precision": 0.7741935483870968,
+        "recall": 0.4528301886792453,
+        "f1": 0.5714285714285714,
+        "support": 265,
+        "ap": 0.7243940899673045
+      },
+      "powered-saw": {
+        "precision": 0.12,
+        "recall": 0.2727272727272727,
+        "f1": 0.16666666666666666,
+        "support": 11,
+        "ap": 0.10619088930554867
+      },
+      "alert-signal": {
+        "precision": 0.6902654867256637,
+        "recall": 0.5571428571428572,
+        "f1": 0.616600790513834,
+        "support": 140,
+        "ap": 0.6822297799908145
+      },
+      "music": {
+        "precision": 0.45348837209302323,
+        "recall": 0.6610169491525424,
+        "f1": 0.5379310344827586,
+        "support": 59,
+        "ap": 0.6490938162367282
+      },
+      "human-voice": {
+        "precision": 0.8754448398576512,
+        "recall": 0.7884615384615384,
+        "f1": 0.8296795952782462,
+        "support": 312,
+        "ap": 0.9359130973630997
+      },
+      "dog": {
+        "precision": 0.4444444444444444,
+        "recall": 0.22857142857142856,
+        "f1": 0.3018867924528302,
+        "support": 35,
+        "ap": 0.4358874775605582
+      }
+    },
+    "thresholds_fitted_on": "validation",
+    "tuned_thresholds": {
+      "engine": 0.3,
+      "machinery-impact": 0.7500000000000001,
+      "non-machinery-impact": 0.45,
+      "powered-saw": 0.8,
+      "alert-signal": 0.55,
+      "music": 0.55,
+      "human-voice": 0.5,
+      "dog": 0.5
+    },
+    "macro_f1_tuned": 0.5064237121459935,
+    "micro_f1_tuned": 0.7191807798345805
+  },
+  "subsets": {
+    "all": {
+      "n_clips": 664,
+      "macro_auprc": 0.6031468587760189,
+      "micro_auprc": 0.746864267612485,
+      "macro_f1": 0.5112783649801813,
+      "per_class_ap": {
+        "engine": 0.8843198190149758,
+        "machinery-impact": 0.4071459007691224,
+        "non-machinery-impact": 0.7243940899673045,
+        "powered-saw": 0.10619088930554867,
+        "alert-signal": 0.6822297799908145,
+        "music": 0.6490938162367282,
+        "human-voice": 0.9359130973630997,
+        "dog": 0.4358874775605582
+      }
+    },
+    "silent": {
+      "n_clips": 38,
+      "false_alarm_rate": 0.13815789473684212
+    },
+    "single_tag": {
+      "n_clips": 199,
+      "macro_auprc": 0.6107876809612272,
+      "micro_auprc": 0.7764491821140803,
+      "macro_f1": 0.4898255817807715,
+      "per_class_ap": {
+        "engine": 0.9300194292728061,
+        "machinery-impact": 0.6666666666666666,
+        "non-machinery-impact": 0.5486086833208494,
+        "powered-saw": 0.00909090909090909,
+        "alert-signal": 0.3617777119406588,
+        "music": 0.5902777777777778,
+        "human-voice": 0.9465269362868163,
+        "dog": 0.8333333333333333
+      }
+    },
+    "cooccurring": {
+      "n_clips": 427,
+      "macro_auprc": 0.6387467493998908,
+      "micro_auprc": 0.7713110834362096,
+      "macro_f1": 0.5234028415020728,
+      "per_class_ap": {
+        "engine": 0.9400262989426943,
+        "machinery-impact": 0.4104407338196061,
+        "non-machinery-impact": 0.7852659016192299,
+        "powered-saw": 0.19067826726741444,
+        "alert-signal": 0.7422695304877301,
+        "music": 0.6626601695998593,
+        "human-voice": 0.9534540412931735,
+        "dog": 0.425179052169419
+      }
+    },
+    "dense_3plus": {
+      "n_clips": 184,
+      "macro_auprc": 0.6833520933046445,
+      "micro_auprc": 0.8001138183755326,
+      "macro_f1": 0.5395136608193474,
+      "per_class_ap": {
+        "engine": 0.955520408382933,
+        "machinery-impact": 0.433640592174419,
+        "non-machinery-impact": 0.852829911981105,
+        "powered-saw": 0.3733285233285233,
+        "alert-signal": 0.8091071154900819,
+        "music": 0.7068144403664213,
+        "human-voice": 0.9777427810518077,
+        "dog": 0.3578329736618653
+      }
+    }
+  },
+  "cost": {
+    "params": 2335560,
+    "params_m": 2.33556,
+    "model_size_mb_fp32": 8.909454345703125,
+    "macs": 16445327360.0,
+    "gmacs": 16.44532736,
+    "device": "cpu",
+    "batch_size": 1,
+    "clip_seconds": 10.0,
+    "latency_ms_mean": 493.13823331613094,
+    "latency_ms_std": 38.9232057085575,
+    "latency_ms_median": 486.1003999831155,
+    "latency_ms_p95": 564.8539999965578,
+    "latency_ms_first_half": 482.3288733450075,
+    "latency_ms_second_half": 503.9475932872544,
+    "clock_drift_ratio": 1.0448215338889388,
+    "latency_trustworthy": true,
+    "latency_runs": 30,
+    "threads": 1,
+    "real_time_factor": 0.04931382333161309
+  }
+}

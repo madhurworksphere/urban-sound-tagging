@@ -7,7 +7,8 @@
    longer budget.
 2. Learning rate: the attention-ablated arm, which selected 1e-3 on the
    UrbanSound8K pilot, retrained at 1e-3 on ESC-50, US8K-Poly and SONYC-UST
-   (it was trained at 3e-4 there). This bounds the disclosed bias.
+   (it was trained at 3e-4 there), at 30 epochs and again at 60. This
+   bounds the disclosed bias.
 
 Usage:  python scripts/budget_analysis.py [--json out.json]
 """
@@ -16,7 +17,7 @@ import numpy as np
 from scipy import stats
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ARMS = ['hybrid', 'cnn', 'hybrid_ffn', 'hybrid_noattn']
+ARMS = ['hybrid', 'cnn', 'hybrid_ffn', 'hybrid_noattn', 'hybrid_ffn512']
 NAME = re.compile(r'^(?:us8k|esc50|poly|sonyc)_(.+?)_seed(\d+)(?:_fold(\d+))?$')
 BUDGET = {   # dataset: (30-epoch groups, 60-epoch group, metric, cell filter)
     'esc50': (['results_esc50', 'results_esc50_seeds'], 'results_esc50_e60', 'macro_f1', None),
@@ -28,6 +29,9 @@ LR = {       # dataset: (group at 3e-4, group at 1e-3, metric)
     'esc50': (['results_esc50', 'results_esc50_seeds'], 'results_esc50_lr', 'macro_f1'),
     'poly': (['results_poly'], 'results_poly_lr', 'macro_auprc'),
     'sonyc': (['results_sonyc'], 'results_sonyc_lr', 'micro_auprc'),
+    'esc50_e60': (['results_esc50_e60'], 'results_esc50_e60_lr', 'macro_f1'),
+    'poly_e60': (['results_poly_e60'], 'results_poly_e60_lr', 'macro_auprc'),
+    'sonyc_e60': (['results_sonyc_e60'], 'results_sonyc_e60_lr', 'micro_auprc'),
 }
 
 
@@ -59,9 +63,11 @@ def main():
         cells = sorted(set.intersection(*[set(s[x]) & set(l[x]) for x in arms]))
         if keep:
             cells = [c for c in cells if keep(c)]
+        if not cells:   # e.g. 60-epoch runs still being retrained
+            print('\n[%s] no cell has both budgets for every arm yet' % ds); continue
         missing = {x: len(l[x]) for x in arms}
         print('\n[%s] %s, %d matched cells per arm (60-epoch runs present: %s)' % (ds, metric, len(cells), missing))
-        if len(arms) < 4:
+        if len(arms) < 5:
             print('  incomplete: arms present %s' % arms)
         res = {}
         print('  %-14s %8s %8s %8s %7s %12s %10s' % ('arm', '30 ep', '60 ep', 'change', 'sd', 'best ep 60', 'after 30'))
@@ -77,7 +83,8 @@ def main():
                 x, v30.mean(), v60.mean(), d.mean(), res[x]['sd'],
                 '%d-%d' % (be.min(), be.max()), res[x]['after30'], len(cells)))
         pairs = [('hybrid', 'cnn'), ('hybrid', 'hybrid_ffn'), ('hybrid_ffn', 'hybrid_noattn'),
-                 ('hybrid', 'hybrid_noattn'), ('cnn', 'hybrid_ffn')]
+                 ('hybrid', 'hybrid_noattn'), ('cnn', 'hybrid_ffn'), ('hybrid', 'hybrid_ffn512'),
+                 ('hybrid_ffn512', 'hybrid_noattn'), ('hybrid_ffn', 'hybrid_ffn512')]
         print('  %-28s %9s %9s %9s' % ('difference (points)', '30 ep', '60 ep', 'shift'))
         res['pairs'] = {}
         for x, y in pairs:
@@ -98,7 +105,8 @@ def main():
             print('\n[%s] no 1e-3 results for the ablated arm yet' % ds); continue
         v3 = np.array([s[c][0] for c in cells]); v1 = np.array([l[c][0] for c in cells])
         d = pts(v1 - v3)
-        others = {x: np.mean([v[0] for v in load(base, metric)[x].values()]) for x in ARMS}
+        others = {x: np.mean([v[0] for v in load(base, metric)[x].values()]) for x in ARMS
+                  if x in load(base, metric)}
         print('\n[%s] ablated arm, %s, %d matched cells: 3e-4 %.4f -> 1e-3 %.4f (%+.2f points, sd %.2f)' % (
             ds, metric, len(cells), v3.mean(), v1.mean(), d.mean(), d.std(ddof=1) if len(d) > 1 else 0))
         print('  other arms at 3e-4:', ' '.join('%s=%.4f' % kv for kv in others.items()))

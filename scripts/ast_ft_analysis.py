@@ -1,7 +1,7 @@
 """Full fine-tune of the native-input AST (reviewer comment 8) against the frozen
 native-input probe, the CNN14 probe and the from-scratch arms on UrbanSound8K
-folds 1-5. Corrected resampled t-tests (ratio 0.1338); Holm over the four
-from-scratch arms; Pitman-Morgan tests of equal fold variance. Per-class F1 on predictions pooled over the folds.
+folds 1-5. Corrected resampled t-tests (ratio 0.1338); Holm over the five
+from-scratch arms, the narrow control included; Pitman-Morgan tests of equal fold variance. Per-class F1 on predictions pooled over the folds.
 Writes results_ast_ft/ast_ft_analysis.json."""
 import json, numpy as np
 from scipy import stats
@@ -12,8 +12,9 @@ SRC = {'ft': ('results_ast_ft', 'astftnative_ast_native'),
        'ast': ('results_ast', 'astfrozen_ast_frozen'),
        'cnn14': ('results_cnn14', 'cnn14frozen_cnn14_frozen'),
        'hybrid_ffn': ('results_5fold', 'us8k_hybrid_ffn'), 'hybrid': ('results_5fold', 'us8k_hybrid'),
-       'cnn': ('results_5fold', 'us8k_cnn'), 'hybrid_noattn': ('results_5fold', 'us8k_hybrid_noattn')}
-SCRATCH = ('hybrid_ffn', 'hybrid', 'cnn', 'hybrid_noattn')
+       'cnn': ('results_5fold', 'us8k_cnn'), 'hybrid_noattn': ('results_5fold', 'us8k_hybrid_noattn'),
+       'hybrid_ffn512': ('results_5fold', 'us8k_hybrid_ffn512')}
+SCRATCH = ('hybrid_ffn', 'hybrid', 'cnn', 'hybrid_noattn', 'hybrid_ffn512')
 d_ = lambda k, f: '%s/%s_seed42_fold%d/' % (*SRC[k], f)
 M = {k: [json.load(open(d_(k, f) + 'metrics.json')) for f in F] for k in SRC}
 mf = {k: np.array([x['test']['macro_f1'] for x in M[k]]) for k in SRC}

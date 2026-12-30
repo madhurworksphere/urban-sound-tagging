@@ -25,7 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LRS = [1e-4, 3e-4, 1e-3, 3e-3]
-MODELS = ["cnn", "hybrid", "hybrid_noattn", "hybrid_ffn"]
+MODELS = ["cnn", "hybrid", "hybrid_noattn", "hybrid_ffn", "hybrid_ffn512"]
 OUT = "results_lrsweep"
 
 

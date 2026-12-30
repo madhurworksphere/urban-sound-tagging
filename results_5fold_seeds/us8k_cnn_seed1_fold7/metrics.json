@@ -23,7 +23,8 @@
       "mixup_alpha": 0.3,
       "patience": 15,
       "num_workers": 2,
-      "amp": true
+      "amp": true,
+      "early_stopping": false
     },
     "eval": {
       "latency_runs": 30
@@ -51,7 +52,7 @@
   ],
   "multi_label": false,
   "best_epoch": 10,
-  "train_seconds": 2635.2689611911774,
+  "train_seconds": 1997.0508251190186,
   "history": [
     {
       "epoch": 1,
@@ -202,6 +203,36 @@
       "train_loss": 0.8738526076078414,
       "val_score": 0.7355456279166831,
       "val_macro_f1": 0.7355456279166831
+    },
+    {
+      "epoch": 26,
+      "train_loss": 0.8124961064620452,
+      "val_score": 0.7459633790684165,
+      "val_macro_f1": 0.7459633790684165
+    },
+    {
+      "epoch": 27,
+      "train_loss": 0.8704035049135035,
+      "val_score": 0.7355611239689565,
+      "val_macro_f1": 0.7355611239689565
+    },
+    {
+      "epoch": 28,
+      "train_loss": 0.8095069963823666,
+      "val_score": 0.7425866280886125,
+      "val_macro_f1": 0.7425866280886125
+    },
+    {
+      "epoch": 29,
+      "train_loss": 0.836519912427122,
+      "val_score": 0.7409567163550463,
+      "val_macro_f1": 0.7409567163550463
+    },
+    {
+      "epoch": 30,
+      "train_loss": 0.890527572686022,
+      "val_score": 0.7426018282896449,
+      "val_macro_f1": 0.7426018282896449
     }
   ],
   "val": {
@@ -618,16 +649,16 @@
     "device": "cpu",
     "batch_size": 1,
     "clip_seconds": 4.0,
-    "latency_ms_mean": 1361.0949533525854,
-    "latency_ms_std": 32.86646011775837,
-    "latency_ms_median": 1367.4132999731228,
-    "latency_ms_p95": 1409.2455999925733,
-    "latency_ms_first_half": 1356.51910668239,
-    "latency_ms_second_half": 1365.670800022781,
-    "clock_drift_ratio": 1.0067464536955717,
+    "latency_ms_mean": 227.16837002274892,
+    "latency_ms_std": 28.76887082777718,
+    "latency_ms_median": 223.33875007461756,
+    "latency_ms_p95": 287.38230001181364,
+    "latency_ms_first_half": 225.9321866867443,
+    "latency_ms_second_half": 228.40455335875353,
+    "clock_drift_ratio": 1.0109429590722157,
     "latency_trustworthy": true,
     "latency_runs": 30,
     "threads": 1,
-    "real_time_factor": 0.34027373833814634
+    "real_time_factor": 0.05679209250568723
   }
 }

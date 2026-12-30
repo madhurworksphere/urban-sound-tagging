@@ -78,8 +78,18 @@ out = {}
 out['us8k'] = family('UrbanSound8K, all six pairs', list(itertools.combinations(arms, 2)), us, list(range(1, 11)), 0.1251)
 out['esc50'] = family('ESC-50, hybrid vs others', [('hybrid', a) for a in arms[1:]], es, list(range(1, 6)), 0.3333)
 out['esc50_all6'] = family('ESC-50, all six pairs', list(itertools.combinations(arms, 2)), es, list(range(1, 6)), 0.3333)
+# The narrow control (hybrid_ffn512), tested with the other arms when all its
+# folds exist: every pair on UrbanSound8K, the hybrid against each arm on ESC-50.
+arms5 = arms + ['hybrid_ffn512']
+if sorted(us.get('hybrid_ffn512', {})) == list(range(1, 11)):
+    out['us8k_all10'] = family('UrbanSound8K, all ten pairs', list(itertools.combinations(arms5, 2)), us, list(range(1, 11)), 0.1251)
+if sorted(es.get('hybrid_ffn512', {})) == list(range(1, 6)):
+    out['esc50_5'] = family('ESC-50, hybrid vs the other four', [('hybrid', a) for a in arms5[1:]], es, list(range(1, 6)), 0.3333)
+# The pretrained references are compared with every from-scratch arm; the narrow
+# control joins their families once its UrbanSound8K folds 1-5 exist.
+arms_pre = arms5 if all(f in us.get('hybrid_ffn512', {}) for f in range(1, 6)) else arms
 both = {**us, 'ast_frozen': ast['ast_frozen']}
-out['ast'] = family('AST frozen probe vs arms, US8K folds 1-5', [('ast_frozen', a) for a in arms], both, list(range(1, 6)), 0.1338)
+out['ast'] = family('AST frozen probe vs arms, US8K folds 1-5', [('ast_frozen', a) for a in arms_pre], both, list(range(1, 6)), 0.1338)
 # Pretrained references added for the reviewer: each backbone fed its own 16 kHz
 # input, as a frozen probe, plus the full AST fine-tune. Reported when complete.
 for group, model, title in [('results_cnn14', 'cnn14_frozen', 'CNN14 frozen probe'),
@@ -90,7 +100,7 @@ for group, model, title in [('results_cnn14', 'cnn14_frozen', 'CNN14 frozen prob
         print('\n%s: folds %s of 1-5 present; skipped' % (title, sorted(got)))
         continue
     both[model] = got
-    out[model] = family('%s vs arms, US8K folds 1-5' % title, [(model, a) for a in arms], both, list(range(1, 6)), 0.1338)
+    out[model] = family('%s vs arms, US8K folds 1-5' % title, [(model, a) for a in arms_pre], both, list(range(1, 6)), 0.1338)
     print('  %s mean %.4f sd %.4f' % (model, np.mean([got[f] for f in range(1, 6)]), np.std([got[f] for f in range(1, 6)], ddof=1)))
 if all(m in both for m in ('cnn14_frozen', 'ast_frozen_native')):
     out['probes'] = family('Pretrained CNN vs pretrained transformer, frozen probes', [('ast_frozen_native', 'cnn14_frozen'), ('ast_frozen_native', 'ast_frozen')], both, list(range(1, 6)), 0.1338)

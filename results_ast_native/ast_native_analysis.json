@@ -142,6 +142,13 @@
    0.7079,
    0.7734,
    0.8336
+  ],
+  "hybrid_ffn512": [
+   0.7473,
+   0.7807,
+   0.7206,
+   0.7928,
+   0.8502
   ]
  },
  "best_epoch_native": [
@@ -151,13 +158,13 @@
   2,
   3
  ],
- "r_fold_scratch_native": 0.946,
+ "r_fold_scratch_native": 0.934,
  "native_gain_over_scratch_per_fold": [
-  10.15,
-  5.5,
-  8.97,
-  6.79,
-  8.14
+  10.36,
+  5.38,
+  8.7,
+  6.27,
+  8.37
  ],
  "native_mean": 0.8526,
  "native_fold_sd": 0.0552,
@@ -209,7 +216,7 @@
    "p_corr": 0.0004,
    "dz": 6.37,
    "folds_ahead": 5,
-   "holm_corr": 0.0016
+   "holm_corr": 0.002
   },
   "hybrid_ffn": {
    "a": "native",
@@ -225,7 +232,7 @@
    "p_corr": 0.0049,
    "dz": 3.26,
    "folds_ahead": 5,
-   "holm_corr": 0.0098
+   "holm_corr": 0.0147
   },
   "cnn": {
    "a": "native",
@@ -241,7 +248,7 @@
    "p_corr": 0.0106,
    "dz": 2.62,
    "folds_ahead": 5,
-   "holm_corr": 0.0106
+   "holm_corr": 0.0212
   },
   "hybrid_noattn": {
    "a": "native",
@@ -257,7 +264,23 @@
    "p_corr": 0.0026,
    "dz": 3.85,
    "folds_ahead": 5,
-   "holm_corr": 0.0078
+   "holm_corr": 0.0104
+  },
+  "hybrid_ffn512": {
+   "a": "native",
+   "b": "hybrid_ffn512",
+   "a_mean": 0.8526,
+   "b_mean": 0.7783,
+   "diff": 7.43,
+   "ci": [
+    3.78,
+    11.08
+   ],
+   "p_naive": 0.0048,
+   "p_corr": 0.012,
+   "dz": 2.53,
+   "folds_ahead": 5,
+   "holm_corr": 0.0212
   },
   "cnn14_minus_native": {
    "a": "cnn14",
