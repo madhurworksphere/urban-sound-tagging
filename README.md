@@ -189,9 +189,9 @@ point of its ten-fold mean.
 
 Parameters and MACs, at 4 s. **These — not wall-clock latency — are the cost
 axis.** The development laptop's clock collapses under sustained load: session
-means for the same model and settings differ by up to 8.5× (the CNN on a 10 s
-clip: 3358 ms in one session, 393 ms in another), within-session s.d. reaches
-23% of the mean, and one re-profiling run returned 4002 ± 5481 ms at a drift ratio of
+means for the same model and settings differ by up to 11.8× (the hybrid on a
+4 s clip: 1430 ms in one session, 121 ms in another), within-session s.d. reaches
+58% of the mean even in runs that pass the drift check, and one re-profiling run returned 4002 ± 5481 ms at a drift ratio of
 0.4, which the profiler's detector rejects. The
 manuscript reports no latency at all; following the December reviewer report the
 latency column was removed and "Cost-Aware" dropped from the title. **No

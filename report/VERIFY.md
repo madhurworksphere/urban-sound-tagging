@@ -48,9 +48,10 @@ inference time is stable at ~88 ms for roughly 20 iterations, then jumps to
 ~760 ms and stays there — an ~8x clock collapse under sustained single-thread
 load. A mean over a 30-run sweep therefore mixes two clock states, and the
 ordering between models becomes an artefact of when each was profiled. Repeated
-profiling of the same models returned session means differing by up to 8.5x
-(the CNN on a 10 s clip, one thread: 3358 ms in one session, 393 ms in another),
-within-session standard deviations reaching 23% of the mean, and one run of
+profiling of the same models returned session means differing by up to 11.8x
+(the hybrid on a 4 s clip, one thread: 1430 ms in one session, 121 ms in another),
+within-session standard deviations reaching 58% of the mean even in runs that
+pass the drift check, and one run of
 4002 ± 5481 ms at a drift ratio of 0.4.
 
 `src/profile_model.py` compares the first and second half of every timing run and
