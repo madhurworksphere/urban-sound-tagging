@@ -108,3 +108,5 @@ report/manuscript_journal_template.docx
 report/manuscript_journal_template.pdf
 report/~$*
 submission/
+# the paper's figures as rendered by scripts/figures/ (regenerate them from the records)
+report/figures/paper/

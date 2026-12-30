@@ -89,10 +89,10 @@ controls.
 - *SONYC-UST (real sensor recordings).* The reverse: all three arms without
   attention score below the plain CNN at both budgets, so depth alone does not
   help, and most of the encoder's AUPRC contribution comes with attention
-  (60–69% at 30 epochs, all of it at 60). Even so it only brings the hybrid
-  level with the CNN: a paired bootstrap over the 664 test clips puts zero
-  inside the 95% interval for hybrid − CNN on both AUPRC metrics at both
-  budgets (`scripts/sonyc_bootstrap.py`).
+  (all of it at 60 epochs, where both depth terms are negative). Even so it
+  only brings the hybrid level with the CNN: a paired bootstrap over the 664
+  test clips puts zero inside the 95% interval for hybrid − CNN on both AUPRC
+  metrics at both budgets (`scripts/sonyc_bootstrap.py`).
 
 **Pretraining outweighs architecture.** On UrbanSound8K folds 1–5 a frozen
 AudioSet transformer with a linear head beats every from-scratch arm on every
@@ -404,6 +404,11 @@ one `reviewer_fixes.py` reads for the attention statistics.
 | `cnn14_analysis.py`, `ast_native_analysis.py`, `ast_ft_analysis.py` | the `*_analysis.json` in `results_cnn14`, `results_ast_native`, `results_ast_ft` |
 | `lr_sweep.py`, `lr_pilot.py` | `results_lrsweep/lr_sweep.json`, `results_lrpilot_full/lr_pilot.json` |
 | `split_leakage.py` | `results_5fold/split_leakage.json` |
+
+The paper's Figures 2, 3 and 5 are drawn from the same records by
+`scripts/figures/make_fig2.py`, `make_fig3.py` and `make_fig5.py` (PGFPlots;
+they need `pdflatex` and `pdftoppm`), and Figure 4 by `scripts/make_figures.py`.
+The rendered files go to `report/figures/paper/`, which is not tracked.
 
 ## Building the report
 
