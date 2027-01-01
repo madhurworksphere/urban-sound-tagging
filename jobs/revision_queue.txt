@@ -34,7 +34,7 @@ us8k_e60_f3_noattn |  | --config configs/us8k_gpu.yaml --models hybrid_noattn --
 # Second hybrid design (Conformer-style), approved 25 Dec. Learning-rate trial
 # first, exactly as for the other arms: 50 epochs on UrbanSound8K fold 1 at
 # 1e-3 and 3e-4, keeping the rate with the higher validation macro-F1. Its
-# main runs are added below once the trial has picked the rate.
+# main runs were dropped on 31 Dec to keep the revision to the reviews' requests.
 conformer_lr_pilot | | --config configs/us8k_gpu.yaml --models hybrid_conformer --folds 1 --epochs 50 --lr 0.001 --tag-suffix _lr1e3 --out results_conformer_lr
 conformer_lr_pilot_3e4 | | --config configs/us8k_gpu.yaml --models hybrid_conformer --folds 1 --epochs 50 --lr 0.0003 --tag-suffix _lr3e4 --out results_conformer_lr
 
@@ -90,8 +90,8 @@ r2_ffn512_us8k | | --config configs/us8k_gpu.yaml --models hybrid_ffn512 --folds
 # (1e-3) at 60 epochs, seed 42, as already done on ESC-50 and US8K-Poly.
 r2_sonyc_e60_noattn_lr1e3 | | --config configs/sonyc_hybrid.yaml --models hybrid_noattn --seeds 42 --epochs 60 --lr 0.001 --out results_sonyc_e60_lr --no-early-stop
 #
-# Lower priority (not needed for the second review): UrbanSound8K at 60 epochs
-# on folds 2-10, one fold at a time, then the Conformer-style hybrid.
+# UrbanSound8K at 60 epochs on folds 2-10, one fold at a time (lower priority
+# for the second review; requested in the third review, major 4.2).
 r2_us8k_e60_f2 | | --config configs/us8k_gpu.yaml --models hybrid cnn hybrid_ffn --folds 2 --epochs 60 --lr 0.0003 --out results_5fold_e60 --no-early-stop
 r2_us8k_e60_f2_noattn | | --config configs/us8k_gpu.yaml --models hybrid_noattn --folds 2 --epochs 60 --lr 0.001 --out results_5fold_e60 --no-early-stop
 r2_us8k_e60_f3 | | --config configs/us8k_gpu.yaml --models hybrid cnn hybrid_ffn --folds 3 --epochs 60 --lr 0.0003 --out results_5fold_e60 --no-early-stop
@@ -104,19 +104,28 @@ r2_us8k_e60_f6 | | --config configs/us8k_gpu.yaml --models hybrid cnn hybrid_ffn
 r2_us8k_e60_f6_noattn | | --config configs/us8k_gpu.yaml --models hybrid_noattn --folds 6 --epochs 60 --lr 0.001 --out results_5fold_e60 --no-early-stop
 r2_us8k_e60_f7 | | --config configs/us8k_gpu.yaml --models hybrid cnn hybrid_ffn --folds 7 --epochs 60 --lr 0.0003 --out results_5fold_e60 --no-early-stop
 r2_us8k_e60_f7_noattn | | --config configs/us8k_gpu.yaml --models hybrid_noattn --folds 7 --epochs 60 --lr 0.001 --out results_5fold_e60 --no-early-stop
+# Third review, major 4.3: tune each arm's learning rate on ESC-50 (30 epochs,
+# seed 42, all five folds; choose by mean validation macro-F1). The 3e-4 runs
+# already exist for all five arms (results_esc50) and the ablated arm at 1e-3
+# (results_esc50_lr), so only the missing rates run here.
+r3_esc50_tune_1e4 | | --config configs/esc50_hybrid.yaml --models hybrid cnn hybrid_ffn hybrid_ffn512 hybrid_noattn --folds 1 2 3 4 5 --seeds 42 --epochs 30 --lr 0.0001 --tag-suffix _lr1e4 --out results_esc50_tune --no-early-stop
+r3_esc50_tune_1e3 | | --config configs/esc50_hybrid.yaml --models hybrid cnn hybrid_ffn hybrid_ffn512 --folds 1 2 3 4 5 --seeds 42 --epochs 30 --lr 0.001 --tag-suffix _lr1e3 --out results_esc50_tune --no-early-stop
+r3_esc50_tune_3e3 | | --config configs/esc50_hybrid.yaml --models hybrid cnn hybrid_ffn hybrid_ffn512 hybrid_noattn --folds 1 2 3 4 5 --seeds 42 --epochs 30 --lr 0.003 --tag-suffix _lr3e3 --out results_esc50_tune --no-early-stop
 r2_us8k_e60_f8 | | --config configs/us8k_gpu.yaml --models hybrid cnn hybrid_ffn --folds 8 --epochs 60 --lr 0.0003 --out results_5fold_e60 --no-early-stop
+# Third review, major 4.3: the arms whose selected ESC-50 rate differs from
+# the one used so far (cnn, hybrid_ffn, hybrid_ffn512: 1e-3) at 60 epochs,
+# and below with seeds 1 and 2 at both budgets.
+r3_esc50_tuned_e60 | | --config configs/esc50_hybrid.yaml --models cnn hybrid_ffn hybrid_ffn512 --folds 1 2 3 4 5 --seeds 42 --epochs 60 --lr 0.001 --tag-suffix _lr1e3 --out results_esc50_tune_e60 --no-early-stop
 r2_us8k_e60_f8_noattn | | --config configs/us8k_gpu.yaml --models hybrid_noattn --folds 8 --epochs 60 --lr 0.001 --out results_5fold_e60 --no-early-stop
 r2_us8k_e60_f9 | | --config configs/us8k_gpu.yaml --models hybrid cnn hybrid_ffn --folds 9 --epochs 60 --lr 0.0003 --out results_5fold_e60 --no-early-stop
 r2_us8k_e60_f9_noattn | | --config configs/us8k_gpu.yaml --models hybrid_noattn --folds 9 --epochs 60 --lr 0.001 --out results_5fold_e60 --no-early-stop
 r2_us8k_e60_f10 | | --config configs/us8k_gpu.yaml --models hybrid cnn hybrid_ffn --folds 10 --epochs 60 --lr 0.0003 --out results_5fold_e60 --no-early-stop
 r2_us8k_e60_f10_noattn | | --config configs/us8k_gpu.yaml --models hybrid_noattn --folds 10 --epochs 60 --lr 0.001 --out results_5fold_e60 --no-early-stop
-# Second hybrid design, main runs at the rate its trial selected (0.0003).
-conformer_us8k | | --config configs/us8k_gpu.yaml --models hybrid_conformer --folds 1 2 3 4 5 6 7 8 9 10 --seeds 42 --epochs 30 --lr 0.0003 --out results_conformer_us8k --no-early-stop
-conformer_esc50 | | --config configs/esc50_hybrid.yaml --models hybrid_conformer --folds 1 2 3 4 5 --seeds 42 1 2 --epochs 30 --lr 0.0003 --out results_conformer_esc50 --no-early-stop
-conformer_poly | | --config configs/poly_gpu.yaml --models hybrid_conformer --seeds 42 1 2 --epochs 30 --lr 0.0003 --out results_conformer_poly --no-early-stop
-conformer_esc50_e60 | | --config configs/esc50_hybrid.yaml --models hybrid_conformer --folds 1 2 3 4 5 --seeds 42 1 2 --epochs 60 --lr 0.0003 --out results_conformer_esc50_e60 --no-early-stop
-conformer_poly_e60 | | --config configs/poly_gpu.yaml --models hybrid_conformer --seeds 42 1 2 --epochs 60 --lr 0.0003 --out results_conformer_poly_e60 --no-early-stop
-conformer_lrsweep_1e4 | | --config configs/us8k_gpu.yaml --models hybrid_conformer --folds 1 --epochs 20 --lr 0.0001 --tag-suffix _lr1e4 --out results_lrsweep --no-early-stop
-conformer_lrsweep_3e4 | | --config configs/us8k_gpu.yaml --models hybrid_conformer --folds 1 --epochs 20 --lr 0.0003 --tag-suffix _lr3e4 --out results_lrsweep --no-early-stop
-conformer_lrsweep_1e3 | | --config configs/us8k_gpu.yaml --models hybrid_conformer --folds 1 --epochs 20 --lr 0.001 --tag-suffix _lr1e3 --out results_lrsweep --no-early-stop
-conformer_lrsweep_3e3 | | --config configs/us8k_gpu.yaml --models hybrid_conformer --folds 1 --epochs 20 --lr 0.003 --tag-suffix _lr3e3 --out results_lrsweep --no-early-stop
+r3_esc50_tuned_seeds | | --config configs/esc50_hybrid.yaml --models cnn hybrid_ffn hybrid_ffn512 --folds 1 2 3 4 5 --seeds 1 2 --epochs 30 --lr 0.001 --tag-suffix _lr1e3 --out results_esc50_tune_seeds --no-early-stop
+# Third review, minor 2: seeds 1 and 2 for the narrow control on UrbanSound8K
+# (30 epochs), in blocks of five runs.
+r3_ffn512_us8k_s1a | | --config configs/us8k_gpu.yaml --models hybrid_ffn512 --folds 1 2 3 4 5 --seeds 1 --epochs 30 --lr 0.0003 --out results_5fold_seeds --no-early-stop
+r3_ffn512_us8k_s1b | | --config configs/us8k_gpu.yaml --models hybrid_ffn512 --folds 6 7 8 9 10 --seeds 1 --epochs 30 --lr 0.0003 --out results_5fold_seeds --no-early-stop
+r3_ffn512_us8k_s2a | | --config configs/us8k_gpu.yaml --models hybrid_ffn512 --folds 1 2 3 4 5 --seeds 2 --epochs 30 --lr 0.0003 --out results_5fold_seeds --no-early-stop
+r3_ffn512_us8k_s2b | | --config configs/us8k_gpu.yaml --models hybrid_ffn512 --folds 6 7 8 9 10 --seeds 2 --epochs 30 --lr 0.0003 --out results_5fold_seeds --no-early-stop
+r3_esc50_tuned_e60_seeds | | --config configs/esc50_hybrid.yaml --models cnn hybrid_ffn hybrid_ffn512 --folds 1 2 3 4 5 --seeds 1 2 --epochs 60 --lr 0.001 --tag-suffix _lr1e3 --out results_esc50_tune_e60 --no-early-stop

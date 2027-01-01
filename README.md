@@ -36,10 +36,10 @@ Five arms share the log-mel input, the training recipe and the statistics:
 | `hybrid_ffn` | depth-matched control: 4 layers with self-attention replaced by the identity, FFN 1024 | 3.39 |
 | `hybrid_ffn512` | narrow control: the same at the hybrid's own FFN width of 512 | 2.34 |
 
-**UrbanSound8K cannot rank them.** Over the ten official folds (seed 42 for
-all five arms; seeds 1, 2 and 42 for four of them) no pair differs
+**UrbanSound8K cannot rank them.** Over the ten official folds (seeds 1, 2 and
+42 for all five arms) no pair differs
 significantly, and none can be shown to be equivalent. The paired difference
-between two arms moves from fold to fold with a standard deviation of 1.6–3.4
+between two arms moves from fold to fold with a standard deviation of 0.8–3.4
 macro-F1 points, while the largest mean difference is 1.3. Every standardised
 effect is |d_z| ≤ 0.48, below the d_z of 0.99 that ten folds can resolve
 however often they are repeated; in points, ten folds detect 3.3–5.1 at 80%
@@ -47,12 +47,12 @@ power. After the Nadeau–Bengio correction for overlapping training sets and
 Holm adjustment, every p is 1.00. Read as a posterior (the Bayesian correlated
 t-test), the hybrid and the baseline lie within one point of each other with
 probability 0.40. The seed alone has a within-fold standard deviation of
-1.8–2.8 points, and among the four arms with three seeds the hybrid ranks
-first in only 11 of 30 fold–seed runs
+1.8–2.8 points, and the hybrid ranks first of the five arms in only 9 of 30
+fold–seed runs, against 6 expected by chance
 (`scripts/seed_fold_analysis.py us8k`, `scripts/fold_corrected_tests.py`).
 
 The arms are not interchangeable clip by clip: with the same seed, two
-architectures label 15.7% of test clips differently, against 12.2% for two
+architectures label 14.9% of test clips differently, against 11.9% for two
 seeds of one architecture (corrected p < 0.001). Yet averaging the hybrid's
 and the baseline's class probabilities gives 0.790 macro-F1, the same as
 averaging two seeds of the hybrid (`scripts/clip_agreement.py`).
@@ -66,7 +66,8 @@ epochs instead of 30, all else equal:
 | ESC-50 folds on which the hybrid ranks first of five | 5 of 5 | 0 of 5 |
 | US8K-Poly macro-AUPRC, hybrid / CNN (3 seeds) | **0.848** / 0.822 | 0.856 / **0.862** |
 | US8K-Poly seeds on which the hybrid beats the CNN | 3 of 3 | 0 of 3 |
-| UrbanSound8K fold 1 macro-F1, hybrid / CNN (seed 42) | **0.781** / 0.725 | **0.753** / 0.745 |
+| UrbanSound8K macro-F1, hybrid / CNN (10 folds, seed 42) | **0.782** / 0.773 | 0.784 / **0.797** |
+| UrbanSound8K folds on which the hybrid ranks first of four | 5 of 10 | 3 of 10 |
 | SONYC-UST micro-AUPRC, hybrid / CNN (30: 1 run; 60: 3 seeds) | **0.746** / 0.738 | **0.772** / 0.771 |
 | SONYC-UST macro-AUPRC, hybrid / CNN | **0.629** / 0.609 | 0.622 / **0.632** |
 
@@ -75,6 +76,10 @@ epoch 45, all five finished within 1.2 points, and the one difference that
 survives correction there runs the other way: the depth-matched control leads
 the hybrid on every fold, by 0.92 points (Holm-adjusted p = 0.014;
 `scripts/learning_curves.py`, `scripts/seed_fold_analysis.py esc50_e60`).
+
+On UrbanSound8K the means move the same way, but no pair differs significantly
+at either budget (corrected p ≥ 0.20 at 60 epochs), nor does the change between
+them (corrected p = 0.056 for the hybrid against the CNN; `scripts/fold_corrected_tests.py`).
 
 **What the encoder adds depends on the data.** The two controls split the
 hybrid's lead over the ablation into a depth term and an attention term,
@@ -279,6 +284,7 @@ scripts/
   clip_agreement.py   which test clips each arm gets wrong; averaged outputs
   learning_curves.py  ESC-50 validation curves at 30 and 60 epochs
   budget_analysis.py  30 against 60 epochs per arm; the ablated arm at its own rate
+  esc50_tuning.py     per-arm learning rates on ESC-50, chosen on validation, and the tests at them
   decomposition.py    depth and attention terms on US8K-Poly and SONYC-UST, by seed
   poly_overlap_budget.py  US8K-Poly margins by event overlap, clip bootstrap
   sonyc_bootstrap.py  paired clip bootstrap on SONYC-UST
@@ -394,10 +400,11 @@ one `reviewer_fixes.py` reads for the attention statistics.
 |---|---|
 | `seed_fold_analysis.py us8k` / `esc50` / `esc50_e60` | `results_5fold_seeds/seed_fold_us8k.json`, `results_esc50_seeds/seed_fold_esc50.json`, `results_esc50_e60/seed_fold_analysis.json` |
 | `significance.py --results results_5fold` (or `results_esc50`) | `significance.json` in that directory |
-| `fold_corrected_tests.py` | printed only: corrected tests, Holm, detectable differences |
+| `fold_corrected_tests.py` | printed only: corrected tests, Holm, detectable differences, the 60-epoch UrbanSound8K comparisons |
 | `clip_agreement.py` | `results_5fold_seeds/clip_agreement_us8k.json` |
 | `learning_curves.py` | `results_esc50_e60/learning_curves_esc50.json` |
 | `budget_analysis.py` | `budget_analysis.json`, the same file in each `results_*_e60` directory |
+| `esc50_tuning.py` | `results_esc50_tune/esc50_tuning.json` |
 | `decomposition.py` | `results_poly_e60/decomposition.json` |
 | `poly_overlap_budget.py --by count` / `--by peak` | `results_poly_e60/overlap_by_budget.json`, `overlap_by_peak.json` |
 | `sonyc_bootstrap.py` | `results_sonyc_e60/sonyc_bootstrap.json` |
@@ -420,29 +427,36 @@ under review. `make_report_tables.py` still writes the LaTeX tables in
 
 ## Status
 
-Second revision, December 2026. The second review asked for runs trained to
+Third revision, January 2027. The second review asked for runs trained to
 the end of their schedule, a narrow depth-matched control, more seeds on
-SONYC-UST and the ablated arm at its own learning rate at 60 epochs; those
-runs are all in the `results_*` directories, and `scripts/check_schedules.py`
-confirms that every reported run trained for its whole schedule. Still
-running: UrbanSound8K at 60 epochs on folds 2–10, and a second,
-Conformer-style hybrid.
+SONYC-UST and the ablated arm at its own learning rate at 60 epochs. The third
+asked for the 60-epoch condition on every UrbanSound8K fold, learning rates
+tuned for each arm on ESC-50 and seeds 1 and 2 for the narrow control. All of
+those runs are in the `results_*` directories, and `scripts/check_schedules.py`
+confirms that every reported run trained for its whole schedule. The
+Conformer-style hybrid (`hybrid_conformer`) got as far as its learning-rate
+pilot (`results_conformer_lr/`) and was not pursued.
 
 Not done, and stated as such in the paper:
 
 - **No latency.** No fixed-clock target or embedded device was available, so
-  the cost axis is parameters and MACs and the paper reports no latency.
-- **The 60-epoch check on UrbanSound8K covers fold 1 only** so far, so the
-  ten-fold means may understate the CNN baseline (folds 2–10 are running).
+  the cost axis is parameters and MACs and the paper reports no latency; it
+  gives an operation-count estimate for the Raspberry Pi 2B of the SONYC nodes.
+- **UrbanSound8K at 60 epochs has one seed per fold** and covers four arms
+  (not the narrow control). No pair differs significantly there either.
 - **SONYC-UST has one run per arm at 30 epochs**; at 60 epochs every arm has
   three seeds (the ablated arm at its own rate, one).
-- **Learning rates were selected on UrbanSound8K only.** ESC-50 runs every arm
-  at its selected rate. Elsewhere the ablated arm, the only arm whose selected
-  rate differs from the shared 3e-4, was retrained at its own 1e-3: it gains
-  under one point at 30 epochs on US8K-Poly (+0.56 macro-AUPRC) and SONYC-UST
-  (+0.62 micro-AUPRC), and 1.24 macro-AUPRC points on US8K-Poly at 60 epochs, but loses 1.49
+- **Learning rates were selected on UrbanSound8K and ESC-50 only.** The main
+  ESC-50 tables use the UrbanSound8K rates; `scripts/esc50_tuning.py` repeats
+  ESC-50 with every arm at a rate selected on ESC-50's own validation folds
+  (the hybrid keeps 3e-4, the other four arms take 1e-3). With those rates the
+  hybrid's 30-epoch lead halves and at 60 epochs it is fourth of five, first
+  on no fold. The rates were selected at 30 epochs; at 60, 1e-3 is worse than
+  3e-4 for both depth-matched controls. On US8K-Poly and SONYC-UST only the
+  ablated arm was retrained at its own 1e-3: it gains under one point at 30
+  epochs on US8K-Poly (+0.56 macro-AUPRC) and SONYC-UST (+0.62 micro-AUPRC),
+  and 1.24 macro-AUPRC points on US8K-Poly at 60 epochs, but loses 1.49
   micro-AUPRC points on SONYC-UST at 60 (one seed).
-  Rates were not retuned per benchmark.
 - **The main AST rows use the shared 22.05 kHz front-end,** which understates
   that probe by 2.6 points; the native-input rerun is reported beside them.
 

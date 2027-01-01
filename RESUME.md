@@ -1,23 +1,31 @@
-# Project state — 30 December 2026
+# Project state — 2 January 2027
 
-Second revision. The second review (seven major and nine minor comments) is
-answered in the revised manuscript, which is kept outside this repository
-until publication (see the README). The runs it asked for are in the
-`results_*` directories:
+Third revision. The second review (seven major and nine minor comments) and
+the third (five major and eight minor comments) are answered in the revised
+manuscript, which is kept outside this repository until publication (see the
+README). The runs they asked for are in the `results_*` directories:
 
 - every run that had stopped early under the earlier early-stopping rule,
   repeated for its whole schedule (`--no-early-stop`); the stopped runs are
   kept in `archive_early_stopped/`, and `scripts/check_schedules.py` checks
   every run record;
-- a narrow depth-matched control, `hybrid_ffn512`, on all four datasets;
+- a narrow depth-matched control, `hybrid_ffn512`, on all four datasets, with
+  seeds 1, 2 and 42 on every UrbanSound8K fold (`results_5fold_seeds/`);
 - seeds 1 and 2 for every arm on SONYC-UST at 60 epochs;
 - the ablated arm at its own learning rate (1e-3) at 60 epochs on US8K-Poly
-  (three seeds) and SONYC-UST (seed 42).
+  (three seeds) and SONYC-UST (seed 42);
+- UrbanSound8K at 60 epochs on all ten folds for the baseline, the hybrid, the
+  ablated arm and the wide depth-matched control (`results_5fold_e60/`, seed 42);
+- ESC-50 with a learning rate selected for each arm on ESC-50 itself: the
+  four-rate grid (`results_esc50_tune/`, seed 42, 30 epochs) and the three arms
+  whose rate changed at 1e-3 with seeds 1, 2 and 42 at 30 and 60 epochs
+  (`results_esc50_tune/`, `results_esc50_tune_seeds/`, `results_esc50_tune_e60/`);
+  `scripts/esc50_tuning.py` selects the rates and tests the arms at them.
 
-Still running, from `jobs/revision_queue.txt` through `scripts/job_queue.py`
-(log in `revision_queue.log`): UrbanSound8K at 60 epochs on folds 2–10, then a
-Conformer-style hybrid (`hybrid_conformer`; its learning rate was selected on
-validation in `results_conformer_lr/`).
+The queue (`jobs/revision_queue.txt`, run by `scripts/job_queue.py`, log in
+`revision_queue.log`) is empty. A Conformer-style hybrid (`hybrid_conformer`)
+got as far as its learning-rate pilot (`results_conformer_lr/`) and was dropped
+to keep the revision to what the reviews asked for.
 
 The current results, and the script behind each, are in the README. Earlier
 versions of these notes are in the git history of this file; their numbers

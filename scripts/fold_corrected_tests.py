@@ -13,6 +13,12 @@ n_test/n_train is the mean over test folds of (clips in test fold) /
 0.1251 for UrbanSound8K (all ten folds), 0.1338 for UrbanSound8K folds 1-5,
 0.3333 for ESC-50. Recompute them from the metadata if the split changes.
 
+Each comparison also gives the uncorrected 95% confidence interval on the
+paired difference and the Bayesian correlated t-test (Corani & Benavoli 2015)
+with a region of practical equivalence of +-1 point, as in
+seed_fold_analysis.py: the posterior of the mean difference is Student t with
+k-1 degrees of freedom, location mean(d) and scale sd(d) * sqrt(1/k + ratio).
+
 Usage:  python scripts/fold_corrected_tests.py [repo_root]
 """
 import json, glob, os, re, itertools, sys
@@ -54,9 +60,14 @@ def nb(diff, ratio):
             (lo, hi) = (mid, hi) if power(mid, scale) < 0.8 else (lo, mid)
         return hi
     mde_n = mde(1 / k) ; mde_c = mde(1 / k + ratio)
+    half = tc * np.sqrt(var / k)                      # uncorrected 95% CI, as in the tables
+    post = stats.t(k - 1, loc=mu, scale=np.sqrt(var * (1 / k + ratio)))
+    rope = 0.01                                       # +-1 macro-F1 point
     return dict(k=k, mean=mu * 100, sd=np.sqrt(var) * 100, dz=dz, p_naive=p_n, p_corr=p_c,
                 mde_dz_naive=mde_n, mde_dz_corr=mde_c,
-                mde_pts_naive=mde_n * np.sqrt(var) * 100, mde_pts_corr=mde_c * np.sqrt(var) * 100)
+                mde_pts_naive=mde_n * np.sqrt(var) * 100, mde_pts_corr=mde_c * np.sqrt(var) * 100,
+                ci95=(100 * (mu - half), 100 * (mu + half)), positive=int((diff > 0).sum()),
+                p_gt=post.sf(rope), p_eq=post.cdf(rope) - post.cdf(-rope), p_lt=post.cdf(-rope))
 
 def family(title, pairs, data, folds, ratio):
     print('\n== %s  (k=%d folds, n_test/n_train=%.4f, variance factor %.3f)' % (title, len(folds), ratio, (1/len(folds)+ratio)/(1/len(folds))))
@@ -66,9 +77,11 @@ def family(title, pairs, data, folds, ratio):
         r = nb(diff, ratio); r['pair'] = '%s - %s' % (a, b); rows.append(r)
     pn = np.array([r['p_naive'] for r in rows]); pc = np.array([r['p_corr'] for r in rows])
     hn = holm(pn); hc = holm(pc)
-    print('%-26s %7s %6s %6s %8s %8s %8s %8s %7s %7s' % ('pair', 'diff', 'sd', 'dz', 'p_naive', 'p_corr', 'holm_n', 'holm_c', 'MDEpts', 'MDEc'))
+    print('%-26s %7s %6s %6s %8s %8s %8s %8s %7s %7s %16s %5s %15s' % ('pair', 'diff', 'sd', 'dz', 'p_naive', 'p_corr', 'holm_n', 'holm_c', 'MDEpts', 'MDEc', '95% CI', '+fold', 'P(>1)/P(|<1|)'))
     for r, a1, a2 in zip(rows, hn, hc):
-        print('%-26s %+7.2f %6.2f %6.2f %8.4f %8.4f %8.4f %8.4f %7.2f %7.2f' % (r['pair'], r['mean'], r['sd'], r['dz'], r['p_naive'], r['p_corr'], a1, a2, r['mde_pts_naive'], r['mde_pts_corr']))
+        print('%-26s %+7.2f %6.2f %6.2f %8.4f %8.4f %8.4f %8.4f %7.2f %7.2f  [%+6.2f, %+6.2f] %2d/%-2d %6.3f / %.3f' % (
+            r['pair'], r['mean'], r['sd'], r['dz'], r['p_naive'], r['p_corr'], a1, a2, r['mde_pts_naive'], r['mde_pts_corr'],
+            r['ci95'][0], r['ci95'][1], r['positive'], r['k'], r['p_gt'], r['p_eq']))
     return rows, hn, hc
 
 us = load('results_5fold'); es = load('results_esc50'); ast = load('results_ast')
@@ -104,6 +117,35 @@ for group, model, title in [('results_cnn14', 'cnn14_frozen', 'CNN14 frozen prob
     print('  %s mean %.4f sd %.4f' % (model, np.mean([got[f] for f in range(1, 6)]), np.std([got[f] for f in range(1, 6)], ddof=1)))
 if all(m in both for m in ('cnn14_frozen', 'ast_frozen_native')):
     out['probes'] = family('Pretrained CNN vs pretrained transformer, frozen probes', [('ast_frozen_native', 'cnn14_frozen'), ('ast_frozen_native', 'ast_frozen')], both, list(range(1, 6)), 0.1338)
+# UrbanSound8K at 60 epochs: the four arms of the original fold-1 budget check,
+# extended to all ten folds (seed 42), every run trained for its whole schedule.
+us60 = load('results_5fold_e60')
+got60 = {a: sorted(us60.get(a, {})) for a in arms}
+if all(got60[a] == list(range(1, 11)) for a in arms):
+    out['us8k_e60'] = family('UrbanSound8K at 60 epochs, all six pairs', list(itertools.combinations(arms, 2)), us60, list(range(1, 11)), 0.1251)
+    print('  means at 60 epochs:', ' '.join('%s=%.4f+-%.4f' % (a, np.mean([us60[a][f] for f in range(1, 11)]),
+                                                         np.std([us60[a][f] for f in range(1, 11)], ddof=1)) for a in arms))
+    print('  first on fold:', ' '.join('%d:%s' % (f, max(arms, key=lambda a: us60[a][f])) for f in range(1, 11)))
+    # Does the budget change the comparison? Each arm's own change from 30 to
+    # 60 epochs, and for each pair the change in its difference,
+    # (A60 - B60) - (A30 - B30), tested fold by fold in the same way.
+    both_budgets = {**{a + '@60': us60[a] for a in arms}, **{a + '@30': us[a] for a in arms}}
+    out['us8k_budget_change'] = family('UrbanSound8K, each arm 60 against 30 epochs',
+                                       [(a + '@60', a + '@30') for a in arms], both_budgets, list(range(1, 11)), 0.1251)
+    change = {a: {f: us60[a][f] - us[a][f] for f in range(1, 11)} for a in arms}
+    out['us8k_budget_shift'] = family('UrbanSound8K, change of each pair difference from 30 to 60 epochs',
+                                      list(itertools.combinations(arms, 2)), change, list(range(1, 11)), 0.1251)
+else:
+    print('\nUrbanSound8K at 60 epochs: folds present %s; skipped until all ten exist' % got60)
+# The pretrained references against the from-scratch arms at 60 epochs, on the
+# five folds the references were run on: does their margin survive the longer
+# budget for the from-scratch arms?
+if all(f in us60.get(a, {}) for a in arms for f in range(1, 6)):
+    for model in ('ast_frozen', 'cnn14_frozen', 'ast_frozen_native', 'ast_native'):
+        if model in both:
+            d60 = {**{a: us60[a] for a in arms}, model: both[model]}
+            out[model + '_e60'] = family('%s vs arms at 60 epochs, US8K folds 1-5' % model,
+                                         [(model, a) for a in arms], d60, list(range(1, 6)), 0.1338)
 # ESC-50 per-fold ordering
 print('\nESC-50 per fold:'); 
 for f in range(1, 6): print('  fold', f, ' '.join('%s=%.3f' % (a, es[a][f]) for a in arms), ' hybrid first:', max(arms, key=lambda a: es[a][f]) == 'hybrid')

@@ -22,6 +22,9 @@ NAME = re.compile(r'^(?:us8k|esc50|poly|sonyc)_(.+?)_seed(\d+)(?:_fold(\d+))?$')
 BUDGET = {   # dataset: (30-epoch groups, 60-epoch group, metric, cell filter)
     'esc50': (['results_esc50', 'results_esc50_seeds'], 'results_esc50_e60', 'macro_f1', None),
     'us8k_fold1': (['results_5fold'], 'results_5fold_e60', 'macro_f1', lambda c: c == (42, 1)),
+    # all ten folds at seed 42 (third review, major 4.2); the narrow control has
+    # no 60-epoch runs on UrbanSound8K and drops out of this comparison
+    'us8k': (['results_5fold'], 'results_5fold_e60', 'macro_f1', lambda c: c[0] == 42),
     'poly': (['results_poly'], 'results_poly_e60', 'macro_auprc', None),
     'sonyc': (['results_sonyc'], 'results_sonyc_e60', 'micro_auprc', None),
 }

@@ -6,8 +6,8 @@ results_5fold_seeds, each arm at its selected learning rate -- and reports:
 
 1. disagreement: the share of test clips that two runs label differently,
    pooled over the ten folds, for two architectures trained with the same
-   seed (all six pairs of arms, three seeds) and for two seeds of one
-   architecture (four arms, three pairs of seeds). The two kinds of pair are
+   seed (all ten pairs of arms, three seeds) and for two seeds of one
+   architecture (five arms, three pairs of seeds). The two kinds of pair are
    compared fold by fold with the corrected resampled t-test of Nadeau and
    Bengio (2003) used throughout the paper (n_test/n_train = 0.1251);
 2. shared errors: clips both runs get wrong, over the geometric mean of the
@@ -20,14 +20,14 @@ its metrics.json, and every run of a fold must score the same clips in the
 same order.
 
 Usage:  python scripts/clip_agreement.py [--json out.json] [--partial]
-        --partial  use the runs that exist (otherwise all 120 are required)
+        --partial  use the runs that exist (otherwise all 150 are required)
 """
 import argparse, itertools, json, os, sys
 import numpy as np
 from scipy import stats
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ARMS = ['hybrid', 'cnn', 'hybrid_ffn', 'hybrid_noattn']
+ARMS = ['hybrid', 'cnn', 'hybrid_ffn', 'hybrid_noattn', 'hybrid_ffn512']
 SEEDS, FOLDS, RATIO = [42, 1, 2], list(range(1, 11)), 0.1251
 
 

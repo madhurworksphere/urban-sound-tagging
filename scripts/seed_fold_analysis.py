@@ -47,8 +47,8 @@ DESIGN = {   # result groups, folds, n_test/n_train (see fold_corrected_tests.py
                  family=('selected_rate', 'every arm at its selected rate')),
 }
 # primary family as in fold_corrected_tests.py: ESC-50 tests the hybrid against
-# each other arm (3 tests); UrbanSound8K tests all six pairs. Holm is reported
-# for the primary family and for all six pairs.
+# each other arm; UrbanSound8K tests every pair (six with four arms, ten with
+# five). Holm is reported for the primary family and for all pairs.
 SEEDS = [42, 1, 2]
 NAME = re.compile(r'^(?:us8k|esc50)_(.+?)_seed(\d+)_fold(\d+)$')
 
@@ -161,8 +161,9 @@ def family(name, arms, data, folds, ratio, primary):
     k = len(folds)
     print('\n== %s: %s' % (name, ', '.join(arms)))
     print('Paired on per-fold seed means (k=%d, n_test/n_train=%.4f); seed 42 alone for comparison' % (k, ratio))
-    print('holm_c: Holm over the primary family (%s); holm_6: over all six pairs' % (
-        'hybrid vs each other arm' if primary else 'all six pairs'))
+    n = len(rows)
+    print('holm_c: Holm over the primary family (%s); holm_6: over all %d pairs' % (
+        'hybrid vs each other arm' if primary else 'all %d pairs' % n, n))
     print('%-34s %7s %6s %5s %8s %8s %8s %8s %6s %5s | %7s %6s %8s %8s' % (
         'pair', 'diff', 'sd', 'd_z', 'p_naive', 'p_corr', 'holm_c', 'holm_6', 'MDE', '+fold',
         's42diff', 's42sd', 's42p_c', 's42holm'))

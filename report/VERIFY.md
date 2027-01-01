@@ -141,18 +141,32 @@ Three things are easy to get wrong when quoting this work:
    own rate (1e-3, 0.7326) depth is +7.97 and the factor 3.3×; attention is
    unchanged.
 4. **ESC-50 is not significant after correction.** Three seeds per fold,
-   every arm at its selected rate (ablated arm 1e-3): uncorrected paired *t*
-   on per-fold seed means gives p = 0.006–0.025; the Nadeau–Bengio corrected
-   test with Holm gives 0.160 (baseline), 0.092 (depth-matched) and 0.160
-   (ablated). Quote a consistent ordering (hybrid first on every fold, 14 of
-   15 runs), never "significant". The p = 0.043 against the ablated arm exists
+   every arm at the rate selected on UrbanSound8K (ablated arm 1e-3):
+   uncorrected paired *t* on per-fold seed means gives p = 0.003–0.025; the
+   Nadeau–Bengio corrected test with Holm gives 0.064–0.160. Quote a
+   consistent ordering at 30 epochs (hybrid first on every fold, 14 of 15
+   runs), never "significant". The p = 0.014 against the ablated arm exists
    only at the shared 3e-4, which cost that arm 6.2 points: quote it as a
-   tuning artefact.
-   The AST probe advantage does survive correction (Holm p = 0.017–0.047).
+   tuning artefact. With every arm at a rate selected on ESC-50
+   (`scripts/esc50_tuning.py`) the hybrid still leads at 30 epochs, first on
+   4 of 5 folds and 7 of 15 runs (Holm 0.32–0.59), and is fourth of five at
+   60, first on no fold.
+   The AST probe's advantage over the 30-epoch arms survives Holm only against
+   the ablated arm (0.021), and over the 60-epoch arms against none
+   (0.09–0.20); only the fine-tuned AST's survives against every arm at both
+   budgets.
 5. **Do not quote post-hoc n₈₀.** It was replaced by a sensitivity analysis
    (MDE at 80% power, and the d_z floor that repetition cannot cross: 0.99 on
    UrbanSound8K, 1.62 on ESC-50).
-6. **The learning rate was tuned per architecture on UrbanSound8K only.** The
-   other three datasets ran every arm at 3e-4. The 8.3-point LR effect is a
-   50-epoch pilot; the 7.1/7.3-point spreads are a 20-epoch sweep; the main
-   runs are 30 epochs.
+6. **The learning rate was tuned per architecture on UrbanSound8K and ESC-50
+   only.** On US8K-Poly and SONYC-UST every arm but the ablated one ran at
+   3e-4. The UrbanSound8K selection is a 50-epoch pilot and the ESC-50 one a
+   30-epoch grid, whose 1e-3 is not the best rate at 60 epochs for either
+   depth-matched control. The 8.3-point LR effect is the 50-epoch pilot; the
+   7.1/7.3-point spreads are a 20-epoch sweep; the main runs are 30 epochs.
+7. **UrbanSound8K at 60 epochs does not establish the budget effect.** Over
+   all ten folds (seed 42, four arms) the baseline leads, 0.797 against the
+   hybrid's 0.784, but no pair is significant, and the change in the
+   hybrid-minus-baseline difference from 30 epochs (−2.26 points) is
+   significant only uncorrected (p = 0.009; corrected 0.056). Quote
+   UrbanSound8K as consistent with the budget effect, not as evidence for it.
