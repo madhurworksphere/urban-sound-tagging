@@ -440,8 +440,7 @@ pilot (`results_conformer_lr/`) and was not pursued.
 Not done, and stated as such in the paper:
 
 - **No latency.** No fixed-clock target or embedded device was available, so
-  the cost axis is parameters and MACs and the paper reports no latency; it
-  gives an operation-count estimate for the Raspberry Pi 2B of the SONYC nodes.
+  the cost axis is parameters and MACs and the paper reports no latency.
 - **UrbanSound8K at 60 epochs has one seed per fold** and covers four arms
   (not the narrow control). No pair differs significantly there either.
 - **SONYC-UST has one run per arm at 30 epochs**; at 60 epochs every arm has
